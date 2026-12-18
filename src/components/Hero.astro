@@ -1,0 +1,31 @@
+---
+import PresenceWidget from "./PresenceWidget";
+import { profile } from "../data/profile";
+---
+<section id="sobre" aria-labelledby="hero-title" class="mx-auto grid max-w-[1280px] gap-8 px-4 pt-12 pb-10 md:px-6 lg:grid-cols-12 lg:pt-20">
+  <div class="lg:col-span-8">
+    <h1 id="hero-title" class="hero-title text-[42px] md:text-[66px]">Construo agentes de IA que rodam em produção e meço quanto custam.</h1>
+    <svg class="trace mt-5 h-6 w-full max-w-[560px] text-signal" viewBox="0 0 560 24" preserveAspectRatio="none" aria-hidden="true">
+      <path pathLength="1" d="M0 12 H140 L152 4 L166 21 L178 9 L188 14 H300 L310 6 L322 18 L332 12 H560" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke" />
+    </svg>
+    <p class="mt-5 max-w-[62ch] text-[19px]">
+      Sou {profile.name}, {profile.role}. Faço agentes LLM, RAG e integrações para cobrança e pagamentos, com custo, tokens e qualidade medidos. Também pesquiso visão computacional na UFU, onde termino Ciência da Computação em dezembro de 2026.
+    </p>
+    <div class="mt-7 flex flex-wrap gap-3">
+      <a href="#projetos" class="rounded-[var(--radius-control)] bg-signal px-4 py-2.5 font-bold text-bg">Ver projetos</a>
+      <a href={profile.links.cv} download class="rounded-[var(--radius-control)] border border-ink/50 px-4 py-2.5">Baixar currículo</a>
+      <a href={`mailto:${profile.email}`} class="rounded-[var(--radius-control)] border border-ink/50 px-4 py-2.5">Mandar e-mail</a>
+    </div>
+    <div class="mt-6 lg:hidden"><PresenceWidget client:idle compact city={profile.city} timeZone={profile.timeZone} status={profile.status} /></div>
+  </div>
+  <div class="hidden lg:col-span-3 lg:col-start-10 lg:block lg:self-end">
+    <PresenceWidget client:load city={profile.city} timeZone={profile.timeZone} status={profile.status} />
+  </div>
+</section>
+<style>
+  .hero-title { font-stretch: 100%; text-wrap: balance; letter-spacing: -0.01em; animation: stretch 900ms cubic-bezier(.2,.7,.2,1) both; }
+  .trace path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1200ms 200ms cubic-bezier(.4,0,.2,1) forwards; }
+  @keyframes stretch { from { font-stretch: 70%; } to { font-stretch: 100%; } }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { .trace path { stroke-dashoffset: 0; } }
+</style>
