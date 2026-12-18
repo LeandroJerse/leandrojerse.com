@@ -1,0 +1,67 @@
+# PROGRESS.md
+
+> Releia `DESIGN.md` e este arquivo antes de cada fase.
+
+## Fases
+- [x] **Fase 1 — Auditoria e plano** (2026-12-18): spec lida; portfólio antigo e inventário auditados; PRODUCT.md, DESIGN.md, PROGRESS.md criados. **⏸ Aguardando aprovação do Leandro.**
+- [x] **Fase 2 — Fundação** (2026-12-18, branch `feat/fase2-fundacao`): Astro 7 + React 19 + Tailwind 4 + motion; 3 temas (contraste AA/AAA testado); skip link, foco visível, reduced-motion; Header, Hero com traço animado, Presença (hora de Uberlândia), bento de 6 leituras com esquema expansível, Command Palette Ctrl+K (18 comandos). `bun run test` 23/23, `bun run build` 0 erros. Screenshots 1440 (claro) e 375 (escuro) sem overflow; console sem erros.
+- [x] **Fase 3 — Interações, cases e rotas** (2026-12-18, branch `feat/fase3-interacoes`): playground de guardrail (3 cenários, 4 checks determinísticos testados), 5 projetos em destaque + 5 no Lab, 10 páginas de case `/projetos/<slug>`, comparador do TCC (9 sistemas, F1 bruto/pipeline do README, vídeo sem som sob demanda), vitrine com "Play with sound" (avatar do agente de cobrança, 22,7 MB → 0,6 MB sem perder áudio/duração), experiência/formação/contato com copiar e-mail, mini-terminal conectado (tema, guardrail, abrir, som, calibrar), `/arquivo` (68 repos públicos, busca e filtros), `/llms.txt`. Testes 59/59, build 0 erros, 13 páginas. Browser: terminal → playground bloqueia C, `abrir gaiapus` rola ao card, `calibrar` calibra; console limpo; 375px sem overflow.
+- [x] **Fase 4 — QA, auditoria e deploy** (2026-12-18): auditoria impeccable 14/20 → correções (relatório em `docs/audits/2026-12-18-impeccable-audit.md`); Lighthouse mobile 73 → 89, desktop 95 → 99, acessibilidade/boas práticas/SEO 100; LCP mobile 7,7 s → 3,5 s; home 1,18 MB → 362 KB; tema Claro corrigido para papel frio; setas nos radiogroups (testado); paleta, presença, vitrine e terminal com os detalhes pendentes resolvidos; 3 temas × 1440/375 sem overflow; guia de deploy em `DEPLOY.md`. Pendente: push, merge e deploy (aguardam Leandro).
+
+## Ferramentas disponíveis (verificado 2026-12-18)
+- Skills: `impeccable` ✓, `frontend-design` ✓, `superpowers` ✓, `frontend-visual-qa` ✓
+- MCP browser: Playwright plugin ✓ (`mcp__plugin_playwright_*`), Claude in Chrome ✓. Chrome DevTools MCP ✗ (Lighthouse via `bunx lighthouse` CLI na Fase 4).
+
+## Fontes auditadas
+| Fonte | Local | Uso |
+|---|---|---|
+| Spec | `CLAUDE.md` (cópia de `Downloads/prompt_aut_nomo_para_claude_novo_portf_lio.md`) | regras |
+| Dados atualizados (verdade) | `Documents/Curriculo/portfolio-inventory/report.md` + `results/*.json` | conteúdo |
+| Portfólio antigo (nov/2026) | `Documents/_ref_portifolio_antigo` (clone de `portifolio_leandro`) | ativos + texto de referência |
+| Site antigo local (ago/2025) | `Documents/Curriculo/{index.html,script.js,styles.css,Image/}` | obsoleto; 1 imagem de WhatsApp sem uso definido |
+
+## Inventário de ativos (nada perdido)
+| Ativo | Origem | Destino no site novo |
+|---|---|---|
+| `tcc-deteccao-yolo.mp4` (6,4 MB) + `tcc-deteccao-yolo.png` (poster) | antigo/assets | Comparador TCC (preview mudo) |
+| `valentina-apresentacao.mp4` (22,7 MB) + `valentina-poster.jpg` | antigo/assets | Vitrine, **condicional** (pendência: nome no vídeo) — renomear arquivo para `avatar-agente-cobranca.mp4` |
+| `curriculo-leandro-marques.pdf` | antigo/assets | placeholder até CV novo |
+| `leandro-portrait.png`, `leandro.png`, `leandro-about.png` | antigo/assets | foto (hero/sobre) — escolher 1, otimizar para AVIF/WebP |
+| `esp32-dev-board.jpg` (CC BY-SA 4.0), `campiufu.jpg` (CC BY-SA 3.0), `ocean-color...jpg` (domínio público), `swot-payload.jpg`, `tadaridade.png` | antigo/assets + `credits.json` | cards Lab; **manter créditos** no rodapé |
+| `favicon.svg` | antigo | substituir por novo coerente com o conceito |
+| `repos.json` (62 repos) | antigo/assets | base do `/arquivo`; regerar via `gh` (hoje há mais repos: Gaiapus, harness, StylAI, etc.) |
+| Ícones Tabler/Devicon (MIT) | antigo/assets/icons | reutilizar os necessários |
+| Links externos: GitHub, LinkedIn, e-mail `leandrojerse@gmail.com`, Drive FINSTREAM, Instagram `@eot_theforgottenages`, post 3D, `@tadaridade_`, demos Vercel (Clone_TabNews, deep-fin-tracker, Mobilizaufu) | antigo | manter; LinkedIn atualizado (ver divergências) |
+| Novos links (inventário) | report.md | Gaiapus live + PDF, VISEM live + PDF defesa, tcc-deteccao-individuos live, cronograma_tcc, stylai.shop, comando-facility-web.vercel.app, VR-CG live, Sumô×Neurônio live, sports-nutrition-harness repo |
+
+## Divergências registradas (dados atualizados vencem)
+| # | Portfólio antigo | Dado atualizado | Decisão |
+|---|---|---|---|
+| 1 | LinkedIn `in/leandro-marques-b377a6271` | `in/leandro-jerse` (informado por Leandro) | usar o novo |
+| 2 | Nome "Leandro Marques" | "Leandro Marques Gontijo Jersé" (Leandro) | nome completo; curto "Leandro Jersé" (proposta) |
+| 3 | Agentes "Valentina" e "Fátima", Hyperflow, Torre de Controle | Regra "métricas sim, nomes não" (Leandro) | remover nomes; manter −90% e 762 |
+| 4 | TCC: "7 pipelines comparados" | `visem-sperm-tracking` (commits até 2026-12-17): 9 sistemas; melhor F1 0,7248 Faster R-CNN / 0,7185 YOLO11s; apresentação `tcc-deteccao-individuos` cita 7 | usar **9** (mais recente); confirmar com Leandro |
+| 5 | Sem Gaiapus, harness, StylAI, Comando, VR-CG, Sumô | presentes no inventário | adicionar |
+| 6 | Gaiapus papel incerto | "líder técnico" (Leandro) | usar |
+| 7 | Fonte Inter | proibida pela spec | Anybody / Atkinson Hyperlegible Next / Martian Mono |
+| 8 | Período Blips no inventário "≈2026-06 [incerto]" | cargo antigo: Intern ago/2025–ago/2026, AI Engineer ago/2026– (confirmado por Leandro) | usar o do cargo |
+
+## Pendências do Leandro
+- [ ] CV em PDF novo
+- [x] Vídeo do avatar: Leandro liberou falar de "agente de cobrança" sem nome → volta à vitrine
+- [x] 9 sistemas confirmados por Leandro
+- [x] "Leandro Jersé" aprovado
+
+## Decisões da Fase 2
+- Vídeo do avatar **removido** da vitrine (resposta veio em branco no template; opção conservadora pela regra de confidencialidade). Reverter se Leandro confirmar que não cita nome.
+- TCC: **9 sistemas** (dado mais recente).
+- Toolchain: Astro roda via `bun --bun` (Node 22.23.2 < mínimo 22.23.4 do Astro) e TypeScript fixado em 6 (`astro check` não aceita TS 7).
+
+## Calibração "uau" (pedido do Leandro, 2026-12-18) — aplicada sobre a Fase 2
+- [x] DESIGN.md §1.1 atualizado (primeira dobra viva, hardware tátil, terminal conectado).
+- [x] Osciloscópio na primeira dobra (desktop à direita; mobile logo abaixo do título): traço reage a cursor/toque (x→freq, y→amp) com retorno por mola; knob de ruído arrastável e por teclado (role=slider), LED "calibrado"; presença integrada ao painel. Verificado no browser: ponteiro leva freq a 5,46 Hz; 12× seta-baixo → "calibrado" + LED aceso.
+- [x] Chave de tema física (cursor com spring via layoutId + LED por posição); cards do bento com afundamento por mola, LED (aceso = produção) e clique; botões com curso de tecla.
+- [x] Som mecânico sintetizado (Web Audio), **desligado por padrão**, toggle "Som" no header, preferência salva; teste garante que nenhum AudioContext é criado antes do opt-in.
+- [x] Barramento de eventos tipado `src/lib/bus.ts` (tema, som, calibrar, guardrail, abrir projeto, terminal, paleta) — base do terminal conectado da Fase 3.
+- [x] Terminal conectado — entregue na Fase 3.
+- Testes: 32/32. Build: 0 erros. 375px sem overflow.

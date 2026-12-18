@@ -1,0 +1,32 @@
+---
+import anybodyWoff2 from "@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2?url";
+import "../styles/global.css";
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+---
+<!doctype html>
+<html lang="pt-BR" data-theme="lab">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={anybodyWoff2} as="font" type="font/woff2" crossorigin />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Resumo para LLMs" />
+    <script is:inline>
+      (() => {
+        const ok = ["lab", "editorial", "crt"];
+        let s = null;
+        try { s = localStorage.getItem("theme"); } catch {}
+        const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = ok.includes(s) ? s : dark ? "lab" : "editorial";
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <slot />
+  </body>
+</html>
