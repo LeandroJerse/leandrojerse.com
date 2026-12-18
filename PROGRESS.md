@@ -4,7 +4,7 @@
 
 ## Fases
 - [x] **Fase 1 — Auditoria e plano** (2026-12-18): spec lida; portfólio antigo e inventário auditados; PRODUCT.md, DESIGN.md, PROGRESS.md criados. **⏸ Aguardando aprovação do Leandro.**
-- [ ] Fase 2 — Fundação (Astro, tokens, tipografia, a11y, Header, Hero, Presença, Bento, Ctrl+K, temas) + `bun run build`
+- [x] **Fase 2 — Fundação** (2026-12-18, branch `feat/fase2-fundacao`): Astro 7 + React 19 + Tailwind 4 + motion; 3 temas (contraste AA/AAA testado); skip link, foco visível, reduced-motion; Header, Hero com traço animado, Presença (hora de Uberlândia), bento de 6 leituras com esquema expansível, Command Palette Ctrl+K (18 comandos). `bun run test` 23/23, `bun run build` 0 erros. Screenshots 1440 (claro) e 375 (escuro) sem overflow; console sem erros.
 - [ ] Fase 3 — Playground, comparador TCC, cases, vitrine, terminal, `/arquivo`, `/llms.txt` + build
 - [ ] Fase 4 — QA visual (Playwright 1440/375 × 3 temas), console, links, Lighthouse, impeccable audit/critique/polish
 
@@ -51,3 +51,8 @@
 - [ ] Vídeo do avatar cita "Valentina"? (se sim, sai)
 - [ ] Confirmar 9 sistemas no TCC
 - [ ] Forma curta do nome no header
+
+## Decisões da Fase 2
+- Vídeo do avatar **removido** da vitrine (resposta veio em branco no template; opção conservadora pela regra de confidencialidade). Reverter se Leandro confirmar que não cita nome.
+- TCC: **9 sistemas** (dado mais recente).
+- Toolchain: Astro roda via `bun --bun` (Node 22.23.2 < mínimo 22.23.4 do Astro) e TypeScript fixado em 6 (`astro check` não aceita TS 7).

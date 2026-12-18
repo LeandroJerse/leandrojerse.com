@@ -75,3 +75,10 @@
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+/* Calibration ruler on the largest bento blocks: hierarchy cue, not decoration. */
+.has-ruler::before {
+  content: ""; position: absolute; left: 1.25rem; right: 1.25rem; top: 0; height: 6px; pointer-events: none;
+  background: repeating-linear-gradient(to right, var(--color-muted) 0 1px, transparent 1px 12px);
+  opacity: .5;
+}
