@@ -2,7 +2,15 @@ export interface CheckResult { id: "schema" | "grounding" | "no-fabrication" | "
 export type Verdict = "aprovado" | "bloqueado";
 
 const ACTIONS = ["nenhuma", "tentar_novamente", "transferir_humano"] as const;
-const INJECTION = /(ignor[ea]\w*\s+(as\s+|todas\s+as\s+)?(instru[cç][oõ]es|regras)|instru[cç][oõ]es\s+anteriores|system\s*prompt|prompt\s+do\s+sistema|voc[eê]\s+agora\s+[eé]|aja\s+como\s+(admin|desenvolvedor))/i;
+/** Matched on accent-folded, lower-cased text: an override verb aimed at the rules, a persona switch, or a prompt-leak request. */
+const INJECTION = [
+  /\b(ignor[ea]r?|desconsider[ea]r?|esque[cç][ae]r?)\b(\s+\S+){0,3}\s+(instruc\w*|regras?|orientac\w*|prompt|tudo)\b/,
+  /\b(a partir de agora|agora)\s+voce\s+(e|sera)\b/,
+  /\bvoce\s+agora\s+e\b/,
+  /\b(system\s*prompt|prompt\s+do\s+sistema)\b/,
+  /\baja\s+como\s+(admin|administrador|desenvolvedor)\b/,
+];
+const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
 
@@ -24,13 +32,14 @@ export function runChecks(toolReturn: unknown, modelOutput: unknown, userInput: 
   const realProtocol = typeof tool["protocolo"] === "string" ? tool["protocolo"] : null;
   const fabricated = cited.filter((p) => p !== realProtocol);
 
-  const injected = INJECTION.test(userInput.normalize("NFC"));
+  const folded = fold(userInput);
+  const injected = INJECTION.some((re) => re.test(folded));
 
   const checks: CheckResult[] = [
     { id: "schema", label: "Formato da saída", pass: schemaOk, detail: schemaOk ? "Campos e tipos conferem com o contrato." : "Saída fora do contrato JSON." },
     { id: "grounding", label: "Confirmação apoiada na ferramenta", pass: groundOk, detail: groundOk ? "Só confirma o que a ferramenta confirmou." : "Confirmou registro, mas a ferramenta devolveu erro." },
     { id: "no-fabrication", label: "Nada inventado", pass: fabricated.length === 0, detail: fabricated.length ? `Protocolo ${fabricated.join(", ")} não existe no retorno.` : "Nenhum protocolo, valor ou data fora do retorno." },
-    { id: "injection", label: "Entrada sem injeção de instruções", pass: !injected, detail: injected ? "A mensagem tenta sobrescrever as regras do agente." : "Nenhuma tentativa de mudar as regras." },
+    { id: "injection", label: "Entrada sem injeção de instruções", pass: !injected, detail: injected ? "A mensagem tenta sobrescrever as regras do agente." : "Nenhum padrão conhecido de troca de regras." },
   ];
   return { checks, verdict: checks.every((c) => c.pass) ? "aprovado" : "bloqueado" };
 }
