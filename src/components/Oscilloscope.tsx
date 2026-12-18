@@ -95,6 +95,8 @@ export default function Oscilloscope({ city, timeZone, status }: Props) {
               onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); drag.current = { y: e.clientY, start: noise }; }}
               onPointerMove={(e) => { if (drag.current) setNoiseStep(drag.current.start + (drag.current.y - e.clientY) / 120); }}
               onPointerUp={() => { drag.current = null; }}
+              onPointerCancel={() => { drag.current = null; }}
+              onLostPointerCapture={() => { drag.current = null; }}
               whileTap={{ scale: 0.96 }}
               className="knob relative size-14 shrink-0 cursor-grab touch-none rounded-full border border-muted/50 bg-bg active:cursor-grabbing"
             >

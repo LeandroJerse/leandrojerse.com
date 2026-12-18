@@ -77,7 +77,7 @@ export default function MiniTerminal() {
       <label className="flex items-center gap-2 border-t border-muted/25 px-3 py-2">
         <span className="text-signal" aria-hidden="true">&gt;</span>
         <span className="sr-only">Comando</span>
-        <input ref={input} value={value} onChange={(e) => setValue(e.target.value)} onKeyDown={onKey} autoComplete="off" autoCapitalize="off" spellCheck={false} className="w-full bg-transparent outline-none" placeholder="help" />
+        <input ref={input} value={value} onChange={(e) => setValue(e.target.value)} onKeyDown={onKey} autoComplete="off" autoCapitalize="off" spellCheck={false} className="w-full bg-transparent outline-none placeholder:text-muted placeholder:opacity-100" placeholder="help" />
       </label>
     </div>
   );

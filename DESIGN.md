@@ -21,7 +21,7 @@ Nomes semânticos iguais nos três temas; só os valores mudam. Contraste alvo: 
 
 | Token | Função | AI Lab Escuro (principal) | Editorial Claro | Terminal / CRT |
 |---|---|---|---|---|
-| `bg` | fundo | `oklch(0.21 0.025 235)` azul-ardósia profundo (não preto) | `oklch(0.965 0.008 95)` papel de caderno técnico, levemente esverdeado | `oklch(0.17 0.02 160)` fósforo apagado |
+| `bg` | fundo | `oklch(0.21 0.025 235)` azul-ardósia profundo (não preto) | `oklch(0.965 0.008 170)` papel de caderno técnico, levemente esverdeado (corrigido de hue 95, que renderizava creme, na auditoria da Fase 4) | `oklch(0.17 0.02 160)` fósforo apagado |
 | `surface` | blocos do bento | `oklch(0.26 0.03 235)` | `oklch(0.995 0 0)` | `oklch(0.21 0.03 160)` |
 | `ink` | texto | `oklch(0.94 0.01 230)` | `oklch(0.24 0.03 250)` tinta azul-nanquim | `oklch(0.88 0.13 150)` verde-fósforo |
 | `muted` | texto secundário, régua | `oklch(0.72 0.02 230)` | `oklch(0.47 0.02 250)` | `oklch(0.70 0.09 150)` |

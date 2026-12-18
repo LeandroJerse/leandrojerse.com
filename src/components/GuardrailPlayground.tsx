@@ -4,6 +4,7 @@ import { scenarios, type Scenario } from "../data/scenarios";
 import { runChecks } from "../lib/guardrail";
 import { on } from "../lib/bus";
 import { playClick } from "../lib/sound";
+import { radioGroupKeyDown } from "../lib/radio";
 
 const STEP_MS = 420;
 const json = (v: unknown) => JSON.stringify(v, null, 2);
@@ -42,13 +43,14 @@ export default function GuardrailPlayground() {
           <h2 id="pg-title" className="text-[27px] md:text-[33px]">Guardrail em ação</h2>
           <p className="mt-1 max-w-[60ch] text-muted">Simulação no seu navegador, sem chamar nenhum modelo. Escolha um cenário e veja as verificações determinísticas decidirem se a resposta pode chegar ao cliente.</p>
         </div>
-        <div role="radiogroup" aria-label="Cenário" className="flex gap-1 rounded-[var(--radius-control)] border border-muted/40 p-0.5 font-mono text-[12px]">
+        <div role="radiogroup" aria-label="Cenário" onKeyDown={(e) => radioGroupKeyDown(e, scenarios.findIndex((x) => x.id === id), scenarios.length, (i) => { playClick(); setId(scenarios[i]!.id); })} className="flex gap-1 rounded-[var(--radius-control)] border border-muted/40 p-0.5 font-mono text-[12px]">
           {scenarios.map((x) => (
             <button
               key={x.id}
               type="button"
               role="radio"
               aria-checked={x.id === id}
+              tabIndex={x.id === id ? 0 : -1}
               onClick={() => { playClick(); setId(x.id); }}
               className="rounded-[3px] px-2.5 py-1.5 active:translate-y-px aria-checked:bg-signal aria-checked:font-bold aria-checked:text-bg"
             >
@@ -66,7 +68,7 @@ export default function GuardrailPlayground() {
           </div>
         ))}
       </div>
-      <ol className="mt-4 grid gap-2 sm:grid-cols-2" aria-live="polite">
+      <ol className="mt-4 grid gap-2 sm:grid-cols-2">
         {checks.map((c, i) => {
           const visible = i < shown;
           return (

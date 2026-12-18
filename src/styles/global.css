@@ -27,7 +27,7 @@
   color-scheme: dark;
 }
 [data-theme="editorial"] {
-  --t-bg: oklch(0.965 0.008 95);
+  --t-bg: oklch(0.965 0.008 170);
   --t-surface: oklch(0.995 0 0);
   --t-ink: oklch(0.24 0.03 250);
   --t-muted: oklch(0.47 0.02 250);
@@ -53,7 +53,8 @@
     -webkit-text-size-adjust: 100%;
   }
   body { min-height: 100dvh; overflow-x: clip; }
-  h1, h2, h3 { font-family: var(--font-display); line-height: 1.05; font-weight: 700; }
+  h1, h2, h3 { font-family: var(--font-display); line-height: 1.05; font-weight: 700; text-wrap: balance; }
+  p, li, dd { text-wrap: pretty; }
   :focus-visible { outline: 2px solid var(--color-signal); outline-offset: 3px; border-radius: 2px; }
   ::selection { background: var(--color-signal); color: var(--color-bg); }
 }

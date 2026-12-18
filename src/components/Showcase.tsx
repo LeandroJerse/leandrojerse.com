@@ -21,7 +21,7 @@ export default function Showcase() {
           ref={v}
           className="block aspect-square w-full"
           src="/media/avatar-agente-cobranca.mp4"
-          poster="/media/avatar-agente-cobranca-poster.jpg"
+          poster="/media/avatar-agente-cobranca-poster.webp"
           preload="none"
           playsInline
           muted

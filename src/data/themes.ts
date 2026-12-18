@@ -11,7 +11,7 @@ export const palette: Record<Theme, Record<TokenName, string>> = {
     signal: "oklch(0.82 0.14 75)",
   },
   editorial: {
-    bg: "oklch(0.965 0.008 95)",
+    bg: "oklch(0.965 0.008 170)",
     surface: "oklch(0.995 0 0)",
     ink: "oklch(0.24 0.03 250)",
     muted: "oklch(0.47 0.02 250)",

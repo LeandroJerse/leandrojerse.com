@@ -7,7 +7,7 @@ export default function ArchiveBrowser({ repos }: { repos: Repo[] }) {
   const langs = useMemo(() => [...new Set(repos.map((r) => r.language).filter((l): l is string => !!l))].sort(), [repos]);
   const list = filterRepos(repos, f);
   const set = (k: keyof RepoFilter, v: string) => setF((p) => ({ ...p, [k]: v || undefined }));
-  const field = "rounded-[var(--radius-control)] border border-muted/40 bg-surface px-3 py-2";
+  const field = "rounded-[var(--radius-control)] border border-muted/40 bg-surface px-3 py-2 placeholder:text-muted placeholder:opacity-100";
 
   return (
     <div>
