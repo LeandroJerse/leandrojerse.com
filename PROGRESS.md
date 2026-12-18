@@ -56,3 +56,12 @@
 - Vídeo do avatar **removido** da vitrine (resposta veio em branco no template; opção conservadora pela regra de confidencialidade). Reverter se Leandro confirmar que não cita nome.
 - TCC: **9 sistemas** (dado mais recente).
 - Toolchain: Astro roda via `bun --bun` (Node 22.23.2 < mínimo 22.23.4 do Astro) e TypeScript fixado em 6 (`astro check` não aceita TS 7).
+
+## Calibração "uau" (pedido do Leandro, 2026-12-18) — aplicada sobre a Fase 2
+- [x] DESIGN.md §1.1 atualizado (primeira dobra viva, hardware tátil, terminal conectado).
+- [x] Osciloscópio na primeira dobra (desktop à direita; mobile logo abaixo do título): traço reage a cursor/toque (x→freq, y→amp) com retorno por mola; knob de ruído arrastável e por teclado (role=slider), LED "calibrado"; presença integrada ao painel. Verificado no browser: ponteiro leva freq a 5,46 Hz; 12× seta-baixo → "calibrado" + LED aceso.
+- [x] Chave de tema física (cursor com spring via layoutId + LED por posição); cards do bento com afundamento por mola, LED (aceso = produção) e clique; botões com curso de tecla.
+- [x] Som mecânico sintetizado (Web Audio), **desligado por padrão**, toggle "Som" no header, preferência salva; teste garante que nenhum AudioContext é criado antes do opt-in.
+- [x] Barramento de eventos tipado `src/lib/bus.ts` (tema, som, calibrar, guardrail, abrir projeto, terminal, paleta) — base do terminal conectado da Fase 3.
+- [ ] Terminal conectado (`tema`, `guardrail a|b|c`, `abrir <projeto>`, `som on|off`, `calibrar`) — Fase 3.
+- Testes: 32/32. Build: 0 erros. 375px sem overflow.

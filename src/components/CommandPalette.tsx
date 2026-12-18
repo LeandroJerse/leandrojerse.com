@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { buildCommands, filterCommands, type Command, type CommandCtx } from "../lib/commands";
 import { copyText } from "../lib/clipboard";
 import { applyTheme } from "../lib/theme";
+import { emit, on } from "../lib/bus";
 
 /** Routes that exist in this build; extend as pages ship (e.g. "arquivo" in Fase 3). */
 const ROUTES = new Set<string>([]);
@@ -39,10 +40,9 @@ export default function CommandPalette() {
         if (dialogRef.current?.open) close(); else show();
       }
     };
-    const onOpen = (e: Event) => show((e as CustomEvent<HTMLElement>).detail);
     window.addEventListener("keydown", onKey);
-    window.addEventListener("open-palette", onOpen);
-    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("open-palette", onOpen); };
+    const off = on("open-palette", (from) => show(from));
+    return () => { window.removeEventListener("keydown", onKey); off(); };
   }, []);
 
   useEffect(() => {
@@ -61,7 +61,7 @@ export default function CommandPalette() {
     },
     download: (href) => { close(); const a = document.createElement("a"); a.href = href; a.download = ""; a.click(); },
     setTheme: (t) => { applyTheme(t); close(); },
-    openTerminal: () => { close(); window.dispatchEvent(new CustomEvent("open-terminal")); },
+    openTerminal: () => { close(); emit("open-terminal", undefined); },
     copyEmail: () => {
       void copyText(EMAIL).then((r) => setNotice(r === "copied" ? "E-mail copiado." : `Copie: ${EMAIL}`));
     },

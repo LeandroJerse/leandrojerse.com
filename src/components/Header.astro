@@ -1,5 +1,6 @@
 ---
 import ThemeSwitcher from "./ThemeSwitcher";
+import SoundToggle from "./SoundToggle";
 import { nav, profile } from "../data/profile";
 ---
 <header class="sticky top-0 z-50 border-b border-muted/20 bg-bg/90 backdrop-blur-sm supports-[not(backdrop-filter:blur(1px))]:bg-bg">
@@ -12,6 +13,7 @@ import { nav, profile } from "../data/profile";
       <button type="button" data-open-palette class="flex items-center gap-2 rounded-[var(--radius-control)] border border-muted/40 px-2.5 py-1 font-mono text-[12px] text-muted hover:text-ink">
         <span class="hidden sm:inline">Buscar ou executar</span><kbd>Ctrl K</kbd>
       </button>
+      <div class="hidden md:block"><SoundToggle client:load /></div>
       <div class="hidden md:block"><ThemeSwitcher client:load /></div>
       <details class="relative lg:hidden">
         <summary class="cursor-pointer list-none rounded-[var(--radius-control)] border border-muted/40 px-2.5 py-1 font-mono text-[12px]">Menu</summary>
@@ -19,14 +21,15 @@ import { nav, profile } from "../data/profile";
           <nav aria-label="Principal (menu)" class="flex flex-col gap-2 text-[15px]">
             {nav.map((n) => <a href={n.href}>{n.label}</a>)}
           </nav>
-          <div class="mt-3 md:hidden"><ThemeSwitcher client:idle /></div>
+          <div class="mt-3 flex flex-col items-start gap-2 md:hidden"><ThemeSwitcher client:idle id="theme-menu" /><SoundToggle client:idle /></div>
         </div>
       </details>
     </div>
   </div>
 </header>
 <script>
+  import { emit } from "../lib/bus";
   document.querySelectorAll<HTMLButtonElement>("[data-open-palette]").forEach((b) =>
-    b.addEventListener("click", () => window.dispatchEvent(new CustomEvent("open-palette", { detail: b }))),
+    b.addEventListener("click", () => emit("open-palette", b)),
   );
 </script>

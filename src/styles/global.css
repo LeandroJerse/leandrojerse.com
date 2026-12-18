@@ -82,3 +82,16 @@
   background: repeating-linear-gradient(to right, var(--color-muted) 0 1px, transparent 1px 12px);
   opacity: .5;
 }
+
+/* Instrument LEDs */
+.led { display: inline-block; width: 7px; height: 7px; border-radius: 9999px; border: 1px solid var(--color-muted); background: transparent; flex: none; }
+.led-on { background: var(--color-signal); border-color: var(--color-signal); box-shadow: 0 0 6px var(--color-signal); }
+.led-on-ink { background: var(--color-bg); border-color: var(--color-bg); }
+/* Knob scale ticks */
+.knob::before {
+  content: ""; position: absolute; inset: -6px; border-radius: 9999px; pointer-events: none;
+  background: repeating-conic-gradient(from -135deg, var(--color-muted) 0 1.5deg, transparent 1.5deg 27deg);
+  mask: radial-gradient(circle, transparent 62%, #000 63% 70%, transparent 71%);
+  clip-path: polygon(50% 50%, 0 100%, 0 0, 100% 0, 100% 100%);
+  opacity: .7;
+}

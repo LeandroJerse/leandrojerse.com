@@ -4,6 +4,8 @@ export interface Reading {
   label: string;
   window: string;
   size: "lg" | "md" | "sm";
+  /** LED: lit = measured in production; outline = research/competition. */
+  kind: "production" | "research";
   detail: { problem: string; architecture: string; evidence: string };
 }
 
@@ -15,6 +17,7 @@ export const readings: Reading[] = [
     label: "custo mensal de um agente de cobrança",
     window: "jul–ago/2026",
     size: "lg",
+    kind: "production",
     detail: {
       problem: "O agente em produção custava cerca de US$ 9.000 por mês.",
       architecture: "Reduzi a janela de contexto enviada a cada chamada e reorganizei os fallbacks entre modelos.",
@@ -27,6 +30,7 @@ export const readings: Reading[] = [
     label: "atendimentos com mensagens",
     window: "set/2026",
     size: "md",
+    kind: "production",
     detail: {
       problem: "Cobrança por mensagem exigia atendimento humano em cada contato.",
       architecture: "Agente LLM em Python com ferramentas de pagamento, RAG e checks determinísticos de saída.",
@@ -39,6 +43,7 @@ export const readings: Reading[] = [
     label: "melhor detecção entre 9 sistemas",
     window: "TCC · UFU · 2026",
     size: "md",
+    kind: "research",
     detail: {
       problem: "Detectar e rastrear espermatozoides em vídeos de microscopia (VISEM-Tracking).",
       architecture: "Nove sistemas comparados: limiarização clássica, híbridos com SVM, YOLO11s e Faster R-CNN, com avaliação por IoU e pareamento.",
@@ -51,6 +56,7 @@ export const readings: Reading[] = [
     label: "NASA Space Apps · FINSTREAM",
     window: "2025",
     size: "sm",
+    kind: "research",
     detail: {
       problem: "Monitorar a costa com dados de satélite.",
       architecture: "Dados NASA SWOT e MODIS com telemetria sintética e rede neural multissaída em TensorFlow/Keras.",
@@ -63,6 +69,7 @@ export const readings: Reading[] = [
     label: "Biochallenge, fase Sudeste",
     window: "2025",
     size: "sm",
+    kind: "research",
     detail: {
       problem: "Acessibilidade com a AACD no laboratório LAMAU da UFU.",
       architecture: "Protótipos de acessibilidade e IoT com ESP32, MQTT e AWS IoT.",
@@ -75,6 +82,7 @@ export const readings: Reading[] = [
     label: "líder técnico · NASA Space Apps",
     window: "2026",
     size: "sm",
+    kind: "research",
     detail: {
       problem: "Ajudar produtores a adaptar o plantio às mudanças de chuva.",
       architecture: "Pipeline com dados NASA GPM IMERG, modelo MLP e apresentação interativa em WebGL.",

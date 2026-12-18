@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { AnimatePresence, LazyMotion, MotionConfig, domAnimation, m } from "motion/react";
 import type { Reading } from "../data/readings";
+import { playClick } from "../lib/sound";
 
 const SPAN: Record<Reading["size"], string> = {
   lg: "sm:col-span-2 lg:col-span-6",
@@ -20,13 +21,16 @@ export default function ReadingGrid({ readings }: { readings: Reading[] }) {
             const panelId = `reading-${r.id}`;
             return (
               <m.li layout key={r.id} className={`reading relative rounded-[var(--radius-block)] bg-surface ${SPAN[r.size]} ${r.size === "lg" ? "has-ruler" : ""}`}>
-                <button
+                <m.button
                   type="button"
                   aria-expanded={isOpen}
                   aria-controls={panelId}
-                  onClick={() => setOpen(isOpen ? null : r.id)}
-                  className="block w-full p-5 text-left"
+                  onClick={() => { playClick(isOpen ? 0.8 : 1); setOpen(isOpen ? null : r.id); }}
+                  whileTap={{ scale: 0.985, y: 1 }}
+                  transition={{ type: "spring", stiffness: 600, damping: 30 }}
+                  className="relative block w-full p-5 text-left"
                 >
+                  <span aria-hidden="true" className={`led absolute right-5 top-5 ${r.kind === "production" ? "led-on" : ""}`} />
                   <m.span layout="position" className={`block font-display leading-none ${r.size === "lg" ? "text-[66px]" : "text-[42px]"}`} style={{ fontStretch: "80%" }}>
                     {r.value}
                   </m.span>
@@ -35,7 +39,7 @@ export default function ReadingGrid({ readings }: { readings: Reading[] }) {
                     <span>{r.window}</span>
                     <span className="text-signal">{isOpen ? "Fechar esquema" : "Ver esquema"}</span>
                   </span>
-                </button>
+                </m.button>
                 <AnimatePresence initial={false}>
                   {isOpen && (
                     <m.dl
