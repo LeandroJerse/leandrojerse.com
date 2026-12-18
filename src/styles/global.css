@@ -1,0 +1,77 @@
+@import "tailwindcss";
+@import "@fontsource-variable/anybody/wdth.css";
+@import "@fontsource-variable/atkinson-hyperlegible-next";
+@import "@fontsource-variable/martian-mono";
+
+/* Tokens: values mirror src/data/themes.ts (checked by tests/contrast.test.ts). */
+@theme {
+  --font-display: "Anybody Variable", "Arial Narrow", sans-serif;
+  --font-body: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --font-mono: "Martian Mono Variable", ui-monospace, monospace;
+  --color-bg: var(--t-bg);
+  --color-surface: var(--t-surface);
+  --color-ink: var(--t-ink);
+  --color-muted: var(--t-muted);
+  --color-signal: var(--t-signal);
+  --radius-block: 6px;
+  --radius-control: 4px;
+}
+
+:root,
+[data-theme="lab"] {
+  --t-bg: oklch(0.21 0.025 235);
+  --t-surface: oklch(0.26 0.03 235);
+  --t-ink: oklch(0.94 0.01 230);
+  --t-muted: oklch(0.72 0.02 230);
+  --t-signal: oklch(0.82 0.14 75);
+  color-scheme: dark;
+}
+[data-theme="editorial"] {
+  --t-bg: oklch(0.965 0.008 95);
+  --t-surface: oklch(0.995 0 0);
+  --t-ink: oklch(0.24 0.03 250);
+  --t-muted: oklch(0.47 0.02 250);
+  --t-signal: oklch(0.52 0.16 35);
+  color-scheme: light;
+}
+[data-theme="crt"] {
+  --t-bg: oklch(0.17 0.02 160);
+  --t-surface: oklch(0.21 0.03 160);
+  --t-ink: oklch(0.88 0.13 150);
+  --t-muted: oklch(0.70 0.09 150);
+  --t-signal: oklch(0.85 0.15 85);
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: 106.25%; /* 17px */
+    line-height: 1.55;
+    -webkit-text-size-adjust: 100%;
+  }
+  body { min-height: 100dvh; overflow-x: clip; }
+  h1, h2, h3 { font-family: var(--font-display); line-height: 1.05; font-weight: 700; }
+  :focus-visible { outline: 2px solid var(--color-signal); outline-offset: 3px; border-radius: 2px; }
+  ::selection { background: var(--color-signal); color: var(--color-bg); }
+}
+
+.skip-link {
+  position: absolute; left: 1rem; top: -4rem; z-index: 100;
+  background: var(--color-signal); color: var(--color-bg);
+  padding: .5rem .75rem; border-radius: var(--radius-control); font-weight: 700;
+}
+.skip-link:focus { top: 1rem; }
+
+/* CRT easter egg: subtle scanlines */
+[data-theme="crt"] body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 90;
+  background: repeating-linear-gradient(to bottom, transparent 0 2px, oklch(0 0 0 / 0.04) 2px 3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
