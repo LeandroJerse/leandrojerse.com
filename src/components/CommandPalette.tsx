@@ -5,7 +5,7 @@ import { applyTheme } from "../lib/theme";
 import { emit, on } from "../lib/bus";
 
 /** Routes that exist in this build; extend as pages ship (e.g. "arquivo" in Fase 3). */
-const ROUTES = new Set<string>([]);
+const ROUTES = new Set<string>(["arquivo"]);
 
 const EMAIL = "leandrojerse@gmail.com";
 

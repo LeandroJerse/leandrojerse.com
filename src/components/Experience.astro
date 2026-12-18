@@ -1,0 +1,48 @@
+---
+import { profile } from "../data/profile";
+const roles = [
+  { title: "AI Engineer", org: "Finza · equipe de IA e Automações (Finza e Blips)", period: "ago/2026 – hoje" },
+  { title: "AI Engineer Intern", org: "Finza · equipe de IA e Automações", period: "ago/2025 – ago/2026" },
+];
+const work = [
+  "Reduzi o custo mensal de um agente de cerca de US$ 9.000 para US$ 900 (jul–ago/2026), otimizando a janela de contexto e os fallbacks.",
+  "Desenvolvi agentes de cobrança e de diagnóstico operacional e conduzo a migração de n8n para Python, Agno e FastAPI.",
+  "OCR multimodal, transcrição de áudio e guardrails determinísticos; LiteLLM e Langfuse para rastrear execução, tokens e custo.",
+  "RAG com chunking semântico, embeddings e busca vetorial; ferramentas MCP de pagamento com controle de concorrência e testes.",
+  "Avaliação de prompts com golden sets, LLM-as-a-judge e checks determinísticos.",
+];
+const awards = [
+  ["Menção honrosa", "FINSTREAM · NASA International Space Apps Challenge 2025"],
+  ["4º lugar", "Equipe LAMAU liderada · Biochallenge 2025, fase Sudeste"],
+  ["9º lugar", "Segunda equipe LAMAU liderada · Biochallenge 2025, fase Sudeste"],
+];
+---
+<section id="experiencia" aria-labelledby="exp-title" class="mx-auto max-w-[1280px] scroll-mt-20 px-4 pb-16 md:px-6">
+  <h2 id="exp-title" class="mb-6 text-[33px]">Experiência</h2>
+  <div class="grid gap-8 lg:grid-cols-12">
+    <div class="lg:col-span-7">
+      <ol class="timeline grid gap-5">
+        {roles.map((r) => (
+          <li><p class="font-mono text-[12px] text-muted">{r.period}</p><h3 class="text-[24px]">{r.title}</h3><p>{r.org}</p></li>
+        ))}
+      </ol>
+      <ul class="mt-6 grid list-disc gap-2 pl-5">{work.map((w) => <li>{w}</li>)}</ul>
+    </div>
+    <div class="grid content-start gap-6 lg:col-span-5">
+      <div><h3 class="text-[21px]">Reconhecimentos</h3>
+        <dl class="mt-2 grid gap-2">{awards.map(([k, v]) => <div><dt class="font-bold">{k}</dt><dd class="text-[15px] text-muted">{v}</dd></div>)}</dl></div>
+      <div><h3 class="text-[21px]">Formação</h3>
+        <p class="mt-2 font-bold">Bacharelado em Ciência da Computação</p><p class="text-[15px] text-muted">Universidade Federal de Uberlândia · 2023 – dez/2026</p>
+        <p class="mt-2 font-bold">Computação Gráfica</p><p class="text-[15px] text-muted">IFTM, formação adicional</p></div>
+      <div><h3 class="text-[21px]">Idiomas</h3>
+        <p class="mt-2 text-[15px]">Espanhol avançado em conversação · Inglês básico (A2) · Italiano, noções básicas</p></div>
+      <p class="text-[15px]"><a class="case-link mt-0" href={profile.links.cv} download>Baixar currículo em PDF</a></p>
+    </div>
+  </div>
+</section>
+<style>
+  .timeline > li { position: relative; padding-left: 1.5rem; }
+  .timeline > li::before { content: ""; position: absolute; left: 0; top: .45rem; width: 9px; height: 9px; border-radius: 9999px; border: 1.5px solid var(--color-signal); }
+  .timeline > li:first-child::before { background: var(--color-signal); }
+  .timeline > li + li::after { content: ""; position: absolute; left: 4px; top: -1.25rem; height: 1.6rem; border-left: 1px dashed var(--color-muted); }
+</style>

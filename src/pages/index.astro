@@ -4,16 +4,51 @@ import Header from "../components/Header.astro";
 import Hero from "../components/Hero.astro";
 import ReadingGrid from "../components/ReadingGrid";
 import CommandPalette from "../components/CommandPalette";
+import GuardrailPlayground from "../components/GuardrailPlayground";
+import Projects from "../components/Projects.astro";
+import Lab from "../components/Lab.astro";
+import Showcase from "../components/Showcase";
+import Experience from "../components/Experience.astro";
+import Contact from "../components/Contact";
 import { readings } from "../data/readings";
+import { profile } from "../data/profile";
 ---
 <Base title="Leandro Jersé — AI Engineer" description="Agentes de IA em produção com custo e qualidade medidos, visão computacional e IoT.">
   <Header />
   <main id="conteudo">
     <Hero />
-    <section id="evidencias" aria-labelledby="evidencias-title" class="mx-auto max-w-[1280px] px-4 pb-16 md:px-6">
-      <h2 id="evidencias-title" class="mb-4 text-[27px]">Leituras medidas</h2>
+    <section id="evidencias" aria-labelledby="evidencias-title" class="mx-auto max-w-[1280px] scroll-mt-20 px-4 pb-16 md:px-6">
+      <h2 id="evidencias-title" class="mb-4 text-[33px]">Leituras medidas</h2>
       <ReadingGrid client:visible readings={readings} />
     </section>
+    <div class="mx-auto max-w-[1280px] px-4 pb-16 md:px-6"><GuardrailPlayground client:load /></div>
+    <Projects />
+    <Lab />
+    <section id="vitrine" aria-labelledby="vitrine-title" class="mx-auto max-w-[1280px] scroll-mt-20 px-4 pb-16 md:px-6">
+      <h2 id="vitrine-title" class="mb-4 text-[33px]">Vitrine audiovisual</h2>
+      <Showcase client:visible />
+    </section>
+    <Experience />
+    <section id="contato" aria-labelledby="contato-title" class="mx-auto max-w-[1280px] scroll-mt-20 px-4 pb-20 md:px-6">
+      <h2 id="contato-title" class="text-[42px]" style="font-stretch: 90%">Tem uma vaga ou projeto em mente?</h2>
+      <p class="mt-2 max-w-[60ch]">Estou aberto a conversas sobre agentes em produção, RAG, avaliação de LLMs e pesquisa aplicada.</p>
+      <div class="mt-5"><Contact client:visible email={profile.email} linkedin={profile.links.linkedin} github={profile.links.github} cv={profile.links.cv} /></div>
+    </section>
   </main>
+  <footer class="border-t border-muted/20">
+    <div class="mx-auto max-w-[1280px] px-4 py-6 text-[13px] text-muted md:px-6">
+      <p>© 2026 {profile.name}. Feito com Astro, React e Tailwind. <a class="underline" href="/llms.txt">llms.txt</a> · <a class="underline" href="/arquivo">Arquivo</a></p>
+    </div>
+  </footer>
   <CommandPalette client:load />
 </Base>
+<script>
+  import { on } from "../lib/bus";
+  on("open-project", (slug) => {
+    const el = document.getElementById(`projeto-${slug}`);
+    if (!el) { window.location.assign(`/projetos/${slug}`); return; }
+    el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    el.classList.add("flash");
+    window.setTimeout(() => el.classList.remove("flash"), 1400);
+  });
+</script>

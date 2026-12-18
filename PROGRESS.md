@@ -5,7 +5,7 @@
 ## Fases
 - [x] **Fase 1 — Auditoria e plano** (2026-12-18): spec lida; portfólio antigo e inventário auditados; PRODUCT.md, DESIGN.md, PROGRESS.md criados. **⏸ Aguardando aprovação do Leandro.**
 - [x] **Fase 2 — Fundação** (2026-12-18, branch `feat/fase2-fundacao`): Astro 7 + React 19 + Tailwind 4 + motion; 3 temas (contraste AA/AAA testado); skip link, foco visível, reduced-motion; Header, Hero com traço animado, Presença (hora de Uberlândia), bento de 6 leituras com esquema expansível, Command Palette Ctrl+K (18 comandos). `bun run test` 23/23, `bun run build` 0 erros. Screenshots 1440 (claro) e 375 (escuro) sem overflow; console sem erros.
-- [ ] Fase 3 — Playground, comparador TCC, cases, vitrine, terminal, `/arquivo`, `/llms.txt` + build
+- [x] **Fase 3 — Interações, cases e rotas** (2026-12-18, branch `feat/fase3-interacoes`): playground de guardrail (3 cenários, 4 checks determinísticos testados), 5 projetos em destaque + 5 no Lab, 10 páginas de case `/projetos/<slug>`, comparador do TCC (9 sistemas, F1 bruto/pipeline do README, vídeo sem som sob demanda), vitrine com "Play with sound" (avatar do agente de cobrança, 22,7 MB → 0,6 MB sem perder áudio/duração), experiência/formação/contato com copiar e-mail, mini-terminal conectado (tema, guardrail, abrir, som, calibrar), `/arquivo` (68 repos públicos, busca e filtros), `/llms.txt`. Testes 59/59, build 0 erros, 13 páginas. Browser: terminal → playground bloqueia C, `abrir gaiapus` rola ao card, `calibrar` calibra; console limpo; 375px sem overflow.
 - [ ] Fase 4 — QA visual (Playwright 1440/375 × 3 temas), console, links, Lighthouse, impeccable audit/critique/polish
 
 ## Ferramentas disponíveis (verificado 2026-12-18)
@@ -48,9 +48,9 @@
 
 ## Pendências do Leandro
 - [ ] CV em PDF novo
-- [ ] Vídeo do avatar cita "Valentina"? (se sim, sai)
-- [ ] Confirmar 9 sistemas no TCC
-- [ ] Forma curta do nome no header
+- [x] Vídeo do avatar: Leandro liberou falar de "agente de cobrança" sem nome → volta à vitrine
+- [x] 9 sistemas confirmados por Leandro
+- [x] "Leandro Jersé" aprovado
 
 ## Decisões da Fase 2
 - Vídeo do avatar **removido** da vitrine (resposta veio em branco no template; opção conservadora pela regra de confidencialidade). Reverter se Leandro confirmar que não cita nome.
@@ -63,5 +63,5 @@
 - [x] Chave de tema física (cursor com spring via layoutId + LED por posição); cards do bento com afundamento por mola, LED (aceso = produção) e clique; botões com curso de tecla.
 - [x] Som mecânico sintetizado (Web Audio), **desligado por padrão**, toggle "Som" no header, preferência salva; teste garante que nenhum AudioContext é criado antes do opt-in.
 - [x] Barramento de eventos tipado `src/lib/bus.ts` (tema, som, calibrar, guardrail, abrir projeto, terminal, paleta) — base do terminal conectado da Fase 3.
-- [ ] Terminal conectado (`tema`, `guardrail a|b|c`, `abrir <projeto>`, `som on|off`, `calibrar`) — Fase 3.
+- [x] Terminal conectado — entregue na Fase 3.
 - Testes: 32/32. Build: 0 erros. 375px sem overflow.
