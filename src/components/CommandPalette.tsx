@@ -1,7 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { buildCommands, filterCommands, type CommandCtx } from "../lib/commands";
+import { useEffect, useRef, useState } from "react";
+import { buildCommands, filterCommands, type Command, type CommandCtx } from "../lib/commands";
 import { copyText } from "../lib/clipboard";
 import { applyTheme } from "../lib/theme";
+
+/** Routes that exist in this build; extend as pages ship (e.g. "arquivo" in Fase 3). */
+const ROUTES = new Set<string>([]);
 
 const EMAIL = "leandrojerse@gmail.com";
 
@@ -13,16 +16,20 @@ export default function CommandPalette() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const opener = useRef<HTMLElement | null>(null);
-  const all = useMemo(buildCommands, []);
+  const [all, setAll] = useState<Command[]>([]);
   const results = filterCommands(all, query);
 
   const show = (from?: HTMLElement | null) => {
+    setAll(buildCommands({
+      hasTarget: (t) => Boolean(document.getElementById(t)) || ROUTES.has(t),
+      hasTerminal: Boolean(document.querySelector("[data-terminal]")),
+    }));
     opener.current = from ?? (document.activeElement as HTMLElement | null);
     setQuery(""); setActive(0); setNotice(null); setOpen(true);
   };
-  const close = () => {
+  const close = (restoreFocus = true) => {
     setOpen(false);
-    opener.current?.focus();
+    if (restoreFocus) opener.current?.focus();
   };
 
   useEffect(() => {
@@ -46,7 +53,12 @@ export default function CommandPalette() {
   }, [open]);
 
   const ctx: CommandCtx = {
-    navigate: (href) => { close(); window.location.assign(href); },
+    navigate: (href) => {
+      close(false);
+      window.location.assign(href);
+      const target = document.getElementById(href.split("#")[1] ?? "");
+      if (target) { target.setAttribute("tabindex", "-1"); target.focus({ preventScroll: true }); }
+    },
     download: (href) => { close(); const a = document.createElement("a"); a.href = href; a.download = ""; a.click(); },
     setTheme: (t) => { applyTheme(t); close(); },
     openTerminal: () => { close(); window.dispatchEvent(new CustomEvent("open-terminal")); },

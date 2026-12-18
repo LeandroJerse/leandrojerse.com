@@ -8,8 +8,18 @@ export interface CommandCtx {
   download: (href: string) => void;
 }
 
+export interface CommandEnv {
+  /** Whether a page target exists: a section id (e.g. "projetos") or a route name (e.g. "arquivo"). */
+  hasTarget: (target: string) => boolean;
+  hasTerminal: boolean;
+}
+
+const ALL_AVAILABLE: CommandEnv = { hasTarget: () => true, hasTerminal: true };
+
 export interface Command {
   id: string;
+  /** Section id or route name this command needs; absent = always available. */
+  target?: string;
   label: string;
   group: "Navegar" | "Projetos" | "Ações";
   keywords?: string;
@@ -18,10 +28,10 @@ export interface Command {
 
 const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
-export function buildCommands(): Command[] {
+export function buildCommands(env: CommandEnv = ALL_AVAILABLE): Command[] {
   const go = (id: string, label: string, href: string, group: Command["group"] = "Navegar"): Command =>
-    ({ id, label, group, run: (c) => c.navigate(href) });
-  return [
+    ({ id, label, group, target: href.replace(/^\/#?/, ""), run: (c) => c.navigate(href) });
+  const cmds: Command[] = [
     go("go-sobre", "Ir para Sobre", "/#sobre"),
     go("go-leituras", "Ir para Evidências", "/#evidencias"),
     go("go-projetos", "Ir para Projetos", "/#projetos"),
@@ -36,11 +46,12 @@ export function buildCommands(): Command[] {
     go("proj-stylai", "Projeto: StylAI", "/#projeto-stylai", "Projetos"),
     { id: "copy-email", label: "Copiar e-mail", group: "Ações", keywords: "contato email", run: (c) => c.copyEmail() },
     { id: "download-cv", label: "Baixar currículo (PDF)", group: "Ações", keywords: "cv resume", run: (c) => c.download("/media/curriculo-leandro-marques.pdf") },
-    { id: "open-terminal", label: "Abrir terminal leandro.py", group: "Ações", keywords: "shell console", run: (c) => c.openTerminal() },
+    { id: "open-terminal", target: "@terminal", label: "Abrir terminal leandro.py", group: "Ações", keywords: "shell console", run: (c) => c.openTerminal() },
     { id: "theme-lab", label: "Tema escuro (AI Lab)", group: "Ações", run: (c) => c.setTheme("lab") },
     { id: "theme-editorial", label: "Tema claro (Editorial)", group: "Ações", run: (c) => c.setTheme("editorial") },
     { id: "theme-crt", label: "Tema terminal (CRT)", group: "Ações", run: (c) => c.setTheme("crt") },
   ];
+  return cmds.filter((c) => !c.target || (c.target === "@terminal" ? env.hasTerminal : env.hasTarget(c.target)));
 }
 
 /** Case- and accent-insensitive filter; word-prefix matches rank before substring matches. */

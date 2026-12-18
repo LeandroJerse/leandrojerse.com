@@ -15,3 +15,15 @@ describe("filterCommands", () => {
     for (const id of ["copy-email", "download-cv", "open-terminal", "go-projetos", "go-arquivo"]) expect(ids).toContain(id);
   });
 });
+
+describe("buildCommands availability", () => {
+  it("hides commands whose target does not exist", () => {
+    const ids = buildCommands({ hasTarget: (t) => t === "evidencias", hasTerminal: false }).map((c) => c.id);
+    expect(ids).toContain("go-leituras");
+    expect(ids).not.toContain("go-projetos");
+    expect(ids).not.toContain("proj-tcc");
+    expect(ids).not.toContain("go-arquivo");
+    expect(ids).not.toContain("open-terminal");
+    expect(ids).toContain("copy-email");
+  });
+});
