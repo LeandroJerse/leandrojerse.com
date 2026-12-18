@@ -10,8 +10,7 @@ export default function Showcase() {
     if (!el) return;
     el.muted = false;
     el.controls = true;
-    void el.play();
-    setState("playing");
+    el.play().then(() => setState("playing"), () => { el.muted = true; setState("paused"); });
   };
 
   return (

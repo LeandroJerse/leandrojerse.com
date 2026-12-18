@@ -17,7 +17,7 @@ export default function PresenceWidget({ city, timeZone, status, compact = false
   if (compact) {
     return (
       <p className="font-mono text-[13px] text-muted">
-        {city} · <time aria-label={`Hora local: ${time}`}>{time}</time> · <span className="text-signal">●</span> {status}
+        {city} · <time aria-label={`Hora local: ${time}`}>{time}</time> · <span aria-hidden="true" className="text-signal">●</span> {status}
       </p>
     );
   }

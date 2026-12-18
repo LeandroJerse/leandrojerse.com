@@ -67,6 +67,10 @@ export default function CommandPalette() {
     },
   };
 
+  useEffect(() => {
+    document.getElementById(results[active] ? `cmd-${results[active].id}` : "")?.scrollIntoView({ block: "nearest" });
+  }, [active, results]);
+
   const onInputKey = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") { e.preventDefault(); setActive((i) => Math.min(i + 1, results.length - 1)); }
     if (e.key === "ArrowUp") { e.preventDefault(); setActive((i) => Math.max(i - 1, 0)); }
@@ -84,7 +88,7 @@ export default function CommandPalette() {
       <input
         ref={inputRef}
         role="combobox"
-        aria-expanded="true"
+        aria-expanded={results.length > 0}
         aria-controls="palette-list"
         aria-activedescendant={results[active] ? `cmd-${results[active].id}` : undefined}
         aria-label="Buscar comando"
@@ -94,8 +98,8 @@ export default function CommandPalette() {
         onKeyDown={onInputKey}
         className="w-full border-b border-muted/30 bg-transparent px-4 py-3.5 text-[17px] outline-none placeholder:text-muted"
       />
-      <ul id="palette-list" role="listbox" aria-label="Comandos" className="max-h-[50vh] overflow-y-auto p-2">
-        {results.length === 0 && <li className="px-3 py-2 text-muted">Nada encontrado. Tente "projeto", "tema" ou "e-mail".</li>}
+      {results.length === 0 && <p role="status" className="px-5 pt-3 text-muted">Nada encontrado. Tente "projeto", "tema" ou "e-mail".</p>}
+      <ul id="palette-list" role="listbox" aria-label="Comandos" className="max-h-[50vh] overflow-y-auto p-2 empty:hidden">
         {results.map((c, i) => (
           <li
             key={c.id}
@@ -112,6 +116,7 @@ export default function CommandPalette() {
         ))}
       </ul>
       <p role="status" aria-live="polite" className="select-all px-4 pb-3 font-mono text-[13px] text-signal empty:hidden">{notice ?? ""}</p>
+      <p className="border-t border-muted/25 px-4 py-2 font-mono text-[12px] text-muted"><kbd>↑</kbd> <kbd>↓</kbd> navegar · <kbd>Enter</kbd> abrir · <kbd>Esc</kbd> fechar</p>
     </dialog>
   );
 }

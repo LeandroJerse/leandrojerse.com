@@ -50,7 +50,12 @@ export default function MiniTerminal() {
     if (e.key === "Enter") { e.preventDefault(); submit(); }
     else if (e.key === "Tab") {
       const opts = complete(value);
-      if (opts.length === 1) { e.preventDefault(); setValue(`${opts[0]} `.replace(/ $/, opts[0]!.includes(" ") ? "" : " ")); }
+      if (opts.length === 1) {
+        e.preventDefault();
+        const only = opts[0]!;
+        // A bare command gets a trailing space for its argument; a full "cmd arg" completion does not.
+        setValue(only.includes(" ") ? only : `${only} `);
+      }
       else if (opts.length > 1) { e.preventDefault(); setLines((p) => [...p, { kind: "out", text: opts.join("   ") }]); }
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
