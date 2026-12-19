@@ -1,142 +1,171 @@
-# DESIGN.md — "AI Lab Bento"
+# DESIGN.md — "The Legend of Leandro" (Overworld + Inventário de Engenharia)
 
-> Releia este arquivo e `PROGRESS.md` antes de cada fase (CLAUDE.md §0.2).
+> Releia este arquivo e `PROGRESS.md` antes de cada etapa (CLAUDE.md §0.2).
+> Substitui a direção "Bancada de calibração" (preservada no histórico do git, branch `feat/fase3-interacoes`).
+> Conteúdo, dados, cases, vídeos, `/arquivo`, `/llms.txt` e a regra **métricas sim, nomes não** (PRODUCT.md §5) não mudam.
+> Branch: `feat/zelda-overworld`.
 
-## 1. Conceito: **Bancada de calibração**
-O assunto do Leandro é medir sistemas não-determinísticos: agentes com custo e guardrail, detectores com F1, sensores com telemetria. O site se comporta como uma **bancada de instrumentos**: cada bloco do bento é um instrumento que mostra uma leitura (número, vídeo, simulação) e, ao ser tocado, abre o "esquema" por trás dela (Problema → Arquitetura → Evidência).
+## 0. Limites de propriedade intelectual
+É uma estética **inspirada** nos RPGs de ação top-down 16-bit, não uma recriação de nenhum jogo específico.
+- Sprites, tiles, ícones e sons são autorais, desenhados em código (matrizes de pixels e Web Audio sintetizado). Nenhum asset, personagem, música, logotipo, fonte de logotipo ou layout de mapa de jogo existente.
+- **Nenhum nome de marca na interface.** "Hyrule" vira **Campo Diurno**, "Rupee" vira **Gema**. O herói é um aventureiro genérico com capuz azul e mochila (não túnica verde com gorro pontudo, sem espada e escudo icônicos).
+- O título "The Legend of Leandro" é escrito na tipografia do site (Pixelify Sans), sem imitar o logotipo de nenhuma série.
+- Corações, baús, placas e caixas de diálogo são convenções do gênero e entram.
 
-Linguagem visual derivada disso — e não de "tema tech genérico":
-- **Leituras, não enfeites.** Números aparecem como leituras de instrumento: valor grande, unidade e janela de medição sempre juntos ("−90% · custo/mês · jul–ago/2026"). Nunca número sem contexto.
-- **Traço de sinal** como única assinatura gráfica: uma linha fina (1.5px, cor `signal`) que no hero desenha um traçado tipo osciloscópio e reaparece como sublinhado ativo, foco e progresso do playground. Nada de gradientes, glows ou blobs.
-- **Escala de calibração**: marcas de régua (ticks) nas bordas de alguns blocos indicam hierarquia — blocos maiores têm régua. Estrutura = informação.
-- ~~Momento memorável único: o Playground. Todo o resto é quieto.~~ **Revisado por Leandro (2026-12-18):** o site inteiro deve ter fator "uau" nos primeiros 3 s, no nível de marocos.dev / jhey.dev / joshwcomeau.com, sem trair a metáfora.
+## 1. Conceito
+O topo é um pequeno mundo jogável que resume a carreira em 4 lugares. Quem quer brincar anda; quem tem 30 segundos clica no lugar e lê. Abaixo do mapa, a página vira o **menu de pausa**: caixas de diálogo legíveis com o conteúdo de verdade.
 
-### 1.1 Calibração "uau" (aprovada por Leandro)
-1. **Primeira dobra viva — Osciloscópio de bancada.** No lado direito do hero (desktop) / logo abaixo do título (mobile), um visor de osciloscópio em SVG mostra um traço de sinal contínuo que **reage ao cursor/toque**: a posição horizontal muda a frequência, a vertical muda a amplitude; parado, o traço volta à calibração por mola. Abaixo do visor, um **botão giratório de calibração** (knob) arrastável/teclável (setas) com física de mola ajusta o "ruído" do sinal; um mostrador em Martian Mono exibe a leitura (`freq`, `amp`, `ruído`) e um LED acende quando o sinal está "calibrado" (ruído ≈ 0). O widget de presença vira uma linha do próprio painel (hora de Uberlândia + LED de status). Com `prefers-reduced-motion`: traço estático, knob funciona sem animação.
-2. **Hardware tátil.** Interações com spring (`motion/react`, stiffness ~500, damping ~30): o seletor de tema é uma **chave física de 3 posições** com cursor deslizante por mola e LED por posição; cards do bento afundam levemente ao pressionar (`whileTap` scale 0.98) e têm **LED de status** (âmbar = medido em produção, contorno = pesquisa) e marcadores de escala; botões primários têm curso de tecla (translateY 1px). **Som mecânico sutil** via Web Audio sintetizado (clique curto filtrado, sem arquivos), **desligado por padrão**, toggle "Som" no header, preferência salva, nunca toca antes do opt-in.
-3. **Terminal conectado à interface (inspirado em os.ryo.lu, sem metáfora de desktop).** Comandos do mini-terminal agem na página: `tema escuro|claro|terminal` troca o tema, `guardrail a|b|c` rola até o playground e dispara o cenário, `abrir <projeto>` rola e expande o case, `som on|off`, `calibrar` zera o ruído do osciloscópio. Implementação via um barramento de eventos tipado (`src/lib/bus.ts`) compartilhado por terminal, paleta Ctrl+K e componentes. (Fase 3; o barramento nasce na Fase 2.)
+**Regra de ouro:** nada exige jogar. Todo conteúdo do mapa também existe na página em texto normal, alcançável por link, Tab e leitor de tela.
 
-## 2. Paleta (5 tokens `oklch()` × 3 temas)
-Nomes semânticos iguais nos três temas; só os valores mudam. Contraste alvo: `ink/bg ≥ 7:1`, `muted/bg ≥ 4.5:1`, `signal/bg ≥ 4.5:1` (texto) — verificar na Fase 2 com script e na Fase 4 com Lighthouse.
+**Modo da superfície:** Experience no topo (o artefato lidera), Read abaixo (estrutura e legibilidade vencem a expressão).
 
-| Token | Função | AI Lab Escuro (principal) | Editorial Claro | Terminal / CRT |
-|---|---|---|---|---|
-| `bg` | fundo | `oklch(0.21 0.025 235)` azul-ardósia profundo (não preto) | `oklch(0.965 0.008 170)` papel de caderno técnico, levemente esverdeado (corrigido de hue 95, que renderizava creme, na auditoria da Fase 4) | `oklch(0.17 0.02 160)` fósforo apagado |
-| `surface` | blocos do bento | `oklch(0.26 0.03 235)` | `oklch(0.995 0 0)` | `oklch(0.21 0.03 160)` |
-| `ink` | texto | `oklch(0.94 0.01 230)` | `oklch(0.24 0.03 250)` tinta azul-nanquim | `oklch(0.88 0.13 150)` verde-fósforo |
-| `muted` | texto secundário, régua | `oklch(0.72 0.02 230)` | `oklch(0.47 0.02 250)` | `oklch(0.70 0.09 150)` |
-| `signal` | traço, foco, ação primária | `oklch(0.82 0.14 75)` âmbar de instrumento | `oklch(0.52 0.16 35)` vermelho-lacre de anotação | `oklch(0.85 0.15 85)` âmbar CRT |
+## 2. Paleta (tokens: `bg surface ink muted accent dialog dialog-ink gold`)
 
-Estado semântico do playground reutiliza tokens: aprovado = `ink` com marca ✓, bloqueado = `signal`. Sem verde/vermelho extra (mantém 5 tokens; daltônico-seguro pois o estado também vem em texto e ícone).
+| Token | Campo Diurno (padrão) | Dungeon Noturna | Uso |
+|---|---|---|---|
+| `bg` | `#EEE6D2` areia de caminho | `#12172A` pedra de masmorra | fundo da página |
+| `surface` | `#FBF7EC` pergaminho claro | `#1D2340` laje | painéis de inventário, campos |
+| `ink` | `#1C2433` tinta | `#ECE6D6` luz de vela | texto principal |
+| `muted` | `#4E5568` grafite | `#A9AEC2` névoa | texto secundário, placeholders |
+| `accent` | `#2D6B34` grama escura (botões, links) | `#F2A541` tocha | ação principal, foco |
+| `dialog` | `#1F3C8F` azul royal | `#22398A` azul royal | caixas de diálogo, HUD |
+| `dialog-ink` | `#FFFFFF` | `#FFFFFF` | texto dentro do diálogo |
+| `gold` | `#F5C542` dourado | `#F5C542` dourado | gema, corações, moldura, título no diálogo |
 
-*Revisão anti-default:* primeira ideia foi preto + verde-ácido (default nº 2 do frontend-design) → trocada por ardósia + âmbar, que remete a mostrador analógico/instrumento, coerente com "calibração". Claro evitou o creme + terracota (default nº 1): papel frio + vermelho-lacre de caneta de revisão.
+Contrastes medidos (WCAG): ink/bg 12,5 · muted/bg 6,0 · branco/dialog 10,0 · dourado/dialog 6,2 · ink/dourado 9,6 · branco/accent 6,4 (diurno); ink/bg 14,3 · muted/bg 8,1 · tocha/bg 8,7 · tocha/surface 7,5 · branco/dialog 10,4 (noturno). Todos ≥ AA; texto corrido ≥ AAA. O teste de contraste existente é reescrito para os 2 temas.
 
-## 3. Tipografia (sem Inter/Roboto/Arial)
-| Papel | Família | Por quê |
+**Overworld (cores de tile, fora dos tokens de texto):** grama `#5CB85C`/`#4A9E4A`, grama alta `#3E8E41`, caminho `#D9C08C`/`#C7AA72`, água `#3D8FD6`/`#6DB6F2` (2 quadros), copa `#2F7A3A`/`#24602D`, tronco `#7A4E2D`, pedra `#9A9A8E`, telhado `#B5523B`. À noite o mesmo mapa recebe um véu `#12172A` a 45% com luz das tochas e janelas acesas (não é outro mapa).
+
+**Temas:** passam de 3 para 2. O tema Terminal sai. O seletor do HUD vira uma chave Dia/Noite; o mini-terminal continua no Lab e na paleta.
+
+## 3. Tipografia
+| Papel | Fonte | Onde |
 |---|---|---|
-| Display | **Anybody** (variable, eixo `wdth` 50–150) | A largura variável vira parte do design: headlines comprimidas como etiquetas de equipamento; o hero anima `wdth` uma única vez no load (respeita reduced-motion). |
-| Corpo | **Atkinson Hyperlegible Next** | Feita para legibilidade máxima — coerente com o trabalho de acessibilidade (LAMAU/AACD). |
-| Mono | **Martian Mono** | Métricas, JSON do playground, terminal. Usada para dados reais, não para rótulos decorativos. |
+| Display / HUD / botões | **Pixelify Sans** (variável, OFL, `@fontsource-variable/pixelify-sans` 5.3.1) | título "The Legend of Leandro", h1–h3, HUD, rótulos de botão, nomes dos locais. Nunca em parágrafo. |
+| Corpo | **Atkinson Hyperlegible Next** (já no projeto) | todo texto corrido, inclusive dentro das caixas de diálogo |
+| Dados | **Martian Mono** (já no projeto) | números das leituras, JSON do escudo, F1 |
 
-Escala (base 17px, razão 1.25, corpo `line-height 1.55`, máx 68ch): 14 · 17 · 21 · 27 · 33 · 42 · 52 · 66 (hero desktop; 42 no mobile). Sentence case em tudo; sem eyebrows ALL-CAPS; sem palavra destacada em itálico/cor nas headlines; sem "→" automático em botões.
+Escala (px): 14 · 16 · 18 (corpo) · 22 · 28 · 36 · 48. Pixelify em tamanhos múltiplos de 4 para não borrar. Corpo 18 px, entrelinha 1,6, medida ≤ 70ch. Sem caixa-alta rastreada.
 
-Fontes self-hosted (`@fontsource-variable/*`), `font-display: swap`, subset latin.
-
-## 4. Layout — wireframes
-Alinhamento: tudo alinhado à esquerda numa grade de 12 colunas (desktop) / 4 (mobile); gutters 16/24px. Raio: 6px nos blocos, 4px em controles — hierarquia vem de tamanho e régua, não de raio/sombra. Sem cards dentro de cards.
-
-### Desktop 1440px
+## 4. HUD (header fixo, 56 px)
 ```
-┌──────────────────────────────────────────────────────────────────────────┐
-│ Leandro Jersé   Sobre Projetos Lab Experiência Arquivo   [Ctrl K] [◐] [♪]│ header fixo 56px
-├──────────────────────────────────────────────────────────────────────────┤
-│ Construo agentes de IA que rodam        │ ┌ presença ───────────────┐    │
-│ em produção — e meço quanto custam.     │ │ Uberlândia-MG · 14:32   │    │
-│ ~~~~~~~~~~~~~~~ traço de sinal ~~~~~~~~  │ │ ● construindo agentes    │    │
-│ AI Engineer na Finza. CC na UFU (2026). │ └──────────────────────────┘    │
-│ [Ver projetos] [Baixar currículo] [E-mail]                               │
-├───────────────────────────┬──────────────┬───────────────┬──────────────┤
-│ −90%                      │ 762          │ F1 0,72        │ NASA         │
-│ custo/mês de um agente    │ atendimentos │ melhor detecção│ menção honr. │ bento de leituras
-│ jul–ago/2026   [esquema ⌄]│ set/2026     │ 9 sistemas TCC │ 2025         │ (clique = esquema)
-├───────────────────────────┴──────────────┼───────────────┴──────────────┤
-│ PLAYGROUND · guardrail & eval            │ Biochallenge 4º e 9º │ Gaiapus │
-│ (A) válido (B) alucinação (C) injeção    │──────────────────────┴─────────│
-│ ┌ JSON ──────────┐ ┌ checks ──────────┐  │ Terminal  leandro.py  [abrir]  │
-│ │ {...}          │ │ ✓ schema  ✓ prot.│  │ > whoami_                       │
-│ └────────────────┘ └ veredito: BLOQ. ─┘  │                                │
-├──────────────────────────────────────────┴───────────────────────────────┤
-│ Projetos em destaque                                                     │
-│ ┌ TCC VISEM (vídeo mudo + seletor 9 pipelines) ─┐ ┌ Agente cobrança ┐   │
-│ │ [▶ preview mudo]   [Clássico|Híbrido|YOLO|RCNN]│ │ Em produção     │   │
-│ └───────────────────────────────────────────────┘ └─────────────────┘   │
-│ ┌ Gaiapus ┐ ┌ Nutrition Harness ┐ ┌ StylAI ┐                              │
-├──────────────────────────────────────────────────────────────────────────┤
-│ Lab: FINSTREAM · LAMAU/IoT · Comando Facility · VR-CG · Sumô×Neurônio    │ faixa de cards baixos
-│ Vitrine audiovisual: player limpo [Play with sound] + 2D/3D (Instagram)  │
-├──────────────────────────────────────────────────────────────────────────┤
-│ Trajetória (timeline) │ Formação e idiomas │ Contato [copiar e-mail ✓]   │
-└──────────────────────────────────────────────────────────────────────────┘
-/arquivo: busca + filtros (área, origem, linguagem) sobre repos públicos
-/llms.txt: resumo estruturado gerado do mesmo arquivo de dados
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ Leandro Jersé  ♥♥♥  ◆ -90% custo      [Mapa  Ctrl K]  [☀ Dia|☾ Noite]  [♪ off] │
+└──────────────────────────────────────────────────────────────────────────────┘
+375 px:  Leandro Jersé ♥♥♥ ◆-90%                          [Ctrl K] [☰]
+         (☰ abre: navegação, Dia/Noite, Som)
 ```
+- Fundo `dialog`, borda inferior dourada de 2 px em degraus, texto branco.
+- **Corações:** 3 SVG pixel 12×12, decorativos (`aria-hidden`).
+- **Gema:** losango pixel dourado + `-90% custo`, link para o case do agente de cobrança.
+- **Mapa/Inventário (Ctrl K):** a paleta de comandos atual, reestilizada como janela de inventário.
+- **Som 8-bit:** desligado por padrão. Efeitos sintetizados (onda quadrada/triângulo, envelope curto, volume baixo): passo, abrir baú (arpejo de 4 notas), letra de diálogo (bip a cada 3 caracteres), seleção. Nunca toca sem opt-in.
 
-### Mobile 375px
-```
-┌───────────────────────────┐
-│ Leandro Jersé  [⌘] [☰]     │  tema/áudio dentro do menu
-├───────────────────────────┤
-│ Construo agentes de IA    │
-│ que rodam em produção —   │
-│ e meço quanto custam.     │
-│ ~~~~ traço ~~~~           │
-│ [Ver projetos]            │
-│ [Currículo] [E-mail]      │
-│ Uberlândia · 14:32 · ●    │  presença vira linha
-├───────────────────────────┤
-│ −90% custo/mês  [⌄]       │  leituras empilhadas 1 col
-│ 762 atendimentos          │  (2 col a partir de 480px)
-│ F1 0,72 · 9 sistemas      │
-│ NASA menção honrosa       │
-├───────────────────────────┤
-│ Playground: abas A|B|C    │  JSON e checks empilhados
-├───────────────────────────┤
-│ Projetos (1 col)          │
-│ Lab · Vitrine · Terminal  │  terminal abre em drawer
-│ Trajetória · Contato      │
-└───────────────────────────┘
-```
+## 5. Overworld (primeira dobra)
+Acima do mapa, o título **The Legend of Leandro** em Pixelify dourado sobre faixa azul, e a frase de apresentação atual em Atkinson ("Construo agentes de IA que rodam em produção e meço quanto custam.").
 
-## 5. Mapa de componentes
-| Componente | Tipo | Notas |
+Canvas 2D, grade de **20 × 12 tiles de 16 px** (320 × 192 lógicos), escala inteira com `image-rendering: pixelated`:
+- ≥ 1280 px: escala 3 (960 × 576), ao lado da caixa de diálogo de apresentação.
+- 768–1279 px: escala 2 (640 × 384), largura total.
+- 375 px: ajuste à largura (≈ 1,07×), com D-pad abaixo.
+
+### Mapa ASCII
+```
+   0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J
+ 0 T T T T T T T T T ~ ~ T T T T T T T T T
+ 1 T . . , . . T . . ~ ~ . . . * * . . . T      T árvore (bloqueia)
+ 2 T . F F F . . . . = = . . . S S S . . T      . grama   , grama alta
+ 3 T . F F F . : : : : : : : . S S S . . T      : caminho de pedra
+ 4 T . . f . . : . . ~ ~ . : . . s . . . T      ~ água (anima, bloqueia)
+ 5 T , . : : : : . . ~ ~ . : : : : : . , T      = ponte
+ 6 T . . . . . : . . . . . : . . . . . . T      F Forja dos Agentes (3×2) · f porta
+ 7 T . V V V . : . . @ . . : . . . . . . T      V Templo da Visão (3×2)  · v porta
+ 8 T . V V V . : : : : : : : : : : B . . T      S Torre das Estrelas (3×2)· s porta
+ 9 T . . v . . . . , . . , . . . . P . . T      B Baú do Currículo · P Placa de Contato
+ A T , . . . . . . . . . . . . . . . , . T      @ início do herói   * flores
+ B T T T T T T T T T T T T T T T T T T T T
+```
+O caminho de pedra liga os 4 locais a partir do centro. O mapa cabe inteiro na tela, sem câmera rolando.
+
+### Controles
+- **Teclado:** WASD/Setas movem em grade de 16 px (passo interpolado em 120 ms); Espaço/Enter interage com o que está à frente. O canvas recebe foco (`tabindex=0`) e só captura as setas enquanto focado, sem prender a rolagem da página.
+- **Clique/toque:** cada local tem uma área clicável sobre o canvas (botão real, transparente, com nome acessível e foco visível). Clicar abre o diálogo na hora, sem andar até lá.
+- **D-pad (telas de toque e < 768 px):** 4 setas + botão A, 44 × 44 px, abaixo do mapa.
+- **Legenda fixa abaixo do mapa:** `WASD/Setas para explorar · Espaço para interagir · ou clique nos locais`.
+- **Leitor de tela:** lista de 4 links "Ir para: Forja dos Agentes…" antes do canvas; o canvas tem `role="application"` com `aria-label` e `aria-describedby` na legenda.
+
+### Os 4 locais
+| Local | Diálogo (resumo) | Ações |
 |---|---|---|
-| `SkipLink`, `Header`, `Footer` | Astro (estático) | foco visível 2px `signal` com offset |
-| `ThemeSwitcher` | ilha React | 3 temas, `startViewTransition` se suportado, persiste em `localStorage`, respeita `prefers-color-scheme` no 1º acesso |
-| `AudioToggle` + `useTactileSound` | ilha React | Web Audio sintetizado (sem arquivos), **desligado por padrão** |
-| `PresenceWidget` | ilha React | hora de Uberlândia via `Intl` (America/Sao_Paulo), status estático do data file |
-| `ReadingCard` (bento) | ilha React | `motion` `layoutId` para expandir o esquema; conteúdo vem do data file |
-| `CommandPalette` | ilha React | Ctrl/Cmd+K + botão visível; ações: navegar, abrir projeto, copiar e-mail, baixar CV, trocar tema, abrir terminal |
-| `GuardrailPlayground` | ilha React | 3 cenários fixos, checks determinísticos reais em TS (validador de schema + regras), animação passo a passo |
-| `PipelineComparator` | ilha React | vídeo `muted playsinline` com poster + seletor dos pipelines e F1 do TCC |
-| `MediaPlayer` | ilha React | nunca autoplay com som; botão "Play with sound" |
-| `MiniTerminal` | ilha React | `help`, `whoami`, `stack`, `projetos`, `contato`, `clear`, TAB autocomplete; drawer no mobile |
-| `CaseStudy` | página Astro `/projetos/[slug]` | Problema → Arquitetura → Evidência |
-| `/arquivo` | página Astro + ilha de filtro | dados de `repos.json` (regerado via `gh` no build-time script) |
-| `/llms.txt` | endpoint Astro estático | gerado do mesmo `src/data/*.ts` |
+| **Forja dos Agentes** | "Aqui o agente de cobrança roda em produção: −90% no custo mensal (≈ US$ 9.000 → US$ 900, jul–ago/2026) e 762 atendimentos com mensagens em set/2026." | Ler o case · Testar o Escudo de Validação |
+| **Templo da Visão** | "TCC na UFU: 9 sistemas de detecção comparados no VISEM-Tracking. Melhor F1: 0,72." | Ver o vídeo do YOLO11s · Abrir o comparador |
+| **Torre das Estrelas** | "Menção honrosa no NASA Space Apps 2025 (FINSTREAM). Líder técnico do Gaiapus no Space Apps 2026. 4º e 9º lugar no Biochallenge 2025." | Ver os projetos |
+| **Baú do Currículo** + **Placa de Contato** | Baú: animação curta de abrir + "Você obteve o Currículo!" e o download. Placa: e-mail, LinkedIn, GitHub. | Baixar PDF · Copiar e-mail |
 
-Movimento: 80% CSS (transitions, view transitions); `motion/react` só para springs do bento/paleta/playground, com `LazyMotion` + `m` e `<MotionConfig reducedMotion="user">`. Um único momento orquestrado no load (traço + `wdth` do hero).
+Os textos saem de `readings.ts`, `projects.ts` e `profile.ts`: nenhum dado novo.
 
-## 6. Abordagens consideradas (stack)
-| Opção | Prós | Contras |
+### Caixa de diálogo
+Painel `dialog` com moldura pixel de 2 camadas (dourado por fora, branco por dentro, cantos em degrau), corpo em Atkinson 18 px, título em Pixelify dourado. Efeito máquina de escrever (30 ms/caractere; Espaço ou clique completa na hora). Com `prefers-reduced-motion`, o texto aparece inteiro. Fecha com Esc, clique fora ou "Fechar"; o foco vai ao diálogo ao abrir e volta ao local ao fechar.
+
+## 6. Sprites (todos autorais, em código)
+Cada sprite é uma matriz de caracteres → índice de paleta, rasterizada uma vez em `ImageBitmap` no carregamento.
+
+| Sprite | Tamanho | Quadros |
 |---|---|---|
-| **Astro + React islands + Tailwind v4 + motion** (escolhida) | HTML estático rápido; JS só nas ilhas; casa com a spec; rotas `/arquivo`, `/projetos/*`, `/llms.txt` triviais | mais dependências que HTML puro |
-| Vite + React SPA | simples para quem já usa React | JS na página inteira, SEO/`llms.txt` piores; spec desaconselha sem motivo |
-| HTML/CSS/JS puro (como o antigo) | zero build | Ctrl+K, playground, terminal e temas viram código artesanal difícil de manter |
+| Herói (capuz azul, mochila marrom) | 16×16 | 4 direções × 2 passos |
+| Grama, grama alta, flores, caminho, ponte | 16×16 | 1 (flores: 2) |
+| Água | 16×16 | 2 (a cada 500 ms) |
+| Árvore | 16×16 | 1 |
+| Forja (bigorna + chaminé com fumaça) | 48×32 | fumaça: 3 |
+| Templo (colunas + lente) | 48×32 | 1 |
+| Torre (estrela no topo) | 48×32 | estrela: 2 |
+| Baú (fechado/aberto) e Placa | 16×16 | 2 / 1 |
+| Coração, gema (HUD, SVG) | 12×12 | — |
 
-Não há motivo técnico no repositório novo (vazio) para fugir da recomendação da spec.
+**Movimento ambiente:** só água, fumaça e estrela, a 2–4 quadros por segundo. Com `prefers-reduced-motion`, ficam parados e o herói teleporta de tile. O loop usa `requestAnimationFrame` e pausa quando o mapa sai da tela (`IntersectionObserver`) ou a aba fica oculta.
 
-## 7. Decisões de engenharia (minhas — corrija se quiser)
-- Gerenciador: **bun** (preferência do Leandro); scripts `bun run build` equivalem ao `npm run build` da spec.
-- Hospedagem: **Vercel** apontando `leandrojerse.com` (Leandro já usa Vercel); output estático continua compatível com Cloudflare Pages/GitHub Pages como a spec exige.
-- Dados: um único `src/data/` tipado (TS strict, sem `any`) alimenta páginas, paleta Ctrl+K, terminal e `llms.txt` — evita divergência.
-- Vídeos: mantidos em `public/media/` com `preload="none"` + poster; o MP4 de 22 MB do avatar será re-encodado (H.264 CRF ~28, 720p) se ficar.
+## 7. Abaixo do mapa (menu de pausa)
+1. **Overworld** (título + mapa + legenda + atalhos).
+2. **Status do herói** (as 6 leituras medidas): painéis com moldura pixel; números em Martian Mono.
+3. **Escudo de Validação** (o Guardrail Playground): mesmo motor e cenários; os cenários viram "Ataque: execução válida / alucinação / injeção de prompt"; cada check é um escudo que acende verde ou vermelho; o veredito sai numa caixa de diálogo.
+4. **Inventário de Stack**: grade de slots 56 × 56 (6 colunas no desktop, 4 no mobile) com ícone pixel autoral e nome. Selecionar (clique/Enter; setas navegam a grade) mostra no painel lateral o que é e **em quais projetos foi usado**, com link para o case. Itens só do que aparece em `projects.ts`: Python, Agno, FastAPI, n8n, RAG, MCP, LiteLLM, Langfuse, YOLO, OpenCV, PyTorch, React, TypeScript, Supabase, ESP32.
+5. **Projetos em destaque e Lab**: cards com moldura de baú; o comparador do TCC fica no bloco do Templo.
+6. **Quest Log**: **Main Quests** — AI Engineer · Finza (ago/2026–hoje), AI Engineer Intern (ago/2025–ago/2026), Ciência da Computação · UFU (2023–dez/2026), Computação Gráfica · IFTM. **Side Quests** — StylAI, Comando Facility, VR-CG, Sumô × Neurônio. Status "em andamento"/"concluída" e marcador de pergaminho.
+7. **Vitrine**, **Contato** e rodapé, no mesmo sistema de diálogo.
+
+`/arquivo`, `/projetos/<slug>` e o terminal recebem o mesmo HUD, paleta e moldura; o conteúdo não muda.
+
+## 8. Componentes
+| Componente | Arquivo | Tipo |
+|---|---|---|
+| HUD | `Hud.astro` + `DayNightSwitch.tsx`, `SoundToggle.tsx` (reaproveitado) | Astro + ilhas |
+| Overworld | `Overworld.tsx` (`client:load`) + `lib/world/{map,sprites,engine,input}.ts` | React só no invólucro; jogo em canvas puro, lógica testável sem DOM |
+| Diálogo | `DialogBox.tsx` (`<dialog>` nativo) | ilha |
+| D-pad | `DPad.tsx` | ilha |
+| Escudo de Validação | `GuardrailPlayground.tsx` reestilizado | ilha |
+| Inventário | `StackInventory.tsx` + `data/stack.ts` | ilha |
+| Quest Log | `QuestLog.astro` | estático |
+| Som 8-bit | `lib/sound.ts` ampliado (`playStep`, `playChest`, `playBlip`) | — |
+| Moldura pixel | utilitário CSS `.pixel-frame` (`border-image` com SVG inline) | CSS |
+
+Sai: `Oscilloscope.tsx`, `scope.ts`, tema CRT e os testes deles.
+
+## 9. Desempenho e acessibilidade
+- Motor sem bibliotecas: meta < 15 KB gzip para `lib/world` + `Overworld`. Nenhuma imagem para o mundo: sprites em código. Pixelify só com subconjunto latino, pré-carregada.
+- Lighthouse alvo igual ao atual: ≥ 90 mobile, 100 acessibilidade.
+- Foco visível dourado de 2 px; ordem de Tab: HUD → atalhos dos locais → canvas → D-pad → resto.
+- O jogo nunca prende o teclado: Tab sai do canvas; Esc fecha o diálogo.
+- `prefers-reduced-motion`: sem máquina de escrever, sem tiles animados, herói teleporta.
+
+## 10. Testes novos
+- `world/map`: 20×12, bordas bloqueiam, cada porta é alcançável a partir de `@` (busca em largura).
+- `world/engine`: colisão, interação só com o tile à frente, passo em grade.
+- `world/input`: mapeamento de teclas; setas ignoradas fora do foco.
+- `stack`: todo item do inventário aponta para um projeto existente.
+- `confidentiality`: continua valendo, agora também para os textos dos diálogos.
+- Contraste: 2 temas × pares da tabela §2.
+
+## 11. Abordagens consideradas
+1. **Canvas 2D com motor próprio (escolhida):** leve, controle total do pixel, lógica testável em Node.
+2. Biblioteca de jogo (Phaser/Kaboom): dezenas a centenas de KB a mais para 4 interações; descartada pelo orçamento de bundle.
+3. Mapa em DOM/CSS grid: acessível por padrão, mas animação e colisão ficam desajeitadas e o pixel perde nitidez; descartada. A acessibilidade vem da camada de botões sobre o canvas.
