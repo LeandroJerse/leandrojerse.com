@@ -22,3 +22,12 @@ it("persists the opt-in", () => {
   setSoundEnabled(true);
   expect(isSoundEnabled()).toBe(true);
 });
+
+it("game sounds stay silent while sound is off", async () => {
+  vi.stubGlobal("localStorage", memStorage());
+  const Ctor = vi.fn();
+  vi.stubGlobal("AudioContext", Ctor);
+  const s = await import("../src/lib/sound");
+  s.playSlash(); s.playCut(); s.playGem(); s.playBlip(); s.playFanfare();
+  expect(Ctor).not.toHaveBeenCalled();
+});

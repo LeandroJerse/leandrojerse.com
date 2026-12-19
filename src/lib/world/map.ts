@@ -1,16 +1,16 @@
 /** Overworld layout from DESIGN.md §5. One char per 16px tile. */
 export const ROWS = [
   "TTTTTTTTT~~TTTTTTTTT",
-  "T.**..T..~~........T",
+  "T.**..T..~~..b..b..T",
   "T.FFF....==...SSS..T",
   "T.FFF.:::::::.SSS..T",
   "T..f..:..~~.:..s...T",
   "T,.::::..~~.:::::.,T",
-  "T.....:.....:......T",
+  "T.b...:.....:..bb..T",
   "T.VVV.:..@..:......T",
   "T.VVV.::::::::::B..T",
   "T..v....,..,.....P.T",
-  "T,...............,.T",
+  "T,...b.b.....b...,.T",
   "TTTTTTTTTTTTTTTTTTTT",
 ] as const;
 
@@ -38,7 +38,8 @@ export const LOCATIONS: readonly Location[] = [
 ];
 
 const OWNER: Record<string, LocationId> = { F: "forge", f: "forge", V: "temple", v: "temple", S: "tower", s: "tower", B: "chest", P: "sign" };
-const BLOCKING = new Set(["T", "~", "F", "V", "S", "B", "P"]);
+/** "b" is a bush: it blocks until the sword cuts it (see field.ts). */
+const BLOCKING = new Set(["T", "~", "F", "V", "S", "B", "P", "b"]);
 
 export const START: Point = (() => {
   for (let y = 0; y < MAP_H; y++) {

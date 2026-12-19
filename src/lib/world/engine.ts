@@ -9,10 +9,10 @@ export function createHero(): Hero {
   return { x: START.x, y: START.y, dir: "down", frame: 0 };
 }
 
-/** Turn toward `dir` and move one tile when it is free. */
-export function step(h: Hero, dir: Dir): Hero {
+/** Turn toward `dir` and move one tile when it is free. `blocked` lets cut bushes open up. */
+export function step(h: Hero, dir: Dir, blocked: (x: number, y: number) => boolean = isBlocked): Hero {
   const n = { x: h.x + DELTA[dir].x, y: h.y + DELTA[dir].y };
-  if (isBlocked(n.x, n.y)) return { ...h, dir };
+  if (blocked(n.x, n.y)) return { ...h, dir };
   return { x: n.x, y: n.y, dir, frame: h.frame === 0 ? 1 : 0 };
 }
 

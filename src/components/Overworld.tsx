@@ -2,8 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { LOCATIONS, MAP_H, MAP_W, TILE, type LocationId } from "../lib/world/map";
 import { createHero, interactTarget, step, type Dir, type Hero } from "../lib/world/engine";
 import { keyToAction } from "../lib/world/input";
-import { VIEW_H, VIEW_W, drawBase, drawFrame } from "../lib/world/render";
-import { playChest, playStep } from "../lib/sound";
+import { SWING_MS, VIEW_H, VIEW_W, drawBase, drawFrame } from "../lib/world/render";
+import { BUSHES, GEM_VALUE, blockedIn, createField, isCut, pickup, slash, type Field } from "../lib/world/field";
+import { playCut, playFanfare, playGem, playSlash, playStep } from "../lib/sound";
+import { emit } from "../lib/bus";
 import WorldDialog from "./WorldDialog";
 
 const STEP_MS = 150;
@@ -18,6 +20,9 @@ export default function Overworld() {
   const held = useRef<Dir | null>(null);
   const lastStep = useRef(0);
   const chest = useRef<{ open: boolean; at: number | null }>({ open: false, at: null });
+  const field = useRef<Field>(createField());
+  const fx = useRef<{ leaves: { x: number; y: number; at: number }[]; pops: { x: number; y: number; at: number; text: string }[] }>({ leaves: [], pops: [] });
+  const attack = useRef<{ at: number; dir: Dir } | null>(null);
   const [open, setOpen] = useState<LocationId | null>(null);
   const openRef = useRef<LocationId | null>(null);
   const [hot, setHot] = useState<LocationId | null>(null);
@@ -55,9 +60,9 @@ export default function Overworld() {
     returnFocus.current = from ?? (document.activeElement as HTMLElement | null);
     if (id === "chest" && !chest.current.open) {
       chest.current = { open: true, at: performance.now() };
-      playChest();
-      if (!reducedRef.current) { window.setTimeout(() => setOpen("chest"), 420); return; }
-    } else playChest();
+      playFanfare();
+      if (!reducedRef.current) { window.setTimeout(() => setOpen("chest"), 700); return; }
+    }
     setOpen(id);
   }, []);
 
@@ -68,13 +73,33 @@ export default function Overworld() {
 
   const move = useCallback((dir: Dir) => {
     const h = hero.current;
-    const n = step(h, dir);
+    const n = step(h, dir, blockedIn(field.current));
     if (n.x !== h.x || n.y !== h.y) {
       slide.current = { fromX: h.x, fromY: h.y, at: performance.now() };
       playStep();
+      const p = pickup(field.current, n.x, n.y);
+      if (p.got) {
+        field.current = p.field;
+        fx.current.pops = [...fx.current.pops.slice(-4), { x: n.x, y: n.y, at: performance.now(), text: `+${GEM_VALUE[p.got]}` }];
+        playGem();
+        emit("gems", p.field.total);
+      }
     }
     hero.current = n;
     lastStep.current = performance.now();
+  }, []);
+
+  const swing = useCallback(() => {
+    const now = performance.now();
+    if (attack.current && now - attack.current.at < SWING_MS) return;
+    attack.current = { at: now, dir: hero.current.dir };
+    playSlash();
+    const r = slash(field.current, hero.current);
+    if (r.cut) {
+      field.current = r.field;
+      fx.current.leaves = [...fx.current.leaves.slice(-5), { x: r.cut.x, y: r.cut.y, at: now }];
+      playCut();
+    }
   }, []);
 
   // Render loop: paused off-screen and in hidden tabs.
@@ -108,6 +133,12 @@ export default function Overworld() {
         highlight: hotRef.current ?? facing,
         night: document.documentElement.dataset["theme"] === "night",
         reduced: reducedRef.current,
+        bushes: BUSHES.filter((b) => !isCut(field.current, b.x, b.y)),
+        stubble: BUSHES.filter((b) => isCut(field.current, b.x, b.y)),
+        gems: field.current.gems,
+        leaves: fx.current.leaves,
+        pops: fx.current.pops,
+        attack: attack.current,
       });
       raf = requestAnimationFrame(loop);
     }
@@ -126,6 +157,7 @@ export default function Overworld() {
       if (t) openPlace(t, canvas.current);
       return;
     }
+    if (a === "attack") { if (!e.repeat) swing(); return; }
     if (e.repeat) return;
     held.current = a;
     move(a);
@@ -153,7 +185,7 @@ export default function Overworld() {
             height={VIEW_H}
             tabIndex={0}
             role="application"
-            aria-label="Mapa jogável da carreira de Leandro. Use as setas ou WASD para andar e Espaço para interagir."
+            aria-label="Mapa jogável da carreira de Leandro. Use as setas ou WASD para andar, Espaço para interagir e X para usar a espada."
             aria-describedby="overworld-help"
             onKeyDown={onKeyDown}
             onKeyUp={onKeyUp}
@@ -185,7 +217,7 @@ export default function Overworld() {
         </div>
       </div>
       <p id="overworld-help" className="mt-3 text-center font-display text-[16px]">
-        WASD/Setas para explorar · Espaço para interagir · ou clique nos locais
+        WASD/Setas para andar · Espaço para ler · X para a espada · ou clique nos locais
       </p>
       <div className="mt-3 flex items-center justify-center gap-8 md:hidden" aria-label="Controle direcional">
         <div className="grid grid-cols-3 grid-rows-3 gap-1">
@@ -202,12 +234,15 @@ export default function Overworld() {
             >{g}</button>
           ))}
         </div>
-        <button
-          type="button"
-          className="dpad-btn dpad-a"
-          aria-label="Interagir"
-          onClick={() => { const t = interactTarget(hero.current); if (t) openPlace(t); }}
-        >A</button>
+        <div className="flex items-end gap-3">
+          <button type="button" className="dpad-btn dpad-b" aria-label="Usar a espada" onClick={() => { if (!open) swing(); }}>B</button>
+          <button
+            type="button"
+            className="dpad-btn dpad-a mb-6"
+            aria-label="Interagir"
+            onClick={() => { const t = interactTarget(hero.current); if (t) openPlace(t); }}
+          >A</button>
+        </div>
       </div>
       <WorldDialog id={open} reduced={reduced} onClose={close} />
     </div>

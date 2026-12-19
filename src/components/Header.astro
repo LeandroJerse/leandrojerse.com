@@ -6,19 +6,30 @@ import { nav, profile } from "../data/profile";
 <header class="hud sticky top-0 z-50">
   <div class="mx-auto flex h-14 max-w-[1280px] items-center gap-2 px-3 sm:gap-3 md:gap-4 md:px-6">
     <a href="/" class="whitespace-nowrap font-display text-[17px] font-bold text-dialog-ink sm:text-[20px]">{profile.shortName}</a>
-    <span class="hidden items-center gap-0.5 sm:flex" aria-hidden="true">
+    <span class="hud-life hidden sm:flex" aria-hidden="true">
+      <span class="hud-label">VIDA</span>
+      <span class="flex items-center gap-0.5">
       {[0, 1, 2].map(() => (
         <svg width="16" height="14" viewBox="0 0 8 7" shape-rendering="crispEdges"><path fill="#2A1E1A" d="M1 0h2v1h2V0h2v1h1v3H7v1H6v1H5v1H3V6H2V5H1V4H0V1h1z"/><path fill="#E0524B" d="M1 1h2v1h2V1h2v3H6v1H5v1H3V5H2V4H1z"/><path fill="#FF9A8F" d="M2 1h1v1H2z"/></svg>
       ))}
+      </span>
+    </span>
+    <span class="gem-count hidden md:inline-flex" title="Gemas coletadas no mapa">
+      <svg width="12" height="16" viewBox="0 0 5 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="#1C2433" d="M2 0h1v1h1v1h1v3H4v1H3v1H2V6H1V5H0V2h1V1h1z"/><path fill="#3CC24A" d="M2 1h1v1h1v3H3v1H2V5H1V2h1z"/><path fill="#C4F8A8" d="M2 1h1v1H2zM1 2h1v1H1z"/><path fill="#1E7A2C" d="M3 3h1v2H3z"/></svg>
+      <span class="sr-only">Gemas: </span><span data-gem-count>000</span>
     </span>
     <a href="/projetos/agente-cobranca" class="gem" title="Case do agente de cobrança">
       <svg width="12" height="16" viewBox="0 0 6 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2A1E1A" d="M2 0h2v1h1v1h1v4H5v1H4v1H2V7H1V6H0V2h1V1h1z"/><path fill="#F5C542" d="M2 1h2v1h1v4H4v1H2V6H1V2h1z"/><path fill="#FFE58A" d="M2 1h1v3H2z"/></svg>
       <span>-90% <span class="hidden sm:inline">custo</span></span>
     </a>
-    <nav aria-label="Principal" class="ml-2 hidden gap-4 text-[15px] xl:flex">
+    <nav aria-label="Principal" class="ml-2 hidden gap-4 text-[15px] 2xl:flex">
       {nav.map((n) => <a href={n.href} class="text-dialog-ink/85 hover:text-gold">{n.label}</a>)}
     </nav>
     <div class="ml-auto flex items-center gap-2">
+      <span class="hud-slots hidden lg:flex" aria-hidden="true" title="No mapa: X usa a espada, Espaço lê">
+        <span class="hud-slot"><span class="hud-slot-key">B</span><svg width="18" height="18" viewBox="0 0 9 9" shape-rendering="crispEdges"><path fill="#E4ECF4" d="M7 0h2v2H8v1H7v1H6v1H5V4h1V3h1V2h1z"/><path fill="#9AA8B8" d="M8 1h1v1H8zM6 4h1v1H6z"/><path fill="#C9962A" d="M2 4h1v1h1v1h1v1H4v1H3V7H2V6H1V5h1z"/><path fill="#6B4423" d="M1 7h1v1h1v1H0V8h1z"/></svg></span>
+        <span class="hud-slot"><span class="hud-slot-key">A</span><span class="hud-slot-text">Ler</span></span>
+      </span>
       <button type="button" data-open-palette class="hud-btn">
         <span class="hidden sm:inline">Mapa</span><kbd data-shortcut>Ctrl K</kbd>
       </button>
@@ -37,7 +48,8 @@ import { nav, profile } from "../data/profile";
   </div>
 </header>
 <script>
-  import { emit } from "../lib/bus";
+  import { emit, on } from "../lib/bus";
+  on("gems", (n) => document.querySelectorAll("[data-gem-count]").forEach((el) => { el.textContent = String(Math.min(n, 999)).padStart(3, "0"); }));
   document.querySelectorAll<HTMLButtonElement>("[data-open-palette]").forEach((b) =>
     b.addEventListener("click", () => emit("open-palette", b)),
   );

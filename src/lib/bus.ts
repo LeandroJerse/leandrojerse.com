@@ -8,6 +8,8 @@ export interface BusEvents {
   "open-project": string;
   "open-terminal": void;
   "open-palette": HTMLElement | null;
+  /** Total value of gems collected on the overworld. */
+  gems: number;
 }
 
 const PREFIX = "lj:";

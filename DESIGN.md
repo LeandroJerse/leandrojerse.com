@@ -169,3 +169,11 @@ Sai: `Oscilloscope.tsx`, `scope.ts`, tema CRT e os testes deles.
 1. **Canvas 2D com motor próprio (escolhida):** leve, controle total do pixel, lógica testável em Node.
 2. Biblioteca de jogo (Phaser/Kaboom): dezenas a centenas de KB a mais para 4 interações; descartada pelo orçamento de bundle.
 3. Mapa em DOM/CSS grid: acessível por padrão, mas animação e colisão ficam desajeitadas e o pixel perde nitidez; descartada. A acessibilidade vem da camada de botões sobre o canvas.
+
+## 5.3 Espada, arbustos e gemas (upgrade da Etapa 2, 2026-12-19)
+- Ataque com `X`/`J` (botão **B** no celular): arco de corte de 150° em 200 ms, com rastro.
+- 10 arbustos (`b` no mapa) bloqueiam a passagem até serem cortados; viram folhas animadas e podem deixar uma gema: 35% nada, 45% verde (1), 15% azul (5), 5% vermelha (20). Andar por cima coleta e soma no contador do HUD.
+- HUD: VIDA com 3 corações, contador de gemas (`000`), `-90% custo` e slots **[B]** espada / **[A]** ler.
+- Paleta do mapa: grama verde viva, trilhas de terra ocre com cantos arredondados, água turquesa, copas cheias.
+- Sons opcionais próprios: corte, arbusto, gema, texto e fanfarra crescente do baú.
+- Limite de IP mantido: herói autoral (capuz azul, escudo vermelho), sem nomes, personagens, símbolos ou músicas de jogos existentes.
