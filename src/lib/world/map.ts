@@ -1,16 +1,16 @@
-/** Overworld layout from DESIGN.md §5. One char per 16px tile. */
+/** Overworld layout from DESIGN.md §5. One char per 16px tile; borders are irregular groves, not a wall. */
 export const ROWS = [
   "TTTTTTTTT~~TTTTTTTTT",
-  "T.**..T..~~..b..b..T",
-  "T.FFF....==...SSS..T",
-  "T.FFF.:::::::.SSS..T",
-  "T..f..:..~~.:..s...T",
+  "TT**..TT.~~..b.,,.TT",
+  "T.FFF....==...SSS.rT",
+  "TuFFF.:::::::.SSS,,T",
+  "T..fa.:..~~.:..s.,TT",
   "T,.::::..~~.:::::.,T",
-  "T.b...:.....:..bb..T",
-  "T.VVV.:..@..:......T",
-  "T.VVV.::::::::::B..T",
-  "T..v....,..,.....P.T",
-  "T,...b.b.....b...,.T",
+  "T,b.,,:.....:..bb.rT",
+  "T.VVV.:..@..:..,,..T",
+  "T.VVV.::::::::::B.TT",
+  "Trivi.,,,..,....,P.T",
+  "TT,...b.b.,,.b..,TTT",
   "TTTTTTTTTTTTTTTTTTTT",
 ] as const;
 
@@ -39,7 +39,8 @@ export const LOCATIONS: readonly Location[] = [
 
 const OWNER: Record<string, LocationId> = { F: "forge", f: "forge", V: "temple", v: "temple", S: "tower", s: "tower", B: "chest", P: "sign" };
 /** "b" is a bush: it blocks until the sword cuts it (see field.ts). */
-const BLOCKING = new Set(["T", "~", "F", "V", "S", "B", "P", "b"]);
+/** u stump, r mossy rock, a anvil, i torch: solid props. "," tall grass is walkable. */
+const BLOCKING = new Set(["T", "~", "F", "V", "S", "B", "P", "b", "u", "r", "a", "i"]);
 
 export const START: Point = (() => {
   for (let y = 0; y < MAP_H; y++) {

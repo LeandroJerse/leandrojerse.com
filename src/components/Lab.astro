@@ -1,14 +1,14 @@
 ---
 import MiniTerminal from "./MiniTerminal";
+import Chapter from "./Chapter.astro";
 import { lab } from "../data/projects";
 ---
-<section id="lab" aria-labelledby="lab-title" class="mx-auto max-w-[1280px] scroll-mt-20 px-4 pb-16 md:px-6">
-  <h2 id="lab-title" class="mb-4 text-[33px]">Lab</h2>
+<Chapter id="lab" numeral="Apêndice" title="A Oficina de Experimentos" emblem="seal">
   <div class="grid gap-3 lg:grid-cols-12">
     <div class="lg:sticky lg:top-20 lg:col-span-5 lg:self-start lg:h-[min(36rem,calc(100dvh-6rem))]"><MiniTerminal client:visible /></div>
     <div class="grid gap-3 lg:col-span-7">
     {lab.map((p) => (
-      <article id={`projeto-${p.slug}`} class="project scroll-mt-20 rounded-[var(--radius-block)] bg-surface p-4">
+      <article id={`projeto-${p.slug}`} class="project mural-panel scroll-mt-24 p-4">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
           <h3 class="text-[21px]">{p.title}</h3>
           <p class="badge">{p.badge}</p>
@@ -22,4 +22,4 @@ import { lab } from "../data/projects";
     ))}
     </div>
   </div>
-</section>
+</Chapter>

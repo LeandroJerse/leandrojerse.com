@@ -1,25 +1,10 @@
 ---
 import Overworld from "./Overworld";
-import { profile } from "../data/profile";
 ---
-<section id="sobre" aria-labelledby="hero-title" class="overworld-band">
-  <div class="mx-auto max-w-[1360px] px-3 pt-6 pb-8 md:px-6 md:pt-10">
-    <div class="grid items-start gap-6 min-[1280px]:grid-cols-[minmax(0,1fr)_17rem]">
-      <div class="min-w-0">
-        <h1 id="hero-title" class="text-[32px] text-gold sm:text-[40px] md:text-[48px]">The Legend of Leandro</h1>
-        <p class="mt-2 max-w-[60ch] text-[18px] text-dialog-ink">Construo agentes de IA que rodam em produção e meço quanto custam.</p>
-        <div class="mt-5"><Overworld client:load /></div>
-      </div>
-      <aside class="pixel-dialog p-5 min-[1280px]:mt-[7.5rem]" aria-label="Apresentação">
-        <h2 class="text-[22px] text-gold">Olá, viajante!</h2>
-        <p class="mt-2 text-[16px] leading-relaxed">
-          Sou {profile.name}, {profile.role}. Faço agentes LLM, RAG e integrações para cobrança e pagamentos, com custo, tokens e qualidade medidos. Também pesquiso visão computacional na UFU.
-        </p>
-        <div class="mt-4 flex flex-wrap gap-2">
-          <a href="#projetos" class="pixel-btn">Ver projetos</a>
-          <a href={profile.links.cv} download class="pixel-btn pixel-btn-quiet">Baixar currículo</a>
-        </div>
-      </aside>
-    </div>
+<section id="sobre" aria-labelledby="hero-title" class="overworld-band scroll-mt-20">
+  <div class="mx-auto max-w-[1180px] px-3 pt-6 pb-4 md:px-6 md:pt-10">
+    <h1 id="hero-title" class="text-center text-[34px] leading-none text-crimson sm:text-[46px] md:text-[60px]">The Legend of Leandro</h1>
+    <p class="mx-auto mt-3 max-w-[52ch] text-center text-[18px]">Construo agentes de IA que rodam em produção e meço quanto custam.</p>
+    <div class="mt-8 md:mt-10"><Overworld client:load /></div>
   </div>
 </section>

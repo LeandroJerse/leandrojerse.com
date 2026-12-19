@@ -8,7 +8,7 @@ export default function StackInventory({ items }: { items: StackItem[] }) {
   const item = items.find((i) => i.name === sel) ?? items[0];
 
   return (
-    <div className="pixel-dialog p-4 md:p-6">
+    <div className="mural-panel p-4 md:p-6">
       <ul className="inv-grid" aria-label="Tecnologias">
         {items.map((i) => (
           <li key={i.name}>
@@ -28,13 +28,13 @@ export default function StackInventory({ items }: { items: StackItem[] }) {
       </ul>
       {item && (
         <div id="inv-detail" aria-live="polite" className="inv-detail mt-5">
-          <p className="font-display text-[22px] text-gold">{item.name}</p>
+          <p className="panel-title">{item.name}</p>
           <p className="mt-1 text-[15px]">Usado em:</p>
           <ul className="mt-2 grid gap-1.5">
             {item.usedIn.map((u) => (
               <li key={u.slug}>
                 <a className="inv-link" href={`/projetos/${u.slug}`}>{u.title}</a>
-                {u.production && <span className="ml-2 font-display text-[13px] text-gold">em produção</span>}
+                {u.production && <span className="ml-2 font-[family-name:var(--font-epic)] text-[13px] text-signal">em produção</span>}
               </li>
             ))}
           </ul>

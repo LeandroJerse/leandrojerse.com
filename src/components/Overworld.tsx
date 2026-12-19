@@ -1,15 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LOCATIONS, MAP_H, MAP_W, TILE, type LocationId } from "../lib/world/map";
-import { createHero, interactTarget, step, type Dir, type Hero } from "../lib/world/engine";
+import { createHero, facing as facingTile, interactTarget, step, type Dir, type Hero } from "../lib/world/engine";
 import { keyToAction } from "../lib/world/input";
-import { SWING_MS, VIEW_H, VIEW_W, drawBase, drawFrame } from "../lib/world/render";
-import { BUSHES, GEM_VALUE, blockedIn, createField, isCut, pickup, slash, type Field } from "../lib/world/field";
-import { playCut, playFanfare, playGem, playSlash, playStep } from "../lib/sound";
+import { SWING_MS, VIEW_H, VIEW_W, drawBase, drawFrame, drawOver } from "../lib/world/render";
+import { GEM_VALUE, blockedIn, createField, pickup, rollDrop, slash, type Field } from "../lib/world/field";
+import { createLife, damage, heal, type Life } from "../lib/world/combat";
+import { createMonsters, hitMonster, moveMonster, type Monster } from "../lib/world/monsters";
+import { isBlocked } from "../lib/world/map";
+import { playCut, playFanfare, playGem, playHit, playHurt, playSlash, playStep } from "../lib/sound";
 import { emit } from "../lib/bus";
 import WorldDialog from "./WorldDialog";
 
 const STEP_MS = 150;
 const SLIDE_MS = 130;
+const MONSTER_MS = 650;
+const RESPAWN_MS = 12000;
+const BACK: Record<Dir, Dir> = { up: "down", down: "up", left: "right", right: "left" };
 
 /** Playable overworld (DESIGN.md §5). Every place is also a real button, so nobody has to play to read. */
 export default function Overworld() {
@@ -21,7 +27,12 @@ export default function Overworld() {
   const lastStep = useRef(0);
   const chest = useRef<{ open: boolean; at: number | null }>({ open: false, at: null });
   const field = useRef<Field>(createField());
-  const fx = useRef<{ leaves: { x: number; y: number; at: number }[]; pops: { x: number; y: number; at: number; text: string }[] }>({ leaves: [], pops: [] });
+  const fx = useRef<{ leaves: { x: number; y: number; at: number }[]; pops: { x: number; y: number; at: number; text: string }[]; puffs: { x: number; y: number; at: number }[] }>({ leaves: [], pops: [], puffs: [] });
+  const life = useRef<Life>(createLife());
+  const monsters = useRef<Monster[]>(createMonsters());
+  const mSlide = useRef(new Map<number, { fromX: number; fromY: number; at: number }>());
+  const defeatedAt = useRef(new Map<number, number>());
+  const lastTick = useRef(0);
   const attack = useRef<{ at: number; dir: Dir } | null>(null);
   const [open, setOpen] = useState<LocationId | null>(null);
   const openRef = useRef<LocationId | null>(null);
@@ -71,14 +82,43 @@ export default function Overworld() {
     window.setTimeout(() => returnFocus.current?.focus({ preventScroll: true }), 0);
   }, []);
 
+  const monsterAt = (x: number, y: number) => monsters.current.find((m) => m.alive && m.x === x && m.y === y);
+
+  /** Half a heart, a blink and a one-tile knockback; at zero the hero wakes up at the start. */
+  const hurt = useCallback((push: Dir) => {
+    const now = performance.now();
+    const next = damage(life.current, now);
+    if (next === life.current) return;
+    life.current = next;
+    playHurt();
+    const h = hero.current;
+    const back = step({ ...h }, push, (x, y) => blockedIn(field.current)(x, y) || !!monsterAt(x, y));
+    if (back.x !== h.x || back.y !== h.y) { slide.current = { fromX: h.x, fromY: h.y, at: now }; hero.current = { ...back, dir: h.dir }; }
+    if (life.current.halves === 0) {
+      const fresh = createHero();
+      slide.current = { fromX: fresh.x, fromY: fresh.y, at: now };
+      hero.current = fresh;
+      life.current = { ...createLife(), invUntil: now + 1500 };
+    }
+    emit("life", life.current.halves);
+  }, []);
+
   const move = useCallback((dir: Dir) => {
     const h = hero.current;
+    const ahead = { x: h.x + (dir === "left" ? -1 : dir === "right" ? 1 : 0), y: h.y + (dir === "up" ? -1 : dir === "down" ? 1 : 0) };
+    if (monsterAt(ahead.x, ahead.y)) { hero.current = { ...h, dir }; hurt(BACK[dir]); lastStep.current = performance.now(); return; }
     const n = step(h, dir, blockedIn(field.current));
     if (n.x !== h.x || n.y !== h.y) {
       slide.current = { fromX: h.x, fromY: h.y, at: performance.now() };
       playStep();
       const p = pickup(field.current, n.x, n.y);
-      if (p.got) {
+      if (p.got === "heart") {
+        field.current = p.field;
+        life.current = heal(life.current);
+        fx.current.pops = [...fx.current.pops.slice(-4), { x: n.x, y: n.y, at: performance.now(), text: "+1♥" }];
+        playGem();
+        emit("life", life.current.halves);
+      } else if (p.got) {
         field.current = p.field;
         fx.current.pops = [...fx.current.pops.slice(-4), { x: n.x, y: n.y, at: performance.now(), text: `+${GEM_VALUE[p.got]}` }];
         playGem();
@@ -94,6 +134,22 @@ export default function Overworld() {
     if (attack.current && now - attack.current.at < SWING_MS) return;
     attack.current = { at: now, dir: hero.current.dir };
     playSlash();
+    const t = facingTile(hero.current);
+    const target = monsterAt(t.x, t.y);
+    if (target) {
+      const prev = { x: target.x, y: target.y };
+      const r = hitMonster(target, hero.current.dir, now);
+      monsters.current = monsters.current.map((m) => (m.id === target.id ? r.monster : m));
+      mSlide.current.set(target.id, { fromX: prev.x, fromY: prev.y, at: now });
+      playHit();
+      if (r.defeated) {
+        defeatedAt.current.set(target.id, now);
+        fx.current.puffs = [...fx.current.puffs.slice(-3), { x: r.monster.x, y: r.monster.y, at: now }];
+        const kind = rollDrop(Math.random()) ?? "green";
+        field.current = { ...field.current, gems: [...field.current.gems, { x: r.monster.x, y: r.monster.y, kind }] };
+      }
+      return;
+    }
     const r = slash(field.current, hero.current);
     if (r.cut) {
       field.current = r.field;
@@ -110,6 +166,8 @@ export default function Overworld() {
     ctx.imageSmoothingEnabled = false;
     const base = Object.assign(document.createElement("canvas"), { width: VIEW_W, height: VIEW_H });
     drawBase(base.getContext("2d")!);
+    const over = Object.assign(document.createElement("canvas"), { width: VIEW_W, height: VIEW_H });
+    drawOver(over.getContext("2d")!);
     let visible = true;
     let raf = 0;
     const io = new IntersectionObserver(([e]) => { visible = !!e?.isIntersecting; if (visible) loop(); });
@@ -120,22 +178,47 @@ export default function Overworld() {
       if (!visible || document.hidden) return;
       const now = performance.now();
       if (held.current && !openRef.current && now - lastStep.current >= STEP_MS) move(held.current);
+      if (!openRef.current && now - lastTick.current >= MONSTER_MS) {
+        lastTick.current = now;
+        const hp = { x: hero.current.x, y: hero.current.y };
+        monsters.current = monsters.current.map((m) => {
+          if (!m.alive) {
+            const at = defeatedAt.current.get(m.id) ?? 0;
+            const far = Math.abs(hp.x - m.home.x) + Math.abs(hp.y - m.home.y) > 3;
+            if (now - at > RESPAWN_MS && far && !isBlocked(m.home.x, m.home.y)) return { ...m, x: m.home.x, y: m.home.y, hp: 2, alive: true, flashUntil: 0 };
+            return m;
+          }
+          const occ = new Set(monsters.current.filter((o) => o.alive && o.id !== m.id).map((o) => `${o.x},${o.y}`));
+          for (const g of field.current.gems) occ.add(`${g.x},${g.y}`);
+          const r = moveMonster(m, Math.random, hp, occ);
+          if (r.attacked) hurt(r.monster.dir);
+          if (r.monster.x !== m.x || r.monster.y !== m.y) mSlide.current.set(m.id, { fromX: m.x, fromY: m.y, at: now });
+          return r.monster;
+        });
+      }
       const h = hero.current;
       const k = reducedRef.current ? 1 : Math.min(1, (now - slide.current.at) / SLIDE_MS);
       const x = (slide.current.fromX + (h.x - slide.current.fromX) * k) * TILE;
       const y = (slide.current.fromY + (h.y - slide.current.fromY) * k) * TILE;
       const facing = interactTarget(h);
-      drawFrame(ctx, base, {
+      const views = monsters.current.map((m) => {
+        const sl = mSlide.current.get(m.id);
+        const mk = !sl || reducedRef.current ? 1 : Math.min(1, (now - sl.at) / 260);
+        const fx0 = sl ? sl.fromX : m.x, fy0 = sl ? sl.fromY : m.y;
+        return { id: m.id, alive: m.alive, flash: now < m.flashUntil, x: (fx0 + (m.x - fx0) * mk) * TILE, y: (fy0 + (m.y - fy0) * mk) * TILE };
+      });
+      drawFrame(ctx, base, over, {
         t: now,
-        hero: { x, y, dir: h.dir, frame: h.frame, moving: k < 1 || held.current !== null },
+        hero: { x, y, dir: h.dir, frame: h.frame, moving: k < 1 || held.current !== null, blink: now < life.current.invUntil },
         chestOpen: chest.current.open,
         chestOpenedAt: chest.current.at,
         highlight: hotRef.current ?? facing,
         night: document.documentElement.dataset["theme"] === "night",
         reduced: reducedRef.current,
-        bushes: BUSHES.filter((b) => !isCut(field.current, b.x, b.y)),
-        stubble: BUSHES.filter((b) => isCut(field.current, b.x, b.y)),
+        cut: field.current.cut,
         gems: field.current.gems,
+        puffs: fx.current.puffs,
+        monsters: views,
         leaves: fx.current.leaves,
         pops: fx.current.pops,
         attack: attack.current,
@@ -146,7 +229,7 @@ export default function Overworld() {
     document.addEventListener("visibilitychange", onVis);
     loop();
     return () => { cancelAnimationFrame(raf); io.disconnect(); document.removeEventListener("visibilitychange", onVis); };
-  }, [move]);
+  }, [move, hurt]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     const a = keyToAction(e.key);
@@ -185,7 +268,7 @@ export default function Overworld() {
             height={VIEW_H}
             tabIndex={0}
             role="application"
-            aria-label="Mapa jogável da carreira de Leandro. Use as setas ou WASD para andar, Espaço para interagir e X para usar a espada."
+            aria-label="Mapa jogável da carreira de Leandro. Use as setas ou WASD para andar, Espaço para interagir e X para usar a espada contra mato e monstros."
             aria-describedby="overworld-help"
             onKeyDown={onKeyDown}
             onKeyUp={onKeyUp}
@@ -216,7 +299,7 @@ export default function Overworld() {
           ))}
         </div>
       </div>
-      <p id="overworld-help" className="mt-3 text-center font-display text-[16px]">
+      <p id="overworld-help" className="mt-7 text-center font-display text-[16px]">
         WASD/Setas para andar · Espaço para ler · X para a espada · ou clique nos locais
       </p>
       <div className="mt-3 flex items-center justify-center gap-8 md:hidden" aria-label="Controle direcional">

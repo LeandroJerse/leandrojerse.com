@@ -4,15 +4,19 @@ import { facing, type Hero } from "./engine";
 /** Cuttable bushes and collectable gems (DESIGN.md §5.3). Pure state, no rendering. */
 export type GemKind = "green" | "blue" | "red";
 export const GEM_VALUE: Record<GemKind, number> = { green: 1, blue: 5, red: 20 };
+/** What can lie on the ground: a gem or a heart (heals the hero). */
+export type DropKind = GemKind | "heart";
 
-export interface Gem extends Point { kind: GemKind }
+export interface Gem extends Point { kind: DropKind }
 export interface Field { cut: ReadonlySet<string>; gems: readonly Gem[]; total: number }
 
-export const BUSHES: readonly Point[] = (() => {
+function scan(ch: string): Point[] {
   const out: Point[] = [];
-  for (let y = 0; y < MAP_H; y++) for (let x = 0; x < MAP_W; x++) if (tileAt(x, y) === "b") out.push({ x, y });
+  for (let y = 0; y < MAP_H; y++) for (let x = 0; x < MAP_W; x++) if (tileAt(x, y) === ch) out.push({ x, y });
   return out;
-})();
+}
+export const BUSHES: readonly Point[] = scan("b");
+export const TALL_GRASS: readonly Point[] = scan(",");
 
 const key = (x: number, y: number) => `${x},${y}`;
 
@@ -29,6 +33,14 @@ export function blockedIn(f: Field): (x: number, y: number) => boolean {
   return (x, y) => (tileAt(x, y) === "b" ? !isCut(f, x, y) : isBlocked(x, y));
 }
 
+/** Tall grass: 60% nothing, 25% heart, 12% green, 3% blue. */
+export function rollGrassDrop(r: number): DropKind | null {
+  if (r < 0.6) return null;
+  if (r < 0.85) return "heart";
+  if (r < 0.97) return "green";
+  return "blue";
+}
+
 /** Map a uniform roll in [0, 1) to a drop: 35% nothing, 45% green, 15% blue, 5% red. */
 export function rollDrop(r: number): GemKind | null {
   if (r < 0.35) return null;
@@ -39,19 +51,21 @@ export function rollDrop(r: number): GemKind | null {
 
 export interface SlashResult { field: Field; cut: Point | null; drop: Gem | null }
 
-/** Swing at the faced tile: an uncut bush is cut and may drop a gem there. */
+/** Swing at the faced tile: an uncut bush or tall grass is cut and may drop something there. */
 export function slash(f: Field, hero: Hero, rand: () => number = Math.random): SlashResult {
   const t = facing(hero);
-  if (tileAt(t.x, t.y) !== "b" || isCut(f, t.x, t.y)) return { field: f, cut: null, drop: null };
-  const kind = rollDrop(rand());
+  const ch = tileAt(t.x, t.y);
+  if ((ch !== "b" && ch !== ",") || isCut(f, t.x, t.y)) return { field: f, cut: null, drop: null };
+  const kind = ch === "b" ? rollDrop(rand()) : rollGrassDrop(rand());
   const drop = kind ? { x: t.x, y: t.y, kind } : null;
   const cut = new Set(f.cut).add(key(t.x, t.y));
   return { field: { ...f, cut, gems: drop ? [...f.gems, drop] : f.gems }, cut: t, drop };
 }
 
 /** Collect the gem lying on (x, y), if any. */
-export function pickup(f: Field, x: number, y: number): { field: Field; got: GemKind | null } {
+export function pickup(f: Field, x: number, y: number): { field: Field; got: DropKind | null } {
   const g = f.gems.find((v) => v.x === x && v.y === y);
   if (!g) return { field: f, got: null };
-  return { field: { ...f, gems: f.gems.filter((v) => v !== g), total: f.total + GEM_VALUE[g.kind] }, got: g.kind };
+  const add = g.kind === "heart" ? 0 : GEM_VALUE[g.kind];
+  return { field: { ...f, gems: f.gems.filter((v) => v !== g), total: f.total + add }, got: g.kind };
 }

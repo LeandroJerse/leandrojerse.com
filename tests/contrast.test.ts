@@ -11,10 +11,11 @@ describe("palette contrast (WCAG)", () => {
     expect(contrastRatio(palette[t].ink, palette[t].bg)).toBeGreaterThanOrEqual(7);
     expect(contrastRatio(palette[t].ink, palette[t].surface)).toBeGreaterThanOrEqual(7);
   });
-  it.each(themes)("%s: muted and signal on bg and surface >= 4.5", (t) => {
+  it.each(themes)("%s: muted, signal and crimson on bg and surface >= 4.5", (t) => {
     for (const bg of [palette[t].bg, palette[t].surface]) {
       expect(contrastRatio(palette[t].muted, bg)).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(palette[t].signal, bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(palette[t].crimson, bg)).toBeGreaterThanOrEqual(4.5);
     }
   });
   it.each(themes)("%s: dialog text and gold on dialog >= 4.5", (t) => {

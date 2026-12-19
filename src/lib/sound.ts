@@ -104,6 +104,22 @@ export function playGem(): void {
   tone(2349.32, t + 0.05, 0.11, "square", 0.035);
 }
 
+/** Sword hits a monster: a short bright knock. */
+export function playHit(): void {
+  const t = ready();
+  if (t === null) return;
+  tone(660, t, 0.05, "square", 0.05);
+  noise(t, 0.06, 3000, 1500, 0.12, 1.5);
+}
+
+/** Hero takes damage: a quick falling buzz. */
+export function playHurt(): void {
+  const t = ready();
+  if (t === null) return;
+  tone(330, t, 0.06, "square", 0.05);
+  tone(220, t + 0.06, 0.1, "square", 0.05);
+}
+
 /** Chest fanfare: a climbing figure that lands on a held chord. */
 export function playFanfare(): void {
   const t = ready();

@@ -177,3 +177,29 @@ Sai: `Oscilloscope.tsx`, `scope.ts`, tema CRT e os testes deles.
 - Paleta do mapa: grama verde viva, trilhas de terra ocre com cantos arredondados, água turquesa, copas cheias.
 - Sons opcionais próprios: corte, arbusto, gema, texto e fanfarra crescente do baú.
 - Limite de IP mantido: herói autoral (capuz azul, escudo vermelho), sem nomes, personagens, símbolos ou músicas de jogos existentes.
+
+## 7. Tapeçaria / Mural (revisão 2026-12-19)
+
+Abaixo do mapa, a página vira um mural tecido que conta a lenda em capítulos. Estilo medieval genérico e autoral; não reproduz tapeçarias de nenhum jogo.
+
+- **Dia (pergaminho tecido):** bg `#EAE0C8`, surface `#F3ECDA`, trama `#DFD1B4`, tinta `#241B15` (12,9:1), muted `#5A4636`, musgo `#2E563B`, carmesim `#8C2727`, ouro envelhecido `#C6922E` (só decoração; nunca texto sobre o pergaminho).
+- **Noite (mural de templo à luz de tocha):** bg `#181512`, surface `#221D18`, texto `#F2E8D5` (15:1), fio de ouro `#E5B54F`, carmesim `#E8826F`.
+- **Tipografia:** Cinzel (títulos de capítulo, botões-selo, medalhões), Atkinson Hyperlegible Next (corpo), Martian Mono (JSON do escudo), Pixelify Sans só no HUD e no mapa.
+- **Estrutura:** faixas laterais tecidas (losangos dourados em SVG) a partir de 900 px; cada capítulo = brasão circular + estandarte carmesim.
+  - Prólogo — Olá, viajante (`#prologo`)
+  - Capítulo I — A Forja dos Agentes (`#projetos`, medalhões −90% e 762)
+  - Capítulo II — O Escudo de Validação (`#escudo` › `#playground`, duelo contra Alucinação e Injeção de Prompt)
+  - Capítulo III — O Templo da Visão e as Conquistas (`#evidencias`, medalhões TCC/NASA/Biochallenge/Gaiapus, comparador dos 9 sistemas)
+  - Capítulo IV — O Inventário do Herói e as Crônicas (`#inventario`, `#experiencia`)
+  - Apêndice (`#lab`), Interlúdio (`#vitrine`), Epílogo (`#contato`)
+- **Mapa:** sem faixa azul; moldura de madeira escura com filetes de ouro e cantoneiras em losango.
+
+## 8. Overworld vivo (revisão 2026-12-19)
+
+- Arte procedural em camadas: chão (cache) → água, flores, mato alto, arbustos → entidades ordenadas por Y → copas (cache) → torre → marcadores → noite.
+- Bosques orgânicos (copas com lobos, dois tons, variação por tile), tocos, pedras com musgo, trilhas com cantos arredondados.
+- Mato alto (`,`) balança e é cortável: 40% de chance de drop (coração 25%, gema verde 12%, azul 3%).
+- Forja (enxaimel, chaminé com fumaça, fornalha tremeluzente, bigorna), Templo da Visão (frontão com olho, colunas, musgo, escadaria, tochas), Torre das Estrelas (ameias, telhado cônico, bandeira, estrela).
+- 4 monstros (slime de dia, morcego à noite) patrulham raio 2 sem ocupar portas, pontes ou locais. Golpe: knockback + flash; 2 golpes derrotam com fumaça e drop; reaparecem após 12 s longe do herói.
+- Vida: 3 corações em meios; contato tira meio coração com 1 s de invulnerabilidade; zero → herói volta ao início com vida cheia. HUD reflete via evento `life`.
+- Assets CC0 não usados: estilo misto e sem como verificar cada folha; tudo é gerado em código.

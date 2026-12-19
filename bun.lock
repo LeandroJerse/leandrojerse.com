@@ -7,6 +7,7 @@
       "dependencies": {
         "@astrojs/react": "7.1.10",
         "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
+        "@fontsource-variable/cinzel": "^5.3.1",
         "@fontsource-variable/martian-mono": "^5.3.1",
         "@fontsource-variable/pixelify-sans": "^5.3.1",
         "astro": "7.5.2",
@@ -134,6 +135,8 @@
     "@emnapi/wasi-threads": ["@emnapi/wasi-threads@2.2.0", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw=="],
 
     "@fontsource-variable/atkinson-hyperlegible-next": ["@fontsource-variable/atkinson-hyperlegible-next@5.3.1", "", {}, "sha512-5WrRLGrLfPmNgLWayN2e5PF7VUk6UE9D1FhQ0QVWZJ4vvCyet5+4n0egqBYTtituEr6JGl/L3DUk2Rd11sl3uA=="],
+
+    "@fontsource-variable/cinzel": ["@fontsource-variable/cinzel@5.3.1", "", {}, "sha512-EdOgkXcXp7MlKfFRgZlP3no40zPPrqKqj62BdAgs/Qs/WYbioooIbiRvZABodFpvTUvqmZVTRt61uacaudZHIg=="],
 
     "@fontsource-variable/martian-mono": ["@fontsource-variable/martian-mono@5.3.1", "", {}, "sha512-9SNMM0/LeboU5IAey0nbKeiM6jkdEsC3vFb9SURbWggcotSB26lvtLIPDKS8V5a43epWabJZalZCUVhjvYsaqA=="],
 

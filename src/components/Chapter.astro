@@ -1,0 +1,16 @@
+---
+import Emblem from "./Emblem.astro";
+/** One chapter of the mural: emblem medallion, crimson pennant title, then its content. */
+interface Props { id: string; numeral: string; title: string; emblem: "scroll" | "anvil" | "shield" | "eye" | "book" | "seal" }
+const { id, numeral, title, emblem } = Astro.props;
+---
+<section id={id} aria-labelledby={`${id}-title`} class="chapter">
+  <header class="chapter-head">
+    <span class="chapter-emblem"><Emblem kind={emblem} /></span>
+    <div class="chapter-banner">
+      <span class="chapter-numeral">{numeral}</span>
+      <h2 id={`${id}-title`} class="chapter-title">{title}</h2>
+    </div>
+  </header>
+  <slot />
+</section>

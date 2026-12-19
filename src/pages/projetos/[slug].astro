@@ -13,7 +13,7 @@ const { p } = Astro.props;
 <Base title={`${p.title} — Leandro Jersé`} description={p.summary}>
   <Header />
   <main id="conteudo" class="mx-auto max-w-[860px] px-4 py-12 md:px-6">
-    <a href={`/#projeto-${p.slug}`} class="pixel-btn">Voltar para os projetos</a>
+    <a href={`/#projeto-${p.slug}`} class="mural-btn">Voltar para os projetos</a>
     <p class="badge mt-6">{p.badge}</p>
     <h1 class="mt-2 text-[42px] md:text-[52px]" style="font-stretch: 90%">{p.title}</h1>
     <p class="mt-3 font-mono text-[13px] text-muted">{p.period} · {p.role}</p>

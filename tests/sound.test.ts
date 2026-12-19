@@ -28,6 +28,6 @@ it("game sounds stay silent while sound is off", async () => {
   const Ctor = vi.fn();
   vi.stubGlobal("AudioContext", Ctor);
   const s = await import("../src/lib/sound");
-  s.playSlash(); s.playCut(); s.playGem(); s.playBlip(); s.playFanfare();
+  s.playSlash(); s.playCut(); s.playGem(); s.playBlip(); s.playFanfare(); s.playHit(); s.playHurt();
   expect(Ctor).not.toHaveBeenCalled();
 });

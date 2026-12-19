@@ -10,6 +10,8 @@ export interface BusEvents {
   "open-palette": HTMLElement | null;
   /** Total value of gems collected on the overworld. */
   gems: number;
+  /** Hero life in half hearts (0–6). */
+  life: number;
 }
 
 const PREFIX = "lj:";
