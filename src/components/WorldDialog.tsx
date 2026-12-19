@@ -1,0 +1,67 @@
+import { useEffect, useRef, useState } from "react";
+import { WORLD } from "../data/world";
+import type { LocationId } from "../lib/world/map";
+import { copyText } from "../lib/clipboard";
+import { playBlip } from "../lib/sound";
+import { profile } from "../data/profile";
+
+interface Props { id: LocationId | null; reduced: boolean; onClose: () => void }
+
+/** Classic dialog box: typewriter text (skippable), real links and buttons, native <dialog> focus handling. */
+export default function WorldDialog({ id, reduced, onClose }: Props) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [shown, setShown] = useState(0);
+  const [notice, setNotice] = useState("");
+  const entry = id ? WORLD[id] : null;
+  const full = entry?.text.length ?? 0;
+
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (entry && !d.open) d.showModal();
+    if (!entry && d.open) d.close();
+    setNotice("");
+    setShown(reduced ? full : 0);
+  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!entry || shown >= full) return;
+    const h = window.setTimeout(() => { setShown((n) => n + 1); if (shown % 3 === 0) playBlip(); }, 18);
+    return () => window.clearTimeout(h);
+  }, [entry, shown, full]);
+
+  const done = shown >= full;
+  const skip = () => setShown(full);
+
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby="world-dialog-title"
+      onCancel={(e) => { e.preventDefault(); onClose(); }}
+      onClick={(e) => { if (e.target === ref.current) onClose(); }}
+      onKeyDown={(e) => { if (!done && (e.key === " " || e.key === "Enter")) { e.preventDefault(); skip(); } }}
+      className="pixel-dialog m-auto mb-6 w-[min(640px,calc(100vw-1.5rem))] p-0 backdrop:bg-black/40 md:mb-auto"
+    >
+      {entry && (
+        <div className="p-5 md:p-6" onClick={() => { if (!done) skip(); }}>
+          <h2 id="world-dialog-title" className="text-[22px] text-gold md:text-[28px]">{entry.title}</h2>
+          <p className="mt-3 min-h-[5.2em] text-[17px] leading-relaxed md:text-[18px]" aria-live="off">
+            <span>{entry.text.slice(0, shown)}</span>
+            <span className="sr-only">{done ? "" : entry.text}</span>
+            {!done && <span aria-hidden="true" className="ml-0.5 inline-block w-2 animate-pulse">▌</span>}
+          </p>
+          <div className={`mt-4 flex flex-wrap gap-2 ${done ? "" : "invisible"}`}>
+            {entry.actions.map((a) => a.action === "copy-email" ? (
+              <button key={a.label} type="button" className="pixel-btn" onClick={async () => { const r = await copyText(profile.email); setNotice(r === "copied" ? "E-mail copiado." : `Copie: ${profile.email}`); }}>{a.label}</button>
+            ) : (
+              <a key={a.label} className="pixel-btn" href={a.href} {...(a.download ? { download: "" } : {})} {...(a.external ? { target: "_blank", rel: "noopener" } : {})} onClick={() => { if (a.href?.startsWith("#")) onClose(); }}>{a.label}</a>
+            ))}
+            <button type="button" className="pixel-btn pixel-btn-quiet" onClick={onClose}>Fechar</button>
+          </div>
+          <p role="status" className="mt-2 min-h-[1.4em] font-mono text-[13px] text-gold">{notice}</p>
+          {!done && <p className="mt-1 text-[13px] opacity-80">Clique ou aperte Espaço para mostrar tudo.</p>}
+        </div>
+      )}
+    </dialog>
+  );
+}

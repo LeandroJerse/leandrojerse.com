@@ -2,12 +2,15 @@ import { describe, expect, it, vi } from "vitest";
 import { applyTheme, resolveTheme } from "../src/lib/theme";
 
 describe("resolveTheme", () => {
-  it("falls back to system preference", () => {
-    expect(resolveTheme(null, true)).toBe("lab");
-    expect(resolveTheme(null, false)).toBe("editorial");
+  it("defaults to day, whatever the system preference", () => {
+    expect(resolveTheme(null, true)).toBe("day");
+    expect(resolveTheme(null, false)).toBe("day");
   });
-  it("keeps a valid stored theme", () => expect(resolveTheme("crt", false)).toBe("crt"));
-  it("ignores an invalid stored theme", () => expect(resolveTheme("xyz", true)).toBe("lab"));
+  it("keeps a valid stored theme", () => expect(resolveTheme("night", false)).toBe("night"));
+  it("ignores an invalid or retired stored theme", () => {
+    expect(resolveTheme("xyz", true)).toBe("day");
+    expect(resolveTheme("crt", true)).toBe("day");
+  });
 });
 
 describe("applyTheme", () => {
@@ -19,13 +22,13 @@ describe("applyTheme", () => {
   };
   it("sets data-theme without startViewTransition", () => {
     const doc = fakeDoc(false);
-    expect(() => applyTheme("crt", doc as unknown as Document)).not.toThrow();
-    expect(doc.documentElement.dataset["theme"]).toBe("crt");
+    expect(() => applyTheme("night", doc as unknown as Document)).not.toThrow();
+    expect(doc.documentElement.dataset["theme"]).toBe("night");
   });
-  it("uses startViewTransition when available", () => {
+  it("switches synchronously even when view transitions exist (a live canvas stalls the snapshot)", () => {
     const doc = fakeDoc(true);
-    applyTheme("editorial", doc as unknown as Document);
-    expect(doc.startViewTransition).toHaveBeenCalledOnce();
-    expect(doc.documentElement.dataset["theme"]).toBe("editorial");
+    applyTheme("day", doc as unknown as Document);
+    expect(doc.startViewTransition).not.toHaveBeenCalled();
+    expect(doc.documentElement.dataset["theme"]).toBe("day");
   });
 });

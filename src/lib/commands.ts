@@ -49,9 +49,8 @@ export function buildCommands(env: CommandEnv = ALL_AVAILABLE): Command[] {
     { id: "copy-email", label: "Copiar e-mail", group: "Ações", keywords: "contato email", run: (c) => c.copyEmail() },
     { id: "download-cv", label: "Baixar currículo (PDF)", group: "Ações", keywords: "cv resume", run: (c) => c.download("/media/curriculo-leandro-marques.pdf") },
     { id: "open-terminal", target: "@terminal", label: "Abrir terminal leandro.py", group: "Ações", keywords: "shell console", run: (c) => c.openTerminal() },
-    { id: "theme-lab", label: "Tema escuro (AI Lab)", group: "Ações", run: (c) => c.setTheme("lab") },
-    { id: "theme-editorial", label: "Tema claro (Editorial)", group: "Ações", run: (c) => c.setTheme("editorial") },
-    { id: "theme-crt", label: "Tema terminal (CRT)", group: "Ações", run: (c) => c.setTheme("crt") },
+    { id: "theme-day", label: "Tema Campo Diurno", group: "Ações", run: (c) => c.setTheme("day") },
+    { id: "theme-night", label: "Tema Dungeon Noturna", group: "Ações", run: (c) => c.setTheme("night") },
   ];
   return cmds.filter((c) => !c.target || (c.target === "@terminal" ? env.hasTerminal : env.hasTarget(c.target)));
 }

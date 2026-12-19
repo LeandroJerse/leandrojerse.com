@@ -73,7 +73,7 @@ Canvas 2D, grade de **20 × 12 tiles de 16 px** (320 × 192 lógicos), escala in
 ```
    0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J
  0 T T T T T T T T T ~ ~ T T T T T T T T T
- 1 T . . , . . T . . ~ ~ . . . * * . . . T      T árvore (bloqueia)
+ 1 T . * * . . T . . ~ ~ . . . . . . . . T      T árvore (bloqueia)
  2 T . F F F . . . . = = . . . S S S . . T      . grama   , grama alta
  3 T . F F F . : : : : : : : . S S S . . T      : caminho de pedra
  4 T . . f . . : . . ~ ~ . : . . s . . . T      ~ água (anima, bloqueia)
@@ -81,7 +81,7 @@ Canvas 2D, grade de **20 × 12 tiles de 16 px** (320 × 192 lógicos), escala in
  6 T . . . . . : . . . . . : . . . . . . T      F Forja dos Agentes (3×2) · f porta
  7 T . V V V . : . . @ . . : . . . . . . T      V Templo da Visão (3×2)  · v porta
  8 T . V V V . : : : : : : : : : : B . . T      S Torre das Estrelas (3×2)· s porta
- 9 T . . v . . . . , . . , . . . . P . . T      B Baú do Currículo · P Placa de Contato
+ 9 T . . v . . . . , . . , . . . . . P . T      B Baú do Currículo · P Placa de Contato
  A T , . . . . . . . . . . . . . . . , . T      @ início do herói   * flores
  B T T T T T T T T T T T T T T T T T T T T
 ```
@@ -105,7 +105,7 @@ O caminho de pedra liga os 4 locais a partir do centro. O mapa cabe inteiro na t
 Os textos saem de `readings.ts`, `projects.ts` e `profile.ts`: nenhum dado novo.
 
 ### Caixa de diálogo
-Painel `dialog` com moldura pixel de 2 camadas (dourado por fora, branco por dentro, cantos em degrau), corpo em Atkinson 18 px, título em Pixelify dourado. Efeito máquina de escrever (30 ms/caractere; Espaço ou clique completa na hora). Com `prefers-reduced-motion`, o texto aparece inteiro. Fecha com Esc, clique fora ou "Fechar"; o foco vai ao diálogo ao abrir e volta ao local ao fechar.
+Painel `dialog` com moldura pixel de 2 camadas (dourado por fora, branco por dentro, cantos em degrau), corpo em Atkinson 18 px, título em Pixelify dourado. Efeito máquina de escrever (18 ms/caractere; Espaço ou clique completa na hora). Com `prefers-reduced-motion`, o texto aparece inteiro. Fecha com Esc, clique fora ou "Fechar"; o foco vai ao diálogo ao abrir e volta ao local ao fechar.
 
 ## 6. Sprites (todos autorais, em código)
 Cada sprite é uma matriz de caracteres → índice de paleta, rasterizada uma vez em `ImageBitmap` no carregamento.

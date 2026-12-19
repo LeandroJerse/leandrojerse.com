@@ -4,7 +4,6 @@ import type { Theme } from "./theme";
 export interface BusEvents {
   theme: Theme;
   sound: boolean;
-  calibrate: void;
   guardrail: "a" | "b" | "c";
   "open-project": string;
   "open-terminal": void;

@@ -1,23 +1,24 @@
 import type { Theme } from "../data/themes";
 
 export type { Theme };
-export const THEMES: readonly Theme[] = ["lab", "editorial", "crt"];
+export const THEMES: readonly Theme[] = ["day", "night"];
 export const THEME_EVENT = "themechange";
 
 export function isTheme(v: unknown): v is Theme {
   return typeof v === "string" && (THEMES as readonly string[]).includes(v);
 }
 
-export function resolveTheme(stored: string | null, prefersDark: boolean): Theme {
-  if (isTheme(stored)) return stored;
-  return prefersDark ? "lab" : "editorial";
+/** Stored choice wins; otherwise Day, the default world (DESIGN.md §2). */
+export function resolveTheme(stored: string | null, _prefersDark: boolean): Theme {
+  return isTheme(stored) ? stored : "day";
 }
 
-/** Switch theme, animating with the View Transitions API when supported, and persist it. */
+/**
+ * Switch theme synchronously and persist it. No View Transition: the always-animating
+ * overworld canvas makes the page snapshot time out and the switch is aborted.
+ */
 export function applyTheme(t: Theme, doc: Document = document): void {
-  const set = () => { doc.documentElement.dataset["theme"] = t; };
-  if (typeof doc.startViewTransition === "function") doc.startViewTransition(set);
-  else set();
+  doc.documentElement.dataset["theme"] = t;
   try { globalThis.localStorage?.setItem("theme", t); } catch { /* storage blocked: theme still applies */ }
   globalThis.dispatchEvent?.(new CustomEvent(THEME_EVENT, { detail: t }));
 }

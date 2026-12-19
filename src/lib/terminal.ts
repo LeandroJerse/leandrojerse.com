@@ -7,12 +7,11 @@ export type Effect =
   | { type: "guardrail"; scenario: "a" | "b" | "c" }
   | { type: "open-project"; slug: string }
   | { type: "sound"; on: boolean }
-  | { type: "calibrate" }
   | { type: "clear" };
 
 export interface Result { lines: string[]; effects: Effect[] }
 
-const THEMES: Record<string, Theme> = { escuro: "lab", claro: "editorial", terminal: "crt" };
+const THEMES: Record<string, Theme> = { dia: "day", noite: "night", claro: "day", escuro: "night" };
 const SLUGS = projects.map((p) => p.slug);
 
 const HELP = [
@@ -22,9 +21,8 @@ const HELP = [
   "  projetos                lista os projetos",
   "  abrir <projeto>         rola até o projeto e abre o case",
   "  guardrail <a|b|c>       roda um cenário do playground",
-  "  tema <escuro|claro|terminal>",
+  "  tema <dia|noite>",
   "  som <on|off>            clique mecânico",
-  "  calibrar                zera o ruído do osciloscópio",
   "  contato                 e-mail e links",
   "  clear                   limpa a tela",
   "TAB completa, ↑ e ↓ navegam no histórico.",
@@ -36,7 +34,7 @@ const ARGS: Record<string, string[]> = {
   abrir: SLUGS,
   som: ["on", "off"],
 };
-const COMMANDS = ["help", "whoami", "stack", "projetos", "contato", "tema", "guardrail", "abrir", "som", "calibrar", "clear"];
+const COMMANDS = ["help", "whoami", "stack", "projetos", "contato", "tema", "guardrail", "abrir", "som", "clear"];
 
 const ok = (lines: string[], effects: Effect[] = []): Result => ({ lines, effects });
 
@@ -52,7 +50,7 @@ export function runCommand(input: string): Result {
     case "contato": return ok([`e-mail   ${profile.email}`, `linkedin ${profile.links.linkedin}`, `github   ${profile.links.github}`]);
     case "tema": {
       const t = THEMES[arg];
-      return t ? ok([`Tema: ${arg}.`], [{ type: "theme", theme: t }]) : ok(["Use: tema escuro | claro | terminal"]);
+      return t ? ok([`Tema: ${arg}.`], [{ type: "theme", theme: t }]) : ok(["Use: tema dia | noite"]);
     }
     case "guardrail":
       return arg === "a" || arg === "b" || arg === "c" ? ok([`Rodando o cenário ${arg.toUpperCase()}…`], [{ type: "guardrail", scenario: arg }]) : ok(["Use: guardrail a | b | c"]);
@@ -60,7 +58,6 @@ export function runCommand(input: string): Result {
       return SLUGS.includes(arg) ? ok([`Abrindo ${arg}…`], [{ type: "open-project", slug: arg }]) : ok([`Projeto não encontrado. Digite projetos para ver a lista.`]);
     case "som":
       return arg === "on" || arg === "off" ? ok([`Som ${arg === "on" ? "ligado" : "desligado"}.`], [{ type: "sound", on: arg === "on" }]) : ok(["Use: som on | off"]);
-    case "calibrar": return ok(["Ruído zerado. Sinal calibrado."], [{ type: "calibrate" }]);
     case "clear": return ok([], [{ type: "clear" }]);
     default: return ok([`Comando não encontrado: ${rawCmd}. Digite help.`]);
   }

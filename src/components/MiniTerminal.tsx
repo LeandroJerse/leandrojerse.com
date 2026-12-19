@@ -13,7 +13,6 @@ function apply(e: Effect, clear: () => void) {
     case "guardrail": emit("guardrail", e.scenario); break;
     case "open-project": emit("open-project", e.slug); break;
     case "sound": emit("sound", e.on); break;
-    case "calibrate": emit("calibrate", undefined); break;
     case "clear": clear(); break;
   }
 }

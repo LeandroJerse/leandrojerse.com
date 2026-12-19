@@ -65,3 +65,8 @@
 - [x] Barramento de eventos tipado `src/lib/bus.ts` (tema, som, calibrar, guardrail, abrir projeto, terminal, paleta) — base do terminal conectado da Fase 3.
 - [x] Terminal conectado — entregue na Fase 3.
 - Testes: 32/32. Build: 0 erros. 375px sem overflow.
+
+## Redesign "The Legend of Leandro" (branch `feat/zelda-overworld`)
+- [x] **Etapa 1 — DESIGN.md** aprovado por Leandro (2026-12-19): paleta Campo Diurno/Dungeon Noturna, Pixelify Sans + Atkinson + Martian Mono, mapa 20×12, sem marcas da Nintendo.
+- [x] **Etapa 2 — HUD, Overworld e 4 locais** (2026-12-19): HUD azul royal com nome, 3 corações, gema `-90% custo`, Mapa (Ctrl+K), chave Dia/Noite e som 8-bit opcional; mapa em canvas 2D com tiles sombreados (grama texturizada, pedras com borda, telhados em 3 tons, água animada com espuma, sombras projetadas), herói autoral com 2 quadros de caminhada em 4 direções, "!" flutuante e contorno dourado nos locais; Forja, Templo, Torre, Baú (abre com o currículo subindo) e Placa clicáveis ou por Espaço/Enter; diálogo com máquina de escrever pulável; D-pad no celular; noite com véu e luzes. Tema Terminal e osciloscópio removidos. Testes 104/104, build 0 erros; conferido em 1440 e 375 px, console limpo.
+- [ ] Etapa 3 — Escudo de Validação, Inventário de Stack, Quest Log, cases e `/arquivo` no novo visual + QA.

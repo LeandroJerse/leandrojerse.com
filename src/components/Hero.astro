@@ -1,35 +1,25 @@
 ---
-import Oscilloscope from "./Oscilloscope";
+import Overworld from "./Overworld";
 import { profile } from "../data/profile";
 ---
-<section id="sobre" aria-labelledby="hero-title" class="mx-auto grid max-w-[1280px] gap-x-8 gap-y-6 px-4 pt-8 pb-10 md:px-6 lg:grid-cols-12 lg:pt-16">
-  <div class="lg:col-span-7 lg:row-start-1">
-    <h1 id="hero-title" class="hero-title text-[36px] sm:text-[44px] md:text-[58px]">Construo agentes de IA que rodam em produção e meço quanto custam.</h1>
-    <svg class="trace mt-4 h-6 w-full max-w-[560px] text-signal" viewBox="0 0 560 24" preserveAspectRatio="none" aria-hidden="true">
-      <path pathLength="1" d="M0 12 H140 L152 4 L166 21 L178 9 L188 14 H300 L310 6 L322 18 L332 12 H560" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke" />
-    </svg>
-  </div>
-  <div class="lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-center">
-    <Oscilloscope client:load city={profile.city} timeZone={profile.timeZone} status={profile.status} />
-    <p class="mt-2 font-mono text-[12px] text-muted">Mova o cursor ou o dedo no visor e gire o botão até calibrar.</p>
-  </div>
-  <div class="lg:col-span-7 lg:row-start-2">
-    <p class="max-w-[62ch] text-[18px] md:text-[19px]">
-      Sou {profile.name}, {profile.role}. Faço agentes LLM, RAG e integrações para cobrança e pagamentos, com custo, tokens e qualidade medidos. Também pesquiso visão computacional na UFU, onde termino Ciência da Computação em dezembro de 2026.
-    </p>
-    <div class="mt-6 flex flex-wrap gap-3">
-      <a href="#projetos" class="key rounded-[var(--radius-control)] bg-signal px-4 py-2.5 font-bold text-bg">Ver projetos</a>
-      <a href={profile.links.cv} download class="key rounded-[var(--radius-control)] border border-ink/50 px-4 py-2.5">Baixar currículo</a>
-      <a href={`mailto:${profile.email}`} class="key rounded-[var(--radius-control)] border border-ink/50 px-4 py-2.5">Mandar e-mail</a>
+<section id="sobre" aria-labelledby="hero-title" class="overworld-band">
+  <div class="mx-auto max-w-[1360px] px-3 pt-6 pb-8 md:px-6 md:pt-10">
+    <div class="grid items-start gap-6 min-[1280px]:grid-cols-[minmax(0,1fr)_17rem]">
+      <div class="min-w-0">
+        <h1 id="hero-title" class="text-[32px] text-gold sm:text-[40px] md:text-[48px]">The Legend of Leandro</h1>
+        <p class="mt-2 max-w-[60ch] text-[18px] text-dialog-ink">Construo agentes de IA que rodam em produção e meço quanto custam.</p>
+        <div class="mt-5"><Overworld client:load /></div>
+      </div>
+      <aside class="pixel-dialog p-5 min-[1280px]:mt-[7.5rem]" aria-label="Apresentação">
+        <h2 class="text-[22px] text-gold">Olá, viajante!</h2>
+        <p class="mt-2 text-[16px] leading-relaxed">
+          Sou {profile.name}, {profile.role}. Faço agentes LLM, RAG e integrações para cobrança e pagamentos, com custo, tokens e qualidade medidos. Também pesquiso visão computacional na UFU.
+        </p>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <a href="#projetos" class="pixel-btn">Ver projetos</a>
+          <a href={profile.links.cv} download class="pixel-btn pixel-btn-quiet">Baixar currículo</a>
+        </div>
+      </aside>
     </div>
   </div>
 </section>
-<style>
-  .hero-title { font-stretch: 100%; text-wrap: balance; letter-spacing: -0.01em; animation: stretch 900ms cubic-bezier(.2,.7,.2,1) both; }
-  .trace path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1200ms 200ms cubic-bezier(.4,0,.2,1) forwards; }
-  .key { transition: transform 80ms ease-out; }
-  .key:active { transform: translateY(1px); }
-  @keyframes stretch { from { font-stretch: 70%; } to { font-stretch: 100%; } }
-  @keyframes draw { to { stroke-dashoffset: 0; } }
-  @media (prefers-reduced-motion: reduce) { .trace path { stroke-dashoffset: 0; } }
-</style>

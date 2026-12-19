@@ -30,3 +30,40 @@ export function playClick(pitch = 1): void {
   src.connect(bp).connect(gain).connect(ctx.destination);
   src.start(t);
 }
+
+/** 8-bit tone: square or triangle oscillator with a short envelope. No-op unless opted in. */
+function tone(freq: number, start: number, dur: number, type: OscillatorType = "square", vol = 0.05): void {
+  if (!ctx) return;
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, start);
+  g.gain.setValueAtTime(vol, start);
+  g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  o.connect(g).connect(ctx.destination);
+  o.start(start);
+  o.stop(start + dur + 0.02);
+}
+
+function ready(): number | null {
+  if (!isSoundEnabled() || typeof AudioContext === "undefined") return null;
+  ctx ??= new AudioContext();
+  return ctx.currentTime;
+}
+
+export function playStep(): void {
+  const t = ready();
+  if (t !== null) tone(110, t, 0.04, "triangle", 0.06);
+}
+
+export function playBlip(): void {
+  const t = ready();
+  if (t !== null) tone(880, t, 0.025, "square", 0.025);
+}
+
+/** Four-note rising arpeggio for opening a chest or a place. */
+export function playChest(): void {
+  const t = ready();
+  if (t === null) return;
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, t + i * 0.08, 0.12, "square", 0.04));
+}

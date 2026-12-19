@@ -6,9 +6,9 @@ const cmds = buildCommands();
 describe("filterCommands", () => {
   it("ranks prefix matches first", () => expect(filterCommands(cmds, "cur")[0]?.id).toBe("download-cv"));
   it("lists the three themes", () => {
-    expect(filterCommands(cmds, "tema").map((c) => c.id)).toEqual(expect.arrayContaining(["theme-lab", "theme-editorial", "theme-crt"]));
+    expect(filterCommands(cmds, "tema").map((c) => c.id)).toEqual(expect.arrayContaining(["theme-day", "theme-night"]));
   });
-  it("ignores case and accents", () => expect(filterCommands(cmds, "eSCuro").map((c) => c.id)).toContain("theme-lab"));
+  it("ignores case and accents", () => expect(filterCommands(cmds, "NOTURNA").map((c) => c.id)).toContain("theme-night"));
   it("returns everything for an empty query", () => expect(filterCommands(cmds, "  ")).toHaveLength(cmds.length));
   it("has the required actions", () => {
     const ids = cmds.map((c) => c.id);
