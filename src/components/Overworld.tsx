@@ -15,9 +15,9 @@ import { storyEntry, type DialogKey } from "../data/story";
 import type { WorldActionKind } from "../data/world";
 import { profile } from "../data/profile";
 import { HALLUCINATION_ID } from "../lib/world/monsters";
+import { STEP_MS, canStep, createMotion, currentDir, pressKey, releaseAll, releaseKey, renderPos, snap, startSlide, walkFrame, type Motion } from "../lib/world/motion";
 
-const STEP_MS = 150;
-const SLIDE_MS = 130;
+const MONSTER_SLIDE_MS = 240;
 const MONSTER_MS = 650;
 const SECRET_GEMS = 5;
 const RESPAWN_MS = 12000;
@@ -28,15 +28,18 @@ export default function Overworld() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const hero = useRef<Hero>(createHero());
-  const slide = useRef({ fromX: hero.current.x, fromY: hero.current.y, at: 0 });
-  const held = useRef<Dir | null>(null);
-  const lastStep = useRef(0);
+  const motion = useRef<Motion>(createMotion(hero.current));
   const chest = useRef<{ open: boolean; at: number | null }>({ open: false, at: null });
   const field = useRef<Field>(createField());
   const fx = useRef<{ leaves: { x: number; y: number; at: number }[]; pops: { x: number; y: number; at: number; text: string }[]; puffs: { x: number; y: number; at: number }[] }>({ leaves: [], pops: [], puffs: [] });
   const life = useRef<Life>(createLife());
   const monsters = useRef<Monster[]>(createMonsters());
-  const mSlide = useRef(new Map<number, { fromX: number; fromY: number; at: number }>());
+  const mSlide = useRef(new Map<number, Motion>());
+  /** Slide a monster from where it is drawn now. */
+  const slideMonster = (id: number, from: { x: number; y: number }, to: { x: number; y: number }, now: number) => {
+    const cur = mSlide.current.get(id) ?? createMotion(from);
+    mSlide.current.set(id, startSlide(cur, to, now, MONSTER_SLIDE_MS));
+  };
   const defeatedAt = useRef(new Map<number, number>());
   const lastTick = useRef(0);
   const secretAt = useRef<number | null>(null);
@@ -56,7 +59,16 @@ export default function Overworld() {
   const reducedRef = useRef(false);
   const returnFocus = useRef<HTMLElement | null>(null);
 
-  useEffect(() => { openRef.current = open; }, [open]);
+  useEffect(() => {
+    openRef.current = open;
+    // A dialog swallows key-up events: drop held keys so the hero never walks on by itself afterwards.
+    if (open) motion.current = releaseAll(motion.current);
+  }, [open]);
+  useEffect(() => {
+    const drop = () => { motion.current = releaseAll(motion.current); };
+    window.addEventListener("blur", drop);
+    return () => window.removeEventListener("blur", drop);
+  }, []);
   useEffect(() => { const s = loadStory(); storyRef.current = s; setStory(s); prologueSeen.current = s.act > 0; }, []);
 
   /** Advance the chronicle; acts only move forward and progress survives a reload. */
@@ -128,10 +140,10 @@ export default function Overworld() {
     playHurt();
     const h = hero.current;
     const back = step({ ...h }, push, (x, y) => blockedIn(field.current)(x, y) || !!monsterAt(x, y));
-    if (back.x !== h.x || back.y !== h.y) { slide.current = { fromX: h.x, fromY: h.y, at: now }; hero.current = { ...back, dir: h.dir }; }
+    if (back.x !== h.x || back.y !== h.y) { motion.current = startSlide(motion.current, back, now); hero.current = { ...back, dir: h.dir }; }
     if (life.current.halves === 0) {
       const fresh = createHero();
-      slide.current = { fromX: fresh.x, fromY: fresh.y, at: now };
+      motion.current = snap(releaseAll(motion.current), fresh);
       hero.current = fresh;
       life.current = { ...createLife(), invUntil: now + 1500 };
     }
@@ -141,10 +153,12 @@ export default function Overworld() {
   const move = useCallback((dir: Dir) => {
     const h = hero.current;
     const ahead = { x: h.x + (dir === "left" ? -1 : dir === "right" ? 1 : 0), y: h.y + (dir === "up" ? -1 : dir === "down" ? 1 : 0) };
-    if (monsterAt(ahead.x, ahead.y)) { hero.current = { ...h, dir }; hurt(BACK[dir]); lastStep.current = performance.now(); return; }
+    const now = performance.now();
+    motion.current = { ...motion.current, lastStepAt: now };
+    if (monsterAt(ahead.x, ahead.y)) { hero.current = { ...h, dir }; hurt(BACK[dir]); return; }
     const n = step(h, dir, blockedIn(field.current));
     if (n.x !== h.x || n.y !== h.y) {
-      slide.current = { fromX: h.x, fromY: h.y, at: performance.now() };
+      motion.current = startSlide(motion.current, n, now);
       playStep();
       const p = pickup(field.current, n.x, n.y);
       if (p.got === "heart") {
@@ -167,7 +181,6 @@ export default function Overworld() {
       }
     }
     hero.current = n;
-    lastStep.current = performance.now();
   }, []);
 
   const swing = useCallback(() => {
@@ -181,7 +194,7 @@ export default function Overworld() {
       const prev = { x: target.x, y: target.y };
       const r = hitMonster(target, hero.current.dir, now);
       monsters.current = monsters.current.map((m) => (m.id === target.id ? r.monster : m));
-      mSlide.current.set(target.id, { fromX: prev.x, fromY: prev.y, at: now });
+      slideMonster(target.id, prev, r.monster, now);
       playHit();
       if (r.defeated) {
         defeatedAt.current.set(target.id, now);
@@ -225,7 +238,8 @@ export default function Overworld() {
       cancelAnimationFrame(raf);
       if (!visible || document.hidden) return;
       const now = performance.now();
-      if (held.current && !openRef.current && now - lastStep.current >= STEP_MS) move(held.current);
+      const want = currentDir(motion.current);
+      if (want && !openRef.current && canStep(motion.current, now)) move(want);
       if (!openRef.current && now - lastTick.current >= MONSTER_MS) {
         lastTick.current = now;
         const hp = { x: hero.current.x, y: hero.current.y };
@@ -233,31 +247,31 @@ export default function Overworld() {
           if (!m.alive) {
             const at = defeatedAt.current.get(m.id) ?? 0;
             const far = Math.abs(hp.x - m.home.x) + Math.abs(hp.y - m.home.y) > 3;
-            if (!m.boss && now - at > RESPAWN_MS && far && !isBlocked(m.home.x, m.home.y)) return { ...m, x: m.home.x, y: m.home.y, hp: 2, alive: true, flashUntil: 0 };
+            if (!m.boss && now - at > RESPAWN_MS && far && !isBlocked(m.home.x, m.home.y)) { mSlide.current.delete(m.id); return { ...m, x: m.home.x, y: m.home.y, hp: 2, alive: true, flashUntil: 0 }; }
             return m;
           }
           const occ = new Set(monsters.current.filter((o) => o.alive && o.id !== m.id).map((o) => `${o.x},${o.y}`));
           for (const g of field.current.gems) occ.add(`${g.x},${g.y}`);
           const r = moveMonster(m, Math.random, hp, occ);
           if (r.attacked) hurt(r.monster.dir);
-          if (r.monster.x !== m.x || r.monster.y !== m.y) mSlide.current.set(m.id, { fromX: m.x, fromY: m.y, at: now });
+          if (r.monster.x !== m.x || r.monster.y !== m.y) slideMonster(m.id, m, r.monster, now);
           return r.monster;
         });
       }
       const h = hero.current;
-      const k = reducedRef.current ? 1 : Math.min(1, (now - slide.current.at) / SLIDE_MS);
-      const x = (slide.current.fromX + (h.x - slide.current.fromX) * k) * TILE;
-      const y = (slide.current.fromY + (h.y - slide.current.fromY) * k) * TILE;
+      const pos = reducedRef.current ? h : renderPos(motion.current, now);
+      const sliding = now - motion.current.at < STEP_MS;
+      const moving = sliding || currentDir(motion.current) !== null;
+      const x = pos.x * TILE, y = pos.y * TILE;
       const facing = interactTarget(h);
       const views = monsters.current.map((m) => {
         const sl = mSlide.current.get(m.id);
-        const mk = !sl || reducedRef.current ? 1 : Math.min(1, (now - sl.at) / 260);
-        const fx0 = sl ? sl.fromX : m.x, fy0 = sl ? sl.fromY : m.y;
-        return { id: m.id, boss: !!m.boss, alive: m.alive, flash: now < m.flashUntil, x: (fx0 + (m.x - fx0) * mk) * TILE, y: (fy0 + (m.y - fy0) * mk) * TILE };
+        const mp = !sl || reducedRef.current ? m : renderPos(sl, now, MONSTER_SLIDE_MS);
+        return { id: m.id, boss: !!m.boss, alive: m.alive, flash: now < m.flashUntil, x: mp.x * TILE, y: mp.y * TILE };
       });
       drawFrame(ctx, base, over, {
         t: now,
-        hero: { x, y, dir: h.dir, frame: h.frame, moving: k < 1 || held.current !== null, blink: now < life.current.invUntil },
+        hero: { x, y, dir: h.dir, frame: walkFrame(moving, now), moving, blink: now < life.current.invUntil },
         chestOpen: chest.current.open,
         chestOpenedAt: chest.current.at,
         highlight: hotRef.current ?? facing,
@@ -295,16 +309,21 @@ export default function Overworld() {
     }
     if (a === "attack") { if (!e.repeat) swing(); return; }
     if (e.repeat) return;
-    held.current = a;
-    move(a);
+    hold(a);
   };
   const onKeyUp = (e: React.KeyboardEvent) => {
     const a = keyToAction(e.key);
-    if (a && a === held.current) held.current = null;
+    if (a && a !== "interact" && a !== "attack") motion.current = releaseKey(motion.current, a);
   };
 
-  const press = (d: Dir) => { if (open) return; held.current = d; move(d); };
-  const release = () => { held.current = null; };
+  /** Hold a direction: step at once if the last step is done, otherwise the loop takes it on time. */
+  const hold = (d: Dir) => {
+    motion.current = pressKey(motion.current, d);
+    if (canStep(motion.current, performance.now())) move(d);
+  };
+  const press = (d: Dir) => { if (open) return; hold(d); };
+  const releaseDir = (d: Dir) => { motion.current = releaseKey(motion.current, d); };
+  const release = () => { motion.current = releaseAll(motion.current); };
 
   const onAction = (a: WorldActionKind) => {
     if (a === "close") { close(); return; }
@@ -323,7 +342,8 @@ export default function Overworld() {
       prologueSeen.current = false;
       const fresh = createHero();
       hero.current = fresh;
-      slide.current = { fromX: fresh.x, fromY: fresh.y, at: 0 };
+      motion.current = snap(releaseAll(motion.current), fresh);
+      mSlide.current.clear();
       close();
     }
   };
@@ -408,9 +428,9 @@ export default function Overworld() {
               aria-label={{ up: "Andar para cima", down: "Andar para baixo", left: "Andar para a esquerda", right: "Andar para a direita" }[d]}
               className={`dpad-btn ${pos}`}
               onPointerDown={(e) => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); press(d); }}
-              onPointerUp={release}
-              onPointerCancel={release}
-              onLostPointerCapture={release}
+              onPointerUp={() => releaseDir(d)}
+              onPointerCancel={() => releaseDir(d)}
+              onLostPointerCapture={() => releaseDir(d)}
             >{g}</button>
           ))}
         </div>
