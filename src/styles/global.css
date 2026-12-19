@@ -337,3 +337,13 @@ p.badge { display: flex; width: fit-content; }
 .heart .hl, .heart .hr { fill: #E0524B; }
 .heart[data-state="half"] .hr, .heart[data-state="empty"] .hl, .heart[data-state="empty"] .hr { fill: #4A3A32; }
 .heart[data-state="empty"] .hs { fill: #4A3A32; }
+
+/* Map controls as key caps, and the 5-gem secret */
+.controls { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem 1.4rem; font-weight: 700; }
+.controls li { display: flex; align-items: center; gap: .4rem; }
+.controls kbd {
+  display: inline-flex; align-items: center; min-height: 34px; padding: 0 .7rem; font-family: var(--font-display); font-size: 15px;
+  color: #F2E8D5; background: #2B1E16; border: 2px solid var(--color-gold); box-shadow: 0 3px 0 #1A0F08;
+}
+.secret-toast { max-width: 46rem; margin-inline: auto; padding: .8rem 1rem; text-align: center; background: #2B1E16; color: #F2E8D5; border: 2px solid var(--color-gold); }
+.secret-toast strong { color: #E5B54F; font-family: var(--font-epic); }

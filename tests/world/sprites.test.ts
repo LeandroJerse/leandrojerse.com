@@ -9,11 +9,21 @@ describe("sprites", () => {
       for (const ch of row) expect(ch === "." || ch in SPRITE_PALETTE, `char ${ch}`).toBe(true);
     }
   });
-  it("hero has two walk frames per direction that differ", () => {
-    for (const d of ["down", "up", "right"]) {
-      const a = SPRITES[`hero-${d}-0`]!.rows.join("");
-      const b = SPRITES[`hero-${d}-1`]!.rows.join("");
-      expect(a).not.toBe(b);
+  const DIRS = ["down", "up", "right", "left"] as const;
+  it("hero is 16x24 with stand, two walk frames and an attack pose in all four directions", () => {
+    for (const d of DIRS) {
+      const frames = ["0", "1", "2", "atk"].map((f) => SPRITES[`hero-${d}-${f}`]);
+      for (const f of frames) expect(f && [f.w, f.h]).toEqual([16, 24]);
+      expect(new Set(frames.map((f) => f!.rows.join(""))).size).toBe(4);
     }
+  });
+  it("left is authored, not a plain mirror of right", () => {
+    const right = SPRITES["hero-right-0"]!.rows.map((r) => [...r].reverse().join("")).join("");
+    expect(SPRITES["hero-left-0"]!.rows.join("")).not.toBe(right);
+  });
+  it("hero has a dark outline around its silhouette", () => {
+    const rows = SPRITES["hero-down-0"]!.rows;
+    const firstSolid = rows.find((r) => r.replace(/\./g, "").length > 0)!;
+    expect(firstSolid.replace(/\./g, "")).toMatch(/^o+$/);
   });
 });

@@ -406,6 +406,8 @@ export interface FrameState {
   /** Monsters in pixel coords. */
   monsters: readonly MonsterView[];
   attack: { at: number; dir: Dir } | null;
+  /** When the 5-gem secret was found: gold rain, then a gold sword for good. */
+  secretAt: number | null;
 }
 
 function bushAt(ctx: Ctx, tx: number, ty: number) {
@@ -520,45 +522,49 @@ function monster(ctx: Ctx, m: MonsterView, t: number, night: boolean, reduced: b
 const SWING_BASE: Record<Dir, number> = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 };
 
 /** Sword arc: blade sweeps 150 degrees clockwise around the hero, with a fading trail. */
-function swordSwing(ctx: Ctx, hx: number, hy: number, dir: Dir, k: number) {
+function swordSwing(ctx: Ctx, hx: number, hy: number, dir: Dir, k: number, golden = false) {
   const cx = hx + 8, cy = hy + 9;
   const from = SWING_BASE[dir] - (Math.PI * 5) / 12;
   const span = (Math.PI * 5) / 6;
   const now = from + span * k;
   for (let j = 0; j < 14; j++) {
     const a = from + (span * k * j) / 14;
-    for (const r of [11, 12, 13]) px(ctx, cx + Math.cos(a) * r, cy + Math.sin(a) * r, 1, 1, r === 13 ? "rgba(255,255,255,0.75)" : "rgba(220,240,255,0.45)");
+    for (const r of [11, 12, 13]) px(ctx, cx + Math.cos(a) * r, cy + Math.sin(a) * r, 1, 1, golden ? (r === 13 ? "rgba(255,229,138,0.9)" : "rgba(245,197,66,0.55)") : r === 13 ? "rgba(255,255,255,0.75)" : "rgba(220,240,255,0.45)");
   }
-  for (let r = 4; r <= 14; r++) px(ctx, cx + Math.cos(now) * r, cy + Math.sin(now) * r, 1, 1, r > 12 ? C.steelShade : C.steel);
-  px(ctx, cx + Math.cos(now) * 3 - 1, cy + Math.sin(now) * 3 - 1, 3, 3, C.goldShade);
+  for (let r = 4; r <= 14; r++) px(ctx, cx + Math.cos(now) * r, cy + Math.sin(now) * r, 1, 1, golden ? (r > 12 ? C.goldShade : C.goldLight) : r > 12 ? C.steelShade : C.steel);
+  px(ctx, cx + Math.cos(now) * 3 - 1, cy + Math.sin(now) * 3 - 1, 3, 3, "#8A5A2B");
+  px(ctx, cx + Math.cos(now) * 3, cy + Math.sin(now) * 3, 1, 1, "#D9A05B");
 }
 
-/** Small kite shield: on the arm facing down or sideways, on the back facing up. */
-function shield(ctx: Ctx, hx: number, hy: number, dir: Dir) {
-  const pos: Record<Dir, [number, number]> = { down: [1, 8], up: [6, 8], right: [11, 8], left: [1, 8] };
-  const [ox, oy] = pos[dir];
-  const x = hx + ox, y = hy + oy;
-  px(ctx, x, y, 5, 5, C.ink);
-  px(ctx, x + 1, y + 5, 3, 1, C.ink);
-  px(ctx, x + 1, y + 1, 3, 4, C.shieldFace);
-  px(ctx, x + 3, y + 1, 1, 4, C.shieldDark);
-  px(ctx, x + 1, y + 1, 3, 1, C.goldLight);
-  px(ctx, x + 2, y + 2, 1, 2, C.gold);
+/** Round wooden shield with an iron rim and the site's gold diamond. */
+function shield(ctx: Ctx, x: number, y: number) {
+  const ROWS = [".ooooo.", "oiwwwio", "owwgwwo", "owgggwo", "owwgwwo", "oiwwwio", ".ooooo."];
+  const tone: Record<string, string> = { o: C.ink, i: C.ironLight, w: C.wood, g: C.gold };
+  ROWS.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== ".") px(ctx, x + i, y + j, 1, 1, tone[ch]!); }));
 }
+
+/** Where the shield sits for each facing, relative to the sprite's top-left, and whether it is drawn behind the body. */
+const SHIELD_AT: Record<Dir, { x: number; y: number; behind: boolean }> = {
+  down: { x: 10, y: 12, behind: false },
+  up: { x: 5, y: 11, behind: false },
+  right: { x: 3, y: 11, behind: false },
+  left: { x: 9, y: 11, behind: true },
+};
 
 function drawHero(ctx: Ctx, s: FrameState) {
   const { x: hx, y: hy } = s.hero;
   ellipse(ctx, hx + 8, hy + 15, 5, 1.6, C.shadow);
   if (s.hero.blink && Math.floor(s.t / 80) % 2 === 0) return;
-  const facing = s.hero.dir === "left" ? "right" : s.hero.dir;
-  const frame = s.hero.moving ? s.hero.frame : 0;
   const swing = s.attack ? Math.min(1, (s.t - s.attack.at) / SWING_MS) : 1;
   const swinging = s.attack !== null && swing < 1;
-  if (s.hero.dir === "up") shield(ctx, hx, hy - 1, "up");
-  if (swinging && s.hero.dir === "up") swordSwing(ctx, hx, hy, "up", s.reduced ? 0.5 : swing);
-  drawSprite(ctx, `hero-${facing}-${frame}`, hx, hy - 1, s.hero.dir === "left");
-  if (s.hero.dir !== "up") shield(ctx, hx, hy - 1, s.hero.dir);
-  if (swinging && s.hero.dir !== "up") swordSwing(ctx, hx, hy, s.hero.dir, s.reduced ? 0.5 : swing);
+  const frame = swinging ? "atk" : s.hero.moving ? (s.hero.frame === 0 ? "1" : "2") : "0";
+  const top = hy - 9;
+  const sh = SHIELD_AT[s.hero.dir];
+  if (swinging && s.hero.dir === "up") swordSwing(ctx, hx, hy, "up", s.reduced ? 0.5 : swing, s.secretAt !== null);
+  if (sh.behind) shield(ctx, hx + sh.x, top + sh.y);
+  drawSprite(ctx, `hero-${s.hero.dir}-${frame}`, hx, top);
+  if (!sh.behind) shield(ctx, hx + sh.x, top + sh.y);
+  if (swinging && s.hero.dir !== "up") swordSwing(ctx, hx, hy, s.hero.dir, s.reduced ? 0.5 : swing, s.secretAt !== null);
 }
 
 function marker(ctx: Ctx, cx: number, top: number, bob: number, hot: boolean) {
@@ -667,6 +673,7 @@ export function drawFrame(ctx: Ctx, base: HTMLCanvasElement, over: HTMLCanvasEle
     ctx.fillText(p.text, p.x * TILE + 3, p.y * TILE - rise);
   }
 
+  if (s.secretAt !== null && !s.reduced) goldRain(ctx, s.t - s.secretAt);
   if (s.night) drawNight(ctx, s);
 
   LOCATIONS.forEach((l, i) => {
@@ -682,6 +689,18 @@ export function drawFrame(ctx: Ctx, base: HTMLCanvasElement, over: HTMLCanvasEle
       ctx.setLineDash([]);
     }
   });
+}
+
+/** Easter egg: golden diamonds fall over the whole map for three seconds. */
+function goldRain(ctx: Ctx, age: number) {
+  if (age > 3000) return;
+  for (let i = 0; i < 40; i++) {
+    const x = (hash(i, 1, 7) * VIEW_W + Math.sin(age / 300 + i) * 6) | 0;
+    const y = ((hash(i, 2, 7) * -VIEW_H) + age * (0.06 + hash(i, 3, 7) * 0.05)) | 0;
+    if (y < -4 || y > VIEW_H) continue;
+    const c = i % 3 === 0 ? C.goldLight : C.gold;
+    px(ctx, x, y - 1, 1, 1, c); px(ctx, x - 1, y, 3, 1, c); px(ctx, x, y + 1, 1, 1, c);
+  }
 }
 
 let nightCanvas: HTMLCanvasElement | null = null;

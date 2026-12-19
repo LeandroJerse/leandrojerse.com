@@ -14,6 +14,7 @@ import WorldDialog from "./WorldDialog";
 const STEP_MS = 150;
 const SLIDE_MS = 130;
 const MONSTER_MS = 650;
+const SECRET_GEMS = 5;
 const RESPAWN_MS = 12000;
 const BACK: Record<Dir, Dir> = { up: "down", down: "up", left: "right", right: "left" };
 
@@ -33,6 +34,8 @@ export default function Overworld() {
   const mSlide = useRef(new Map<number, { fromX: number; fromY: number; at: number }>());
   const defeatedAt = useRef(new Map<number, number>());
   const lastTick = useRef(0);
+  const secretAt = useRef<number | null>(null);
+  const [secret, setSecret] = useState(false);
   const attack = useRef<{ at: number; dir: Dir } | null>(null);
   const [open, setOpen] = useState<LocationId | null>(null);
   const openRef = useRef<LocationId | null>(null);
@@ -123,6 +126,11 @@ export default function Overworld() {
         fx.current.pops = [...fx.current.pops.slice(-4), { x: n.x, y: n.y, at: performance.now(), text: `+${GEM_VALUE[p.got]}` }];
         playGem();
         emit("gems", p.field.total);
+        if (p.field.total >= SECRET_GEMS && secretAt.current === null) {
+          secretAt.current = performance.now();
+          setSecret(true);
+          window.setTimeout(playFanfare, 250);
+        }
       }
     }
     hero.current = n;
@@ -219,6 +227,7 @@ export default function Overworld() {
         gems: field.current.gems,
         puffs: fx.current.puffs,
         monsters: views,
+        secretAt: secretAt.current,
         leaves: fx.current.leaves,
         pops: fx.current.pops,
         attack: attack.current,
@@ -299,9 +308,17 @@ export default function Overworld() {
           ))}
         </div>
       </div>
-      <p id="overworld-help" className="mt-7 text-center font-display text-[16px]">
-        WASD/Setas para andar · Espaço para ler · X para a espada · ou clique nos locais
-      </p>
+      <ul id="overworld-help" className="controls mt-7" aria-label="Controles do mapa">
+        <li><kbd>W A S D</kbd><span className="sr-only"> ou </span><kbd aria-label="setas">↑ ↓ ← →</kbd> andar</li>
+        <li><kbd>Espaço</kbd> ler</li>
+        <li><kbd>X</kbd> espada</li>
+        <li><kbd>Clique</kbd> nos locais</li>
+      </ul>
+      {secret && (
+        <p role="status" className="secret-toast mt-4">
+          <strong>Segredo encontrado: 5 gemas!</strong> Tudo neste mapa, do herói ao rio, é desenhado em código, sem nenhuma imagem. Sua espada agora brilha em ouro.
+        </p>
+      )}
       <div className="mt-3 flex items-center justify-center gap-8 md:hidden" aria-label="Controle direcional">
         <div className="grid grid-cols-3 grid-rows-3 gap-1">
           {([["up", "↑", "col-start-2 row-start-1"], ["left", "←", "col-start-1 row-start-2"], ["right", "→", "col-start-3 row-start-2"], ["down", "↓", "col-start-2 row-start-3"]] as const).map(([d, g, pos]) => (
