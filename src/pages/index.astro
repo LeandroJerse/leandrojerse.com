@@ -3,6 +3,9 @@ import Base from "../layouts/Base.astro";
 import Header from "../components/Header.astro";
 import Hero from "../components/Hero.astro";
 import ReadingGrid from "../components/ReadingGrid";
+import StackInventory from "../components/StackInventory";
+import { stackInventory } from "../data/stack";
+import { projects } from "../data/projects";
 import CommandPalette from "../components/CommandPalette";
 import GuardrailPlayground from "../components/GuardrailPlayground";
 import Projects from "../components/Projects.astro";
@@ -18,10 +21,15 @@ import { profile } from "../data/profile";
   <main id="conteudo">
     <Hero />
     <section id="evidencias" aria-labelledby="evidencias-title" class="mx-auto max-w-[1280px] scroll-mt-20 px-4 pb-16 md:px-6">
-      <h2 id="evidencias-title" class="mb-4 text-[33px]">Leituras medidas</h2>
+      <h2 id="evidencias-title" class="mb-4 text-[33px]">Status do herói</h2>
       <ReadingGrid client:visible readings={readings} />
     </section>
     <div class="mx-auto max-w-[1280px] px-4 pb-16 md:px-6"><GuardrailPlayground client:load /></div>
+    <section id="inventario" aria-labelledby="inventario-title" class="mx-auto max-w-[1280px] scroll-mt-20 px-4 pb-16 md:px-6">
+      <h2 id="inventario-title" class="mb-2 text-[33px]">Inventário de stack</h2>
+      <p class="mb-4 max-w-[60ch] text-muted">Cada item vem dos projetos desta página. Escolha um para ver onde foi usado; a gema marca o que roda em produção.</p>
+      <StackInventory client:visible items={stackInventory(projects)} />
+    </section>
     <Projects />
     <Lab />
     <section id="vitrine" aria-labelledby="vitrine-title" class="mx-auto max-w-[1280px] scroll-mt-20 px-4 pb-16 md:px-6">
@@ -35,7 +43,7 @@ import { profile } from "../data/profile";
       <div class="mt-5"><Contact client:visible email={profile.email} linkedin={profile.links.linkedin} github={profile.links.github} cv={profile.links.cv} /></div>
     </section>
   </main>
-  <footer class="border-t border-muted/20">
+  <footer class="hud-footer">
     <div class="mx-auto max-w-[1280px] px-4 py-6 text-[13px] text-muted md:px-6">
       <p>© 2026 {profile.name}. Feito com Astro, React e Tailwind. <a class="underline" href="/llms.txt">llms.txt</a> · <a class="underline" href="/arquivo">Arquivo</a></p>
     </div>

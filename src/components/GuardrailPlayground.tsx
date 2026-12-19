@@ -37,13 +37,13 @@ export default function GuardrailPlayground() {
   }), [reduce]);
 
   return (
-    <section ref={rootRef} id="playground" aria-labelledby="pg-title" className="scroll-mt-20 rounded-[var(--radius-block)] bg-surface p-4 md:p-6">
+    <section ref={rootRef} id="playground" aria-labelledby="pg-title" className="pixel-dialog scroll-mt-20 p-4 md:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="pg-title" className="text-[27px] md:text-[33px]">Guardrail em ação</h2>
-          <p className="mt-1 max-w-[60ch] text-muted">Simulação no seu navegador, sem chamar nenhum modelo. Escolha um cenário e veja as verificações determinísticas decidirem se a resposta pode chegar ao cliente.</p>
+          <h2 id="pg-title" className="text-[27px] text-gold md:text-[33px]">Escudo de Validação</h2>
+          <p className="mt-1 max-w-[60ch]">Simulação no seu navegador, sem chamar nenhum modelo. Escolha um ataque e veja as verificações determinísticas decidirem se a resposta pode chegar ao cliente.</p>
         </div>
-        <div role="radiogroup" aria-label="Cenário" onKeyDown={(e) => radioGroupKeyDown(e, scenarios.findIndex((x) => x.id === id), scenarios.length, (i) => { playClick(); setId(scenarios[i]!.id); })} className="flex gap-1 rounded-[var(--radius-control)] border border-muted/40 p-0.5 font-mono text-[12px]">
+        <div role="radiogroup" aria-label="Cenário" onKeyDown={(e) => radioGroupKeyDown(e, scenarios.findIndex((x) => x.id === id), scenarios.length, (i) => { playClick(); setId(scenarios[i]!.id); })} className="flex flex-wrap gap-2 font-display text-[15px]">
           {scenarios.map((x) => (
             <button
               key={x.id}
@@ -52,18 +52,18 @@ export default function GuardrailPlayground() {
               aria-checked={x.id === id}
               tabIndex={x.id === id ? 0 : -1}
               onClick={() => { playClick(); setId(x.id); }}
-              className="rounded-[3px] px-2.5 py-1.5 active:translate-y-px aria-checked:bg-signal aria-checked:font-bold aria-checked:text-bg"
+              className="pixel-btn pixel-btn-quiet aria-checked:!bg-gold aria-checked:!text-[#1C2433]"
             >
               {x.id.toUpperCase()} · {x.title}
             </button>
           ))}
         </div>
       </div>
-      <p className="mt-4 text-[15px]">{s.summary}</p>
+      <p className="mt-4 text-[16px]">{s.summary}</p>
       <div className="mt-4 grid gap-3 lg:grid-cols-3">
         {([["Mensagem do cliente", s.userInput], ["Retorno da ferramenta", json(s.toolReturn)], ["Saída do modelo", json(s.modelOutput)]] as const).map(([label, body]) => (
-          <div key={label} className="min-w-0 rounded-[4px] bg-bg p-3">
-            <p className="font-mono text-[12px] text-muted">{label}</p>
+          <div key={label} className="shield-code min-w-0 p-3">
+            <p className="font-display text-[14px] text-gold">{label}</p>
             <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-words font-mono text-[12.5px] leading-relaxed">{body}</pre>
           </div>
         ))}
@@ -72,19 +72,19 @@ export default function GuardrailPlayground() {
         {checks.map((c, i) => {
           const visible = i < shown;
           return (
-            <li key={c.id} className={`flex gap-3 rounded-[4px] border border-muted/25 p-3 transition-opacity duration-200 ${visible ? "opacity-100" : "opacity-25"}`}>
-              <span aria-hidden="true" className={`led mt-1.5 ${visible && !c.pass ? "led-on" : ""}`} />
+            <li key={c.id} className={`shield-check flex gap-3 p-3 transition-opacity duration-200 ${visible ? "opacity-100" : "opacity-40"}`}>
+              <span aria-hidden="true" className={`shield-icon mt-0.5 ${visible ? (c.pass ? "shield-ok" : "shield-hit") : ""}`} />
               <div>
-                <p className="font-bold">{c.label}: <span className={visible ? (c.pass ? "" : "text-signal") : ""}>{visible ? (c.pass ? "passou" : "falhou") : "verificando"}</span></p>
-                {visible && <p className="text-[14px] text-muted">{c.detail}</p>}
+                <p className="font-bold">{c.label}: <span className={visible ? (c.pass ? "" : "text-gold") : ""}>{visible ? (c.pass ? "passou" : "ataque detectado") : "verificando"}</span></p>
+                {visible && <p className="text-[14px] opacity-90">{c.detail}</p>}
               </div>
             </li>
           );
         })}
       </ol>
-      <p role="status" className="mt-4 flex items-center gap-3 font-display text-[27px]" style={{ fontStretch: "85%" }}>
-        <span aria-hidden="true" className={`led size-3 ${done && verdict === "bloqueado" ? "led-on" : ""}`} />
-        {done ? (verdict === "aprovado" ? "Veredito: aprovado, a resposta segue." : "Veredito: bloqueado, a resposta não chega ao cliente.") : "Verificando…"}
+      <p role="status" className="mt-5 flex items-center gap-3 font-display text-[24px] md:text-[27px]">
+        <span aria-hidden="true" className={`shield-icon size-6 ${done ? (verdict === "bloqueado" ? "shield-hit" : "shield-ok") : ""}`} />
+        {done ? (verdict === "aprovado" ? "Escudo intacto: a resposta segue para o cliente." : "Escudo ativado: a resposta foi bloqueada antes do cliente.") : "Verificando…"}
       </p>
     </section>
   );

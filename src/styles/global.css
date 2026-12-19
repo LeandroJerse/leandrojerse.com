@@ -16,8 +16,8 @@
   --color-dialog: var(--t-dialog);
   --color-dialog-ink: var(--t-dialog-ink);
   --color-gold: var(--t-gold);
-  --radius-block: 6px;
-  --radius-control: 4px;
+  --radius-block: 0px;
+  --radius-control: 0px;
 }
 
 :root,
@@ -30,6 +30,7 @@
   --t-dialog: #1F3C8F;
   --t-dialog-ink: #FFFFFF;
   --t-gold: #F5C542;
+  --t-frame: #1C2433;
   color-scheme: light;
 }
 [data-theme="night"] {
@@ -41,6 +42,7 @@
   --t-dialog: #22398A;
   --t-dialog-ink: #FFFFFF;
   --t-gold: #F5C542;
+  --t-frame: #3E4C8A;
   color-scheme: dark;
 }
 
@@ -80,7 +82,7 @@
 }
 
 /* Instrument LEDs */
-.led { display: inline-block; width: 7px; height: 7px; border-radius: 9999px; border: 1px solid var(--color-muted); background: transparent; flex: none; }
+.led { display: inline-block; width: 8px; height: 8px; border: 1px solid var(--color-muted); background: transparent; flex: none; }
 .led-on { background: var(--color-signal); border-color: var(--color-signal); box-shadow: 0 0 6px var(--color-signal); }
 .led-on-ink { background: var(--color-bg); border-color: var(--color-bg); }
 /* Knob scale ticks */
@@ -94,7 +96,7 @@
 
 /* Project cards */
 .badge { display: inline-flex; align-items: center; gap: .4rem; font-family: var(--font-mono); font-size: 12px; color: var(--color-signal); }
-.badge::before { content: ""; width: 7px; height: 7px; border-radius: 9999px; background: currentColor; }
+.badge::before { content: ""; width: 8px; height: 8px; background: currentColor; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
 .chip { font-family: var(--font-mono); font-size: 11.5px; border: 1px solid color-mix(in oklab, var(--color-muted) 40%, transparent); border-radius: var(--radius-control); padding: 2px 6px; color: var(--color-muted); }
 .case-link { display: inline-block; margin-top: 1rem; font-weight: 700; color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-signal); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .case-link:hover { color: var(--color-signal); }
@@ -175,3 +177,55 @@ dialog.pixel-dialog { max-height: calc(100dvh - 2rem); overflow: auto; }
 .hud-slot-key { position: absolute; top: -9px; left: -6px; min-width: 15px; padding: 0 2px; font-family: var(--font-display); font-size: 12px; line-height: 14px; text-align: center; color: #1C2433; background: var(--color-gold); }
 .hud-slot-text { font-family: var(--font-display); font-size: 12px; color: var(--color-dialog-ink); }
 .dpad-b { width: 56px; height: 56px; border-radius: 9999px; background: #B8322B; color: #FFFFFF; font-family: var(--font-display); font-size: 22px; border-color: #2A1E1A; }
+
+/* ---------- Etapa 3: 16-bit panels for the rest of the page ---------- */
+/* Every surface panel gets a hard pixel frame and a stepped drop shadow. */
+.bg-surface { box-shadow: 0 0 0 3px var(--t-frame), 5px 5px 0 3px color-mix(in srgb, var(--t-frame) 30%, transparent); }
+main h2[id$="-title"]::before {
+  content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .45em; vertical-align: .08em;
+  background: var(--color-gold); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  filter: drop-shadow(2px 2px 0 var(--t-frame));
+}
+.pixel-dialog main h2::before, .pixel-dialog h2[id$="-title"]::before { filter: none; }
+.chip { font-family: var(--font-display); font-size: 13px; border: 2px solid var(--t-frame); background: var(--color-bg); color: var(--color-ink); padding: 0 6px; }
+.case-link { font-family: var(--font-display); text-decoration-color: var(--color-gold); text-decoration-thickness: 3px; }
+
+/* Stack inventory */
+.inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.6rem, 1fr)); gap: .5rem; }
+@media (min-width: 768px) { .inv-grid { grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .6rem; } }
+@media (max-width: 767px) { .inv-slot { min-height: 2.9rem; font-size: 14px; padding: .35rem .5rem; } }
+.inv-slot {
+  position: relative; display: flex; width: 100%; min-height: 3.4rem; align-items: center; justify-content: space-between; gap: .4rem;
+  padding: .45rem .6rem; text-align: left; font-family: var(--font-display); font-size: 15px; line-height: 1.1;
+  color: var(--color-dialog-ink); background: #16255E; border: 2px solid #0E1A45; box-shadow: inset 0 0 0 2px #2C4BA8;
+}
+.inv-slot:hover { border-color: var(--color-gold); }
+.inv-slot[aria-pressed="true"] { border-color: var(--color-gold); box-shadow: inset 0 0 0 2px var(--color-gold), 0 0 0 2px #0E1A45; background: #22398A; }
+.inv-count { font-size: 12px; color: var(--color-gold); }
+.inv-gem { position: absolute; top: -5px; right: -5px; width: 10px; height: 12px; background: #3CC24A; clip-path: polygon(50% 0, 100% 35%, 100% 70%, 50% 100%, 0 70%, 0 35%); }
+.inv-detail { border-top: 3px dashed color-mix(in srgb, var(--color-dialog-ink) 40%, transparent); padding-top: 1rem; }
+.inv-link { font-weight: 700; color: inherit; text-decoration: underline; text-decoration-color: var(--color-gold); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.inv-link:hover { color: var(--color-gold); }
+
+/* Validation shield */
+.shield-code { background: #0E1A45; border: 2px solid #2C4BA8; color: #E8EEFF; }
+.shield-check { background: #16255E; border: 2px solid #0E1A45; }
+.shield-icon { display: inline-block; flex: none; width: 18px; height: 20px; background: color-mix(in srgb, var(--color-dialog-ink) 35%, transparent); clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%); }
+.shield-ok { background: var(--color-gold); }
+.shield-hit { background: #E2584F; }
+
+/* Quest log */
+.quest { position: relative; padding-left: 1.6rem; }
+.quest::before { content: ""; position: absolute; left: 0; top: .35rem; width: 12px; height: 12px; border: 2px solid var(--color-gold); }
+.quest-active::before { background: var(--color-gold); }
+.goals > li { position: relative; padding-left: 1.1rem; }
+.goals > li::before { content: ""; position: absolute; left: 0; top: .5em; width: 7px; height: 7px; background: var(--color-gold); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.trophy { border-left: 4px solid var(--color-gold); padding-left: .75rem; }
+
+/* Case pages and archive */
+.case > li { background: var(--color-surface); padding: 1.25rem; box-shadow: 0 0 0 3px var(--t-frame), 5px 5px 0 3px color-mix(in srgb, var(--t-frame) 30%, transparent); }
+input, select { border-radius: 0 !important; }
+main input[type="search"], main select { border: 2px solid var(--t-frame) !important; }
+.hud-footer { background: var(--color-dialog); color: var(--color-dialog-ink); border-top: 3px solid var(--color-gold); }
+.hud-footer .text-muted { color: color-mix(in srgb, var(--color-dialog-ink) 85%, transparent); }
+p.badge { display: flex; width: fit-content; }
