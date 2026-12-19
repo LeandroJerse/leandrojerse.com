@@ -1,36 +1,52 @@
 import { describe, expect, it } from "vitest";
-import { createStory, objective, reduce, type Story } from "../../src/lib/world/story";
+import { SLIMES_TO_CLEAR, createStory, gatesOpen, objective, reduce, type Story, type StoryEvent } from "../../src/lib/world/story";
 
-const run = (...events: Parameters<typeof reduce>[1][]): Story => events.reduce(reduce, createStory());
+const run = (...events: StoryEvent[]): Story => events.reduce(reduce, createStory());
+const enter = (room: 1 | 2 | 3 | 4 | 5): StoryEvent => ({ type: "enter", room });
 
-describe("story: A Crônica do Engenheiro", () => {
-  it("starts in the prologue asking for the sword", () => {
-    expect(createStory().act).toBe(0);
-    expect(objective(createStory())).toMatch(/mato alto/);
+describe("story: A Crônica do Engenheiro em cinco salas", () => {
+  it("starts in the Clareira with every gate shut", () => {
+    const s = createStory();
+    expect([s.room, s.visited]).toEqual([1, [1]]);
+    expect(gatesOpen(s)).toEqual([]);
+    expect(objective(s)).toMatch(/leste/);
   });
-  it("cutting grass starts act I; defeating the hallucination lights the forge", () => {
-    expect(run("cut").act).toBe(1);
-    const s = run("cut", "hallucination");
-    expect(s.forgeLit).toBe(true);
-    expect(objective(run("cut"))).toMatch(/Alucinação/);
+  it("Bosque: the gate opens only after both Hallucination slimes fall", () => {
+    expect(SLIMES_TO_CLEAR).toBe(2);
+    const one = run(enter(2), { type: "slime" });
+    expect(gatesOpen(one)).not.toContain(2);
+    expect(objective(one)).toMatch(/1\/2/);
+    const two = reduce(one, { type: "slime" });
+    expect(gatesOpen(two)).toContain(2);
+    expect(reduce(two, { type: "slime" }).slain).toBe(2);
   });
-  it("continue moves to act II; one place unlocks the epilogue; both earn explorer", () => {
-    const a2 = run("cut", "hallucination", "continue");
-    expect(a2.act).toBe(2);
-    expect(objective(a2)).toMatch(/Templo da Visão ou a Torre/);
-    const a3 = reduce(a2, "temple");
-    expect(a3.act).toBe(3);
-    expect(a3.explorer).toBe(false);
-    expect(reduce(a3, "tower").explorer).toBe(true);
-    expect(objective(a3)).toMatch(/Baú/);
+  it("Forja: the altar calms the flames and opens the north portal", () => {
+    const s = run(enter(3));
+    expect(gatesOpen(s)).not.toContain(3);
+    const lit = reduce(s, { type: "forge" });
+    expect(lit.forgeLit).toBe(true);
+    expect(gatesOpen(lit)).toContain(3);
+    expect(objective(lit)).toMatch(/Templo/);
   });
-  it("never locks the visitor: any place works out of order", () => {
-    expect(run("forge").forgeLit).toBe(true);
-    expect(run("tower").act).toBe(3);
-    expect(run("chest").act).toBe(4);
+  it("Templo: either altar unlocks the stairs; both make an explorer", () => {
+    const t = run(enter(4), { type: "temple" });
+    expect(gatesOpen(t)).toContain(4);
+    expect(t.explorer).toBe(false);
+    expect(reduce(t, { type: "tower" }).explorer).toBe(true);
+    expect(gatesOpen(run(enter(4), { type: "tower" }))).toContain(4);
   });
-  it("acts never go backwards and restart resets", () => {
-    expect(run("chest", "cut").act).toBe(4);
-    expect(run("chest", "restart")).toEqual(createStory());
+  it("never locks the visitor: reaching a room opens the gate behind it", () => {
+    const jumped = run(enter(5));
+    expect(gatesOpen(jumped)).toEqual([4]);
+    expect(gatesOpen(run(enter(3)))).toEqual([2]);
+  });
+  it("Cume: opening the chest ends the chronicle; restart resets everything", () => {
+    const end = run(enter(5), { type: "chest" });
+    expect(end.chestOpen).toBe(true);
+    expect(objective(end)).toMatch(/concluída/);
+    expect(reduce(end, { type: "restart" })).toEqual(createStory());
+  });
+  it("visits are recorded once, in room order", () => {
+    expect(run(enter(3), enter(2), enter(3)).visited).toEqual([1, 2, 3]);
   });
 });

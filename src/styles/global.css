@@ -368,3 +368,36 @@ p.badge { display: flex; width: fit-content; }
 .quest-tracker kbd { font-family: var(--font-display); padding: 0 .45rem; border: 2px solid var(--color-gold); background: #1A0F08; }
 .quest-bar .mural-btn-quiet { color: #F2E8D5; }
 @media (max-width: 767px) { .quest-bar .mural-btn { flex: 1 1 auto; font-size: 14px; } }
+
+/* Room map: five linked rooms, a gold thread between them; click to jump (DESIGN.md §9) */
+.room-map ol { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .4rem; max-width: 46rem; margin-inline: auto; }
+.room-map ol::before { content: ""; position: absolute; left: 10%; right: 10%; top: 19px; height: 3px; background: var(--color-gold); opacity: .6; }
+.room-map button {
+  position: relative; display: flex; width: 100%; flex-direction: column; align-items: center; gap: .3rem; padding: 0 .1rem .2rem;
+  font-family: var(--font-epic); font-weight: 600; font-size: 13px; line-height: 1.15; text-align: center; color: var(--color-muted); cursor: pointer;
+}
+.room-num {
+  display: grid; place-items: center; width: 38px; height: 38px; font-family: var(--font-display); font-size: 17px;
+  color: #F2E8D5; background: #4A3A32; border: 2px solid #2A1E1A; box-shadow: 0 3px 0 #1A0F08;
+  transition: transform .15s ease, background-color .15s ease;
+}
+.room-map button[data-visited] .room-num { background: #2B1E16; border-color: var(--color-gold); }
+.room-map button[aria-current] { color: var(--color-ink); }
+.room-map button[aria-current] .room-num { background: var(--color-crimson); border-color: var(--color-gold); color: #FFF6E2; box-shadow: 0 0 0 3px var(--color-gold), 0 3px 0 #1A0F08; }
+.room-map button:hover .room-num { transform: translateY(-2px); }
+.room-map button:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 3px; }
+[data-theme="night"] .room-map button[aria-current] .room-num { background: #8C2727; }
+@media (max-width: 480px) { .room-map button { font-size: 11px; } .room-num { width: 32px; height: 32px; font-size: 15px; } .room-map ol::before { top: 16px; } }
+
+/* Room banner: the room name slides in over the map on entry */
+.room-banner {
+  position: absolute; left: 50%; top: 6%; translate: -50% 0; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: .15rem;
+  width: max-content; max-width: 92%; padding: .45rem .9rem; text-align: center; pointer-events: none;
+  background: rgba(28, 20, 14, .9); color: #F2E8D5; border: 2px solid var(--color-gold); box-shadow: 0 3px 0 #1A0F08;
+  animation: room-banner 2.8s ease forwards;
+}
+.room-banner strong { font-family: var(--font-epic); font-size: clamp(14px, 2.2vw, 19px); color: #E5B54F; letter-spacing: .04em; }
+.room-banner span { font-size: clamp(12px, 1.6vw, 14px); }
+@keyframes room-banner { 0% { opacity: 0; translate: -50% -8px; } 10%, 82% { opacity: 1; translate: -50% 0; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .room-banner { animation: none; } }
+@media (max-width: 480px) { .room-banner { top: 4%; padding: .2rem .55rem; } .room-banner span { display: none; } }

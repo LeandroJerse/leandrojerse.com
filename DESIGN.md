@@ -203,3 +203,20 @@ Abaixo do mapa, a página vira um mural tecido que conta a lenda em capítulos. 
 - 4 monstros (slime de dia, morcego à noite) patrulham raio 2 sem ocupar portas, pontes ou locais. Golpe: knockback + flash; 2 golpes derrotam com fumaça e drop; reaparecem após 12 s longe do herói.
 - Vida: 3 corações em meios; contato tira meio coração com 1 s de invulnerabilidade; zero → herói volta ao início com vida cheia. HUD reflete via evento `life`.
 - Assets CC0 não usados: estilo misto e sem como verificar cada folha; tudo é gerado em código.
+
+## 9. Overworld em 5 salas (2026-12-19)
+
+Substitui o mapa único do §8. Motor em `src/lib/world/` (salas como dados em `map.ts`, sala ativa global).
+
+| Sala | Chão / parede | Atmosfera | Objetivo | Portão |
+|---|---|---|---|---|
+| 1 Clareira de Uberlândia | grama viva, árvores redondas, fogueira, placa da UFU | borboletas, fumaça | seguir a trilha leste | — |
+| 2 Bosque do Ruído | musgo escuro, pinheiros, mato denso, Pedra do Ruído com estática | névoa à deriva, escurecimento | cortar arbustos, derrotar 2 Slimes da Alucinação | espinheiro violeta (leste) |
+| 3 Forja em Chamas | basalto, rachaduras incandescentes, lava, ferraria | calor vermelho + faíscas; depois do altar tudo vira ouro | acionar o Altar da Forja | grade de ferro (norte) |
+| 4 Templo da Visão | lajotas azuis, colunas de mármore, caminho com ouro, mini-labirinto | feixes de luz, poeira | ativar Altar da Visão ou das Estrelas | selo com olho → escadaria (norte) |
+| 5 Cume do Futuro | campina clara, penhascos lilás, céu de amanhecer | estrelas, nuvens, sol nascente, partículas douradas | abrir o Baú Dourado (CV, contato, jogar de novo) | — |
+
+- Transição: slide de 300 ms pela borda; fade de 300 ms ao pular pelo mini-mapa; instantânea com movimento reduzido.
+- Saídas: chevron dourado pulsante + faixa brilhante na borda; cinza com cadeado enquanto o portão estiver fechado.
+- Nunca trava: chegar a uma sala abre o portão atrás dela; mini-mapa clicável (teclado e toque) pula para qualquer sala; locais de outras salas abrem com um clique.
+- Progresso salvo em `localStorage` (`lj-story-v2`).

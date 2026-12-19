@@ -100,7 +100,7 @@ export const projects: Project[] = [
     badge: "Produto",
     featured: true,
     period: "nov/2026",
-    role: "Desenvolvimento e design",
+    role: "Cofundador · desenvolvimento e design",
     summary: "Produto de estilo com IA: landing no ar coletando lista de espera e app mobile-first pronto para a API.",
     stack: ["React 19", "TypeScript", "Vite", "Tailwind 4", "TanStack Query", "Supabase", "Playwright"],
     problem: "Validar a demanda de um assistente de estilo antes de construir o back-end completo.",

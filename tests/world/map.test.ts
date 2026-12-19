@@ -1,29 +1,102 @@
-import { describe, expect, it } from "vitest";
-import { MAP_W, MAP_H, START, LOCATIONS, tileAt, isBlocked, reachable } from "../../src/lib/world/map";
+import { beforeEach, describe, expect, it } from "vitest";
+import {
+  MAP_H, MAP_W, OPPOSITE, ROOMS, ROOM_IDS, entryPoint, exitThrough, isBlocked, lockedSides, openings, reachable,
+  roomOf, setActiveRoom, setOpenGates, tileAt, type Side,
+} from "../../src/lib/world/map";
 
-describe("world map", () => {
-  it("is 20 x 12", () => { expect(MAP_W).toBe(20); expect(MAP_H).toBe(12); });
-  it("is walled by trees on every border", () => {
-    for (let x = 0; x < MAP_W; x++) { expect(isBlocked(x, 0)).toBe(true); expect(isBlocked(x, MAP_H - 1)).toBe(true); }
-    for (let y = 0; y < MAP_H; y++) { expect(isBlocked(0, y)).toBe(true); expect(isBlocked(MAP_W - 1, y)).toBe(true); }
-  });
-  it("treats outside the map as blocked", () => expect(isBlocked(-1, 3)).toBe(true));
-  it("starts the hero on walkable ground", () => expect(isBlocked(START.x, START.y)).toBe(false));
-  it("has the five interactive places", () => {
-    expect(LOCATIONS.map((l) => l.id).sort()).toEqual(["chest", "forge", "sign", "temple", "tower"]);
-  });
-  it("blocks buildings, water, chest and sign but not doors or the bridge", () => {
-    expect(tileAt(2, 2)).toBe("F"); expect(isBlocked(2, 2)).toBe(true);
-    expect(isBlocked(9, 4)).toBe(true);
-    expect(isBlocked(9, 2)).toBe(false);
-    expect(isBlocked(3, 4)).toBe(false);
-    expect(isBlocked(16, 8)).toBe(true);
-  });
-  it("every place can be reached from the start", () => {
-    const seen = reachable(START);
-    for (const l of LOCATIONS) {
-      const ok = l.approach.some((p) => seen.has(`${p.x},${p.y}`));
-      expect(ok, l.id).toBe(true);
+const SIDES: Side[] = ["north", "south", "east", "west"];
+const allOpen = () => setOpenGates(ROOM_IDS);
+
+describe("rooms", () => {
+  beforeEach(() => { setOpenGates([]); setActiveRoom(1); });
+
+  it("has five rooms of 20 x 12", () => {
+    expect(ROOM_IDS).toEqual([1, 2, 3, 4, 5]);
+    for (const r of ROOM_IDS) {
+      expect(ROOMS[r].rows, `room ${r}`).toHaveLength(MAP_H);
+      for (const row of ROOMS[r].rows) expect(row, `room ${r}`).toHaveLength(MAP_W);
     }
+  });
+
+  it("every room spawns the hero on walkable ground", () => {
+    for (const r of ROOM_IDS) { setActiveRoom(r); expect(isBlocked(ROOMS[r].spawn.x, ROOMS[r].spawn.y), `room ${r}`).toBe(false); }
+  });
+
+  it("exits are linked both ways and land on walkable ground", () => {
+    allOpen();
+    for (const r of ROOM_IDS) {
+      for (const side of Object.keys(ROOMS[r].exits) as Side[]) {
+        const to = ROOMS[r].exits[side]!;
+        expect(ROOMS[to].exits[OPPOSITE[side]], `${r} ${side} -> ${to}`).toBe(r);
+        setActiveRoom(r);
+        const doors = openings(side);
+        expect(doors.length, `room ${r} has an opening to the ${side}`).toBeGreaterThan(0);
+        for (const d of doors) {
+          const at = entryPoint(side, d);
+          setActiveRoom(to);
+          expect(isBlocked(at.x, at.y), `${r}->${to} lands on ${at.x},${at.y}`).toBe(false);
+          setActiveRoom(r);
+        }
+      }
+    }
+  });
+
+  it("borders without an exit are closed", () => {
+    for (const r of ROOM_IDS) {
+      setActiveRoom(r);
+      for (const side of SIDES) if (!ROOMS[r].exits[side]) expect(openings(side), `room ${r} ${side}`).toEqual([]);
+    }
+  });
+
+  it("walking off an opening leaves through that side; off a wall it does not", () => {
+    setActiveRoom(1);
+    expect(exitThrough({ x: MAP_W, y: 6 })).toBe("east");
+    expect(exitThrough({ x: -1, y: 6 })).toBeNull();
+    expect(exitThrough({ x: 5, y: 5 })).toBeNull();
+  });
+
+  it("with gates open and the sword, every place and every exit is reachable from the spawn", () => {
+    allOpen();
+    for (const r of ROOM_IDS) {
+      setActiveRoom(r);
+      const seen = reachable(ROOMS[r].spawn, (x, y) => isBlocked(x, y) && tileAt(x, y) !== "b");
+      for (const l of ROOMS[r].locations) expect(l.approach.some((p) => seen.has(`${p.x},${p.y}`)), `room ${r}: ${l.id}`).toBe(true);
+      for (const side of Object.keys(ROOMS[r].exits) as Side[]) {
+        expect(openings(side).some((p) => seen.has(`${p.x},${p.y}`)), `room ${r}: exit ${side}`).toBe(true);
+      }
+    }
+  });
+
+  it("a closed gate seals the onward exit but never the way back or the room's places", () => {
+    for (const r of [2, 3, 4] as const) {
+      setOpenGates([]);
+      setActiveRoom(r);
+      const gate = ROOMS[r].gate!;
+      expect(lockedSides()).toEqual([gate]);
+      const seen = reachable(ROOMS[r].spawn, (x, y) => isBlocked(x, y) || tileAt(x, y) === "b");
+      expect(openings(gate).some((p) => seen.has(`${p.x},${p.y}`)), `room ${r} gate`).toBe(false);
+      const back = (Object.keys(ROOMS[r].exits) as Side[]).find((s) => s !== gate)!;
+      expect(openings(back).some((p) => seen.has(`${p.x},${p.y}`)), `room ${r} way back`).toBe(true);
+      setOpenGates([r]);
+      expect(lockedSides()).toEqual([]);
+    }
+  });
+
+  it("each place belongs to one room", () => {
+    expect(roomOf("ufu")).toBe(1);
+    expect(roomOf("noise")).toBe(2);
+    expect(roomOf("forge")).toBe(3);
+    expect(roomOf("temple")).toBe(4);
+    expect(roomOf("tower")).toBe(4);
+    expect(roomOf("chest")).toBe(5);
+    expect(roomOf("sign")).toBe(5);
+  });
+
+  it("the Bosque needs the sword: bushes stand between the spawn and the gate", () => {
+    setActiveRoom(2);
+    setOpenGates([2]);
+    const noBushes = reachable(ROOMS[2].spawn, (x, y) => isBlocked(x, y));
+    const gateSide = openings("east");
+    expect(gateSide.some((p) => noBushes.has(`${p.x},${p.y}`))).toBe(false);
   });
 });

@@ -1,4 +1,4 @@
-import { MAP_H, MAP_W, isBlocked, tileAt, type Point } from "./map";
+import { MAP_H, MAP_W, activeRoom, isBlocked, tileAt, type Point, type RoomId } from "./map";
 import { facing, type Hero } from "./engine";
 
 /** Cuttable bushes and collectable gems (DESIGN.md §5.3). Pure state, no rendering. */
@@ -10,13 +10,21 @@ export type DropKind = GemKind | "heart";
 export interface Gem extends Point { kind: DropKind }
 export interface Field { cut: ReadonlySet<string>; gems: readonly Gem[]; total: number }
 
+const scanned = new Map<string, Point[]>();
 function scan(ch: string): Point[] {
+  const id: RoomId = activeRoom().id;
+  const k = `${id}${ch}`;
+  const hit = scanned.get(k);
+  if (hit) return hit;
   const out: Point[] = [];
   for (let y = 0; y < MAP_H; y++) for (let x = 0; x < MAP_W; x++) if (tileAt(x, y) === ch) out.push({ x, y });
+  scanned.set(k, out);
   return out;
 }
-export const BUSHES: readonly Point[] = scan("b");
-export const TALL_GRASS: readonly Point[] = scan(",");
+/** Bushes of the active room. */
+export const bushes = (): readonly Point[] => scan("b");
+/** Tall grass tiles of the active room. */
+export const tallGrass = (): readonly Point[] => scan(",");
 
 const key = (x: number, y: number) => `${x},${y}`;
 

@@ -1,7 +1,7 @@
-import { LOCATIONS, isBlocked, locationAt, tileAt, type Point } from "./map";
-import type { Dir } from "./engine";
+import { MAP_H, MAP_W, ROOMS, isBlocked, locationAt, locations, tileAt, type Point, type RoomId } from "./map";
+import { DELTA, type Dir } from "./engine";
 
-/** Light patrol combat (DESIGN.md §5.4): slimes by day, bats by night, same rules. */
+/** Light patrol combat (DESIGN.md §9): slimes by day, bats by night, same rules. */
 export interface Monster {
   id: number;
   x: number;
@@ -11,29 +11,26 @@ export interface Monster {
   alive: boolean;
   dir: Dir;
   flashUntil: number;
-  /** The story's Hallucination slime: tougher, short patrol, never respawns. */
+  /** A Hallucination slime: guards the Bosque do Ruído, tougher, never respawns. */
   boss?: boolean;
 }
 
-export const MONSTER_SPAWNS: readonly Point[] = [{ x: 11, y: 1 }, { x: 17, y: 6 }, { x: 9, y: 10 }, { x: 5, y: 7 }];
 export const PATROL_RADIUS = 2;
-export const HALLUCINATION_ID = 99;
-/** Guards the path just east of the forge door. */
-const HALLUCINATION_HOME: Point = { x: 6, y: 4 };
 const HP = 2;
 
-const DELTA: Record<Dir, Point> = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
-const DOORS = new Set(LOCATIONS.flatMap((l) => l.approach.map((p) => `${p.x},${p.y}`)));
-
-export function createMonsters(): Monster[] {
-  const patrol: Monster[] = MONSTER_SPAWNS.map((p, id) => ({ id, x: p.x, y: p.y, home: { ...p }, hp: HP, alive: true, dir: "down", flashUntil: 0 }));
-  const h = HALLUCINATION_HOME;
-  return [...patrol, { id: HALLUCINATION_ID, x: h.x, y: h.y, home: { ...h }, hp: 3, alive: true, dir: "down", flashUntil: 0, boss: true }];
+/** The monsters of a room, from its spawn list. Ids are unique per room. */
+export function createMonsters(room: RoomId): Monster[] {
+  return ROOMS[room].monsters.map((p, id) => ({
+    id, x: p.x, y: p.y, home: { x: p.x, y: p.y }, hp: HP, alive: true, dir: "down", flashUntil: 0, ...(p.boss ? { boss: true } : {}),
+  }));
 }
 
-/** Tiles a monster may stand on: free ground that is not a door or the tile in front of one. */
-function walkable(x: number, y: number): boolean {
-  return !isBlocked(x, y) && !DOORS.has(`${x},${y}`) && locationAt(x, y) === null && tileAt(x, y) !== "=";
+/** Tiles a monster may stand on: free floor that is not a door, a gate, a bridge or a room edge (exits stay clear). */
+export function walkable(x: number, y: number): boolean {
+  if (x <= 0 || y <= 0 || x >= MAP_W - 1 || y >= MAP_H - 1) return false;
+  const doors = locations().some((l) => l.approach.some((p) => p.x === x && p.y === y));
+  const ch = tileAt(x, y);
+  return !isBlocked(x, y) && !doors && locationAt(x, y) === null && ch !== "=" && ch !== "G";
 }
 
 const CHOICES: (Dir | null)[] = ["up", "down", "left", "right", null];

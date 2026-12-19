@@ -7,6 +7,16 @@ export interface WorldEntry { title: string; text: string; actions: WorldAction[
 
 /** Dialog copy for the overworld places. Facts come from readings.ts / projects.ts / profile.ts (PRODUCT.md §5). */
 export const WORLD: Record<LocationId, WorldEntry> = {
+  ufu: {
+    title: "Placa da UFU",
+    text: `${profile.education}. Foi aqui que começou a vontade de tirar modelos de IA dos notebooks e colocá-los no mundo real.`,
+    actions: [{ label: "Ver formação e experiência", href: "#experiencia" }],
+  },
+  noise: {
+    title: "Pedra do Ruído",
+    text: "O choque de levar LLMs para produção: respostas imprevisíveis, dados sujos, alucinações e custos saindo do controle. Corte o mato e derrote os Slimes da Alucinação para abrir a passagem.",
+    actions: [{ label: "Ver o Escudo de Validação", action: "goto-shield" }],
+  },
   forge: {
     title: "Forja dos Agentes",
     text: "Aqui o agente de cobrança roda em produção: −90% no custo mensal (≈ US$ 9.000 → US$ 900, jul–ago/2026) e 762 atendimentos com mensagens em set/2026.",

@@ -82,3 +82,9 @@
 - Barra de missão acima do mapa com "Baixar Currículo (PDF)" e "Ir para o Mural (Projetos)"; subtítulo novo com divisor ornamental.
 - Ruling: o F1 0,72 é do Faster R-CNN (YOLO11s 0,7185) e o texto do Templo diz isso; StylAI aparece como "desenvolvo" (dados: desenvolvimento e design), não "co-fundo", até confirmação.
 - Verificação: 153/153 testes, build 0 erros, fluxo completo no Playwright, 375/1440 dia e noite sem overflow.
+
+## 2026-12-19 — Overworld em 5 salas
+- Motor reescrito em salas (`map.ts` ROOMS, portões, saídas), renderizador com tema por sala, transições slide/fade, mini-mapa clicável, letreiro de sala.
+- História por sala (`story.ts`): slimes 2/2, altar da forja, altares do templo, baú; StylAI agora "co-fundo" (confirmado por Leandro).
+- Testes 154/154; build 0 erros; Playwright: fluxo 1→5 em 1440px, mini-mapa e noite em 375px, sem rolagem horizontal, console limpo.
+- Não verificado no navegador: derrotar os slimes com a espada (coberto por testes de unidade).
