@@ -1,0 +1,29 @@
+---
+import PipelineComparator from "./PipelineComparator";
+import { featured } from "../data/projects";
+const [first, ...others] = featured;
+---
+<section id="projetos" aria-labelledby="projetos-title" class="mx-auto max-w-[1280px] scroll-mt-20 px-4 pb-16 md:px-6">
+  <h2 id="projetos-title" class="mb-4 text-[33px]">Projetos em destaque</h2>
+  <div class="grid gap-3 lg:grid-cols-12">
+    {first && (
+      <article id={`projeto-${first.slug}`} class="project scroll-mt-20 rounded-[var(--radius-block)] bg-surface p-5 lg:col-span-12">
+        <p class="badge">{first.badge}</p>
+        <h3 class="mt-2 text-[27px]">{first.title}</h3>
+        <p class="mt-2 max-w-[70ch]">{first.summary}</p>
+        <ul class="mt-3 flex flex-wrap gap-1.5">{first.stack.map((s) => <li class="chip">{s}</li>)}</ul>
+        <a class="case-link" href={`/projetos/${first.slug}`}>Ler o case</a>
+      </article>
+    )}
+    {others.map((p) => (
+      <article id={`projeto-${p.slug}`} class={`project scroll-mt-20 rounded-[var(--radius-block)] bg-surface p-5 ${p.slug === "tcc-visem" ? "lg:col-span-12" : "lg:col-span-4"}`}>
+        <p class="badge">{p.badge}</p>
+        <h3 class="mt-2 text-[24px]">{p.title}</h3>
+        <p class="mt-2 max-w-[70ch]">{p.summary}</p>
+        {p.slug === "tcc-visem" && <div class="mt-4"><PipelineComparator client:visible /></div>}
+        <ul class="mt-3 flex flex-wrap gap-1.5">{p.stack.map((s) => <li class="chip">{s}</li>)}</ul>
+        <a class="case-link" href={`/projetos/${p.slug}`}>Ler o case</a>
+      </article>
+    ))}
+  </div>
+</section>

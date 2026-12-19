@@ -1,0 +1,39 @@
+---
+import Base from "../../layouts/Base.astro";
+import Header from "../../components/Header.astro";
+import CommandPalette from "../../components/CommandPalette";
+import { projects, type Project } from "../../data/projects";
+
+export function getStaticPaths() {
+  return projects.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+interface Props { p: Project }
+const { p } = Astro.props;
+---
+<Base title={`${p.title} — Leandro Jersé`} description={p.summary}>
+  <Header />
+  <main id="conteudo" class="mx-auto max-w-[860px] px-4 py-12 md:px-6">
+    <a href={`/#projeto-${p.slug}`} class="mural-btn">Voltar para os projetos</a>
+    <p class="badge mt-6">{p.badge}</p>
+    <h1 class="mt-2 text-[42px] md:text-[52px]" style="font-stretch: 90%">{p.title}</h1>
+    <p class="mt-3 font-mono text-[13px] text-muted">{p.period} · {p.role}</p>
+    <p class="mt-5 text-[19px]">{p.summary}</p>
+    <ol class="case mt-10 grid gap-8">
+      <li><h2 class="text-[27px]">Problema</h2><p class="mt-2">{p.problem}</p></li>
+      <li><h2 class="text-[27px]">Arquitetura</h2><p class="mt-2">{p.architecture}</p>
+        <ul class="mt-3 flex flex-wrap gap-1.5">{p.stack.map((s) => <li class="chip">{s}</li>)}</ul></li>
+      <li><h2 class="text-[27px]">Evidência</h2><ul class="mt-2 grid list-disc gap-2 pl-5">{p.evidence.map((e) => <li>{e}</li>)}</ul></li>
+    </ol>
+    {p.links.length > 0 && (
+      <section class="mt-10" aria-labelledby="links-title">
+        <h2 id="links-title" class="text-[21px]">Links</h2>
+        <ul class="mt-3 flex flex-wrap gap-2">{p.links.map((l) => <li><a class="case-link mt-0" href={l.href} rel="noopener" target="_blank">{l.label}</a></li>)}</ul>
+      </section>
+    )}
+  </main>
+  <CommandPalette client:load />
+</Base>
+<style>
+  .case > li { position: relative; padding-top: 1.5rem; }
+  .case > li::before { content: ""; position: absolute; left: 1.25rem; top: -9px; width: 16px; height: 16px; background: var(--color-gold); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+</style>

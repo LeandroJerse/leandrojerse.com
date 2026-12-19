@@ -1,0 +1,205 @@
+# DESIGN.md — "The Legend of Leandro" (Overworld + Inventário de Engenharia)
+
+> Releia este arquivo e `PROGRESS.md` antes de cada etapa (CLAUDE.md §0.2).
+> Substitui a direção "Bancada de calibração" (preservada no histórico do git, branch `feat/fase3-interacoes`).
+> Conteúdo, dados, cases, vídeos, `/arquivo`, `/llms.txt` e a regra **métricas sim, nomes não** (PRODUCT.md §5) não mudam.
+> Branch: `feat/zelda-overworld`.
+
+## 0. Limites de propriedade intelectual
+É uma estética **inspirada** nos RPGs de ação top-down 16-bit, não uma recriação de nenhum jogo específico.
+- Sprites, tiles, ícones e sons são autorais, desenhados em código (matrizes de pixels e Web Audio sintetizado). Nenhum asset, personagem, música, logotipo, fonte de logotipo ou layout de mapa de jogo existente.
+- **Nenhum nome de marca na interface.** "Hyrule" vira **Campo Diurno**, "Rupee" vira **Gema**. O herói é um aventureiro genérico com capuz azul e mochila (não túnica verde com gorro pontudo, sem espada e escudo icônicos).
+- O título "The Legend of Leandro" é escrito na tipografia do site (Pixelify Sans), sem imitar o logotipo de nenhuma série.
+- Corações, baús, placas e caixas de diálogo são convenções do gênero e entram.
+
+## 1. Conceito
+O topo é um pequeno mundo jogável que resume a carreira em 4 lugares. Quem quer brincar anda; quem tem 30 segundos clica no lugar e lê. Abaixo do mapa, a página vira o **menu de pausa**: caixas de diálogo legíveis com o conteúdo de verdade.
+
+**Regra de ouro:** nada exige jogar. Todo conteúdo do mapa também existe na página em texto normal, alcançável por link, Tab e leitor de tela.
+
+**Modo da superfície:** Experience no topo (o artefato lidera), Read abaixo (estrutura e legibilidade vencem a expressão).
+
+## 2. Paleta (tokens: `bg surface ink muted accent dialog dialog-ink gold`)
+
+| Token | Campo Diurno (padrão) | Dungeon Noturna | Uso |
+|---|---|---|---|
+| `bg` | `#EEE6D2` areia de caminho | `#12172A` pedra de masmorra | fundo da página |
+| `surface` | `#FBF7EC` pergaminho claro | `#1D2340` laje | painéis de inventário, campos |
+| `ink` | `#1C2433` tinta | `#ECE6D6` luz de vela | texto principal |
+| `muted` | `#4E5568` grafite | `#A9AEC2` névoa | texto secundário, placeholders |
+| `accent` | `#2D6B34` grama escura (botões, links) | `#F2A541` tocha | ação principal, foco |
+| `dialog` | `#1F3C8F` azul royal | `#22398A` azul royal | caixas de diálogo, HUD |
+| `dialog-ink` | `#FFFFFF` | `#FFFFFF` | texto dentro do diálogo |
+| `gold` | `#F5C542` dourado | `#F5C542` dourado | gema, corações, moldura, título no diálogo |
+
+Contrastes medidos (WCAG): ink/bg 12,5 · muted/bg 6,0 · branco/dialog 10,0 · dourado/dialog 6,2 · ink/dourado 9,6 · branco/accent 6,4 (diurno); ink/bg 14,3 · muted/bg 8,1 · tocha/bg 8,7 · tocha/surface 7,5 · branco/dialog 10,4 (noturno). Todos ≥ AA; texto corrido ≥ AAA. O teste de contraste existente é reescrito para os 2 temas.
+
+**Overworld (cores de tile, fora dos tokens de texto):** grama `#5CB85C`/`#4A9E4A`, grama alta `#3E8E41`, caminho `#D9C08C`/`#C7AA72`, água `#3D8FD6`/`#6DB6F2` (2 quadros), copa `#2F7A3A`/`#24602D`, tronco `#7A4E2D`, pedra `#9A9A8E`, telhado `#B5523B`. À noite o mesmo mapa recebe um véu `#12172A` a 45% com luz das tochas e janelas acesas (não é outro mapa).
+
+**Temas:** passam de 3 para 2. O tema Terminal sai. O seletor do HUD vira uma chave Dia/Noite; o mini-terminal continua no Lab e na paleta.
+
+## 3. Tipografia
+| Papel | Fonte | Onde |
+|---|---|---|
+| Display / HUD / botões | **Pixelify Sans** (variável, OFL, `@fontsource-variable/pixelify-sans` 5.3.1) | título "The Legend of Leandro", h1–h3, HUD, rótulos de botão, nomes dos locais. Nunca em parágrafo. |
+| Corpo | **Atkinson Hyperlegible Next** (já no projeto) | todo texto corrido, inclusive dentro das caixas de diálogo |
+| Dados | **Martian Mono** (já no projeto) | números das leituras, JSON do escudo, F1 |
+
+Escala (px): 14 · 16 · 18 (corpo) · 22 · 28 · 36 · 48. Pixelify em tamanhos múltiplos de 4 para não borrar. Corpo 18 px, entrelinha 1,6, medida ≤ 70ch. Sem caixa-alta rastreada.
+
+## 4. HUD (header fixo, 56 px)
+```
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ Leandro Jersé  ♥♥♥  ◆ -90% custo      [Mapa  Ctrl K]  [☀ Dia|☾ Noite]  [♪ off] │
+└──────────────────────────────────────────────────────────────────────────────┘
+375 px:  Leandro Jersé ♥♥♥ ◆-90%                          [Ctrl K] [☰]
+         (☰ abre: navegação, Dia/Noite, Som)
+```
+- Fundo `dialog`, borda inferior dourada de 2 px em degraus, texto branco.
+- **Corações:** 3 SVG pixel 12×12, decorativos (`aria-hidden`).
+- **Gema:** losango pixel dourado + `-90% custo`, link para o case do agente de cobrança.
+- **Mapa/Inventário (Ctrl K):** a paleta de comandos atual, reestilizada como janela de inventário.
+- **Som 8-bit:** desligado por padrão. Efeitos sintetizados (onda quadrada/triângulo, envelope curto, volume baixo): passo, abrir baú (arpejo de 4 notas), letra de diálogo (bip a cada 3 caracteres), seleção. Nunca toca sem opt-in.
+
+## 5. Overworld (primeira dobra)
+Acima do mapa, o título **The Legend of Leandro** em Pixelify dourado sobre faixa azul, e a frase de apresentação atual em Atkinson ("Construo agentes de IA que rodam em produção e meço quanto custam.").
+
+Canvas 2D, grade de **20 × 12 tiles de 16 px** (320 × 192 lógicos), escala inteira com `image-rendering: pixelated`:
+- ≥ 1280 px: escala 3 (960 × 576), ao lado da caixa de diálogo de apresentação.
+- 768–1279 px: escala 2 (640 × 384), largura total.
+- 375 px: ajuste à largura (≈ 1,07×), com D-pad abaixo.
+
+### Mapa ASCII
+```
+   0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J
+ 0 T T T T T T T T T ~ ~ T T T T T T T T T
+ 1 T . * * . . T . . ~ ~ . . . . . . . . T      T árvore (bloqueia)
+ 2 T . F F F . . . . = = . . . S S S . . T      . grama   , grama alta
+ 3 T . F F F . : : : : : : : . S S S . . T      : caminho de pedra
+ 4 T . . f . . : . . ~ ~ . : . . s . . . T      ~ água (anima, bloqueia)
+ 5 T , . : : : : . . ~ ~ . : : : : : . , T      = ponte
+ 6 T . . . . . : . . . . . : . . . . . . T      F Forja dos Agentes (3×2) · f porta
+ 7 T . V V V . : . . @ . . : . . . . . . T      V Templo da Visão (3×2)  · v porta
+ 8 T . V V V . : : : : : : : : : : B . . T      S Torre das Estrelas (3×2)· s porta
+ 9 T . . v . . . . , . . , . . . . . P . T      B Baú do Currículo · P Placa de Contato
+ A T , . . . . . . . . . . . . . . . , . T      @ início do herói   * flores
+ B T T T T T T T T T T T T T T T T T T T T
+```
+O caminho de pedra liga os 4 locais a partir do centro. O mapa cabe inteiro na tela, sem câmera rolando.
+
+### Controles
+- **Teclado:** WASD/Setas movem em grade de 16 px (passo interpolado em 120 ms); Espaço/Enter interage com o que está à frente. O canvas recebe foco (`tabindex=0`) e só captura as setas enquanto focado, sem prender a rolagem da página.
+- **Clique/toque:** cada local tem uma área clicável sobre o canvas (botão real, transparente, com nome acessível e foco visível). Clicar abre o diálogo na hora, sem andar até lá.
+- **D-pad (telas de toque e < 768 px):** 4 setas + botão A, 44 × 44 px, abaixo do mapa.
+- **Legenda fixa abaixo do mapa:** `WASD/Setas para explorar · Espaço para interagir · ou clique nos locais`.
+- **Leitor de tela:** lista de 4 links "Ir para: Forja dos Agentes…" antes do canvas; o canvas tem `role="application"` com `aria-label` e `aria-describedby` na legenda.
+
+### Os 4 locais
+| Local | Diálogo (resumo) | Ações |
+|---|---|---|
+| **Forja dos Agentes** | "Aqui o agente de cobrança roda em produção: −90% no custo mensal (≈ US$ 9.000 → US$ 900, jul–ago/2026) e 762 atendimentos com mensagens em set/2026." | Ler o case · Testar o Escudo de Validação |
+| **Templo da Visão** | "TCC na UFU: 9 sistemas de detecção comparados no VISEM-Tracking. Melhor F1: 0,72." | Ver o vídeo do YOLO11s · Abrir o comparador |
+| **Torre das Estrelas** | "Menção honrosa no NASA Space Apps 2025 (FINSTREAM). Líder técnico do Gaiapus no Space Apps 2026. 4º e 9º lugar no Biochallenge 2025." | Ver os projetos |
+| **Baú do Currículo** + **Placa de Contato** | Baú: animação curta de abrir + "Você obteve o Currículo!" e o download. Placa: e-mail, LinkedIn, GitHub. | Baixar PDF · Copiar e-mail |
+
+Os textos saem de `readings.ts`, `projects.ts` e `profile.ts`: nenhum dado novo.
+
+### Caixa de diálogo
+Painel `dialog` com moldura pixel de 2 camadas (dourado por fora, branco por dentro, cantos em degrau), corpo em Atkinson 18 px, título em Pixelify dourado. Efeito máquina de escrever (18 ms/caractere; Espaço ou clique completa na hora). Com `prefers-reduced-motion`, o texto aparece inteiro. Fecha com Esc, clique fora ou "Fechar"; o foco vai ao diálogo ao abrir e volta ao local ao fechar.
+
+## 6. Sprites (todos autorais, em código)
+Cada sprite é uma matriz de caracteres → índice de paleta, rasterizada uma vez em `ImageBitmap` no carregamento.
+
+| Sprite | Tamanho | Quadros |
+|---|---|---|
+| Herói (capuz azul, mochila marrom) | 16×16 | 4 direções × 2 passos |
+| Grama, grama alta, flores, caminho, ponte | 16×16 | 1 (flores: 2) |
+| Água | 16×16 | 2 (a cada 500 ms) |
+| Árvore | 16×16 | 1 |
+| Forja (bigorna + chaminé com fumaça) | 48×32 | fumaça: 3 |
+| Templo (colunas + lente) | 48×32 | 1 |
+| Torre (estrela no topo) | 48×32 | estrela: 2 |
+| Baú (fechado/aberto) e Placa | 16×16 | 2 / 1 |
+| Coração, gema (HUD, SVG) | 12×12 | — |
+
+**Movimento ambiente:** só água, fumaça e estrela, a 2–4 quadros por segundo. Com `prefers-reduced-motion`, ficam parados e o herói teleporta de tile. O loop usa `requestAnimationFrame` e pausa quando o mapa sai da tela (`IntersectionObserver`) ou a aba fica oculta.
+
+## 7. Abaixo do mapa (menu de pausa)
+1. **Overworld** (título + mapa + legenda + atalhos).
+2. **Status do herói** (as 6 leituras medidas): painéis com moldura pixel; números em Martian Mono.
+3. **Escudo de Validação** (o Guardrail Playground): mesmo motor e cenários; os cenários viram "Ataque: execução válida / alucinação / injeção de prompt"; cada check é um escudo que acende verde ou vermelho; o veredito sai numa caixa de diálogo.
+4. **Inventário de Stack**: grade de slots 56 × 56 (6 colunas no desktop, 4 no mobile) com ícone pixel autoral e nome. Selecionar (clique/Enter; setas navegam a grade) mostra no painel lateral o que é e **em quais projetos foi usado**, com link para o case. Itens só do que aparece em `projects.ts`: Python, Agno, FastAPI, n8n, RAG, MCP, LiteLLM, Langfuse, YOLO, OpenCV, PyTorch, React, TypeScript, Supabase, ESP32.
+5. **Projetos em destaque e Lab**: cards com moldura de baú; o comparador do TCC fica no bloco do Templo.
+6. **Quest Log**: **Main Quests** — AI Engineer · Finza (ago/2026–hoje), AI Engineer Intern (ago/2025–ago/2026), Ciência da Computação · UFU (2023–dez/2026), Computação Gráfica · IFTM. **Side Quests** — StylAI, Comando Facility, VR-CG, Sumô × Neurônio. Status "em andamento"/"concluída" e marcador de pergaminho.
+7. **Vitrine**, **Contato** e rodapé, no mesmo sistema de diálogo.
+
+`/arquivo`, `/projetos/<slug>` e o terminal recebem o mesmo HUD, paleta e moldura; o conteúdo não muda.
+
+## 8. Componentes
+| Componente | Arquivo | Tipo |
+|---|---|---|
+| HUD | `Hud.astro` + `DayNightSwitch.tsx`, `SoundToggle.tsx` (reaproveitado) | Astro + ilhas |
+| Overworld | `Overworld.tsx` (`client:load`) + `lib/world/{map,sprites,engine,input}.ts` | React só no invólucro; jogo em canvas puro, lógica testável sem DOM |
+| Diálogo | `DialogBox.tsx` (`<dialog>` nativo) | ilha |
+| D-pad | `DPad.tsx` | ilha |
+| Escudo de Validação | `GuardrailPlayground.tsx` reestilizado | ilha |
+| Inventário | `StackInventory.tsx` + `data/stack.ts` | ilha |
+| Quest Log | `QuestLog.astro` | estático |
+| Som 8-bit | `lib/sound.ts` ampliado (`playStep`, `playChest`, `playBlip`) | — |
+| Moldura pixel | utilitário CSS `.pixel-frame` (`border-image` com SVG inline) | CSS |
+
+Sai: `Oscilloscope.tsx`, `scope.ts`, tema CRT e os testes deles.
+
+## 9. Desempenho e acessibilidade
+- Motor sem bibliotecas: meta < 15 KB gzip para `lib/world` + `Overworld`. Nenhuma imagem para o mundo: sprites em código. Pixelify só com subconjunto latino, pré-carregada.
+- Lighthouse alvo igual ao atual: ≥ 90 mobile, 100 acessibilidade.
+- Foco visível dourado de 2 px; ordem de Tab: HUD → atalhos dos locais → canvas → D-pad → resto.
+- O jogo nunca prende o teclado: Tab sai do canvas; Esc fecha o diálogo.
+- `prefers-reduced-motion`: sem máquina de escrever, sem tiles animados, herói teleporta.
+
+## 10. Testes novos
+- `world/map`: 20×12, bordas bloqueiam, cada porta é alcançável a partir de `@` (busca em largura).
+- `world/engine`: colisão, interação só com o tile à frente, passo em grade.
+- `world/input`: mapeamento de teclas; setas ignoradas fora do foco.
+- `stack`: todo item do inventário aponta para um projeto existente.
+- `confidentiality`: continua valendo, agora também para os textos dos diálogos.
+- Contraste: 2 temas × pares da tabela §2.
+
+## 11. Abordagens consideradas
+1. **Canvas 2D com motor próprio (escolhida):** leve, controle total do pixel, lógica testável em Node.
+2. Biblioteca de jogo (Phaser/Kaboom): dezenas a centenas de KB a mais para 4 interações; descartada pelo orçamento de bundle.
+3. Mapa em DOM/CSS grid: acessível por padrão, mas animação e colisão ficam desajeitadas e o pixel perde nitidez; descartada. A acessibilidade vem da camada de botões sobre o canvas.
+
+## 5.3 Espada, arbustos e gemas (upgrade da Etapa 2, 2026-12-19)
+- Ataque com `X`/`J` (botão **B** no celular): arco de corte de 150° em 200 ms, com rastro.
+- 10 arbustos (`b` no mapa) bloqueiam a passagem até serem cortados; viram folhas animadas e podem deixar uma gema: 35% nada, 45% verde (1), 15% azul (5), 5% vermelha (20). Andar por cima coleta e soma no contador do HUD.
+- HUD: VIDA com 3 corações, contador de gemas (`000`), `-90% custo` e slots **[B]** espada / **[A]** ler.
+- Paleta do mapa: grama verde viva, trilhas de terra ocre com cantos arredondados, água turquesa, copas cheias.
+- Sons opcionais próprios: corte, arbusto, gema, texto e fanfarra crescente do baú.
+- Limite de IP mantido: herói autoral (capuz azul, escudo vermelho), sem nomes, personagens, símbolos ou músicas de jogos existentes.
+
+## 7. Tapeçaria / Mural (revisão 2026-12-19)
+
+Abaixo do mapa, a página vira um mural tecido que conta a lenda em capítulos. Estilo medieval genérico e autoral; não reproduz tapeçarias de nenhum jogo.
+
+- **Dia (pergaminho tecido):** bg `#EAE0C8`, surface `#F3ECDA`, trama `#DFD1B4`, tinta `#241B15` (12,9:1), muted `#5A4636`, musgo `#2E563B`, carmesim `#8C2727`, ouro envelhecido `#C6922E` (só decoração; nunca texto sobre o pergaminho).
+- **Noite (mural de templo à luz de tocha):** bg `#181512`, surface `#221D18`, texto `#F2E8D5` (15:1), fio de ouro `#E5B54F`, carmesim `#E8826F`.
+- **Tipografia:** Cinzel (títulos de capítulo, botões-selo, medalhões), Atkinson Hyperlegible Next (corpo), Martian Mono (JSON do escudo), Pixelify Sans só no HUD e no mapa.
+- **Estrutura:** faixas laterais tecidas (losangos dourados em SVG) a partir de 900 px; cada capítulo = brasão circular + estandarte carmesim.
+  - Prólogo — Olá, viajante (`#prologo`)
+  - Capítulo I — A Forja dos Agentes (`#projetos`, medalhões −90% e 762)
+  - Capítulo II — O Escudo de Validação (`#escudo` › `#playground`, duelo contra Alucinação e Injeção de Prompt)
+  - Capítulo III — O Templo da Visão e as Conquistas (`#evidencias`, medalhões TCC/NASA/Biochallenge/Gaiapus, comparador dos 9 sistemas)
+  - Capítulo IV — O Inventário do Herói e as Crônicas (`#inventario`, `#experiencia`)
+  - Apêndice (`#lab`), Interlúdio (`#vitrine`), Epílogo (`#contato`)
+- **Mapa:** sem faixa azul; moldura de madeira escura com filetes de ouro e cantoneiras em losango.
+
+## 8. Overworld vivo (revisão 2026-12-19)
+
+- Arte procedural em camadas: chão (cache) → água, flores, mato alto, arbustos → entidades ordenadas por Y → copas (cache) → torre → marcadores → noite.
+- Bosques orgânicos (copas com lobos, dois tons, variação por tile), tocos, pedras com musgo, trilhas com cantos arredondados.
+- Mato alto (`,`) balança e é cortável: 40% de chance de drop (coração 25%, gema verde 12%, azul 3%).
+- Forja (enxaimel, chaminé com fumaça, fornalha tremeluzente, bigorna), Templo da Visão (frontão com olho, colunas, musgo, escadaria, tochas), Torre das Estrelas (ameias, telhado cônico, bandeira, estrela).
+- 4 monstros (slime de dia, morcego à noite) patrulham raio 2 sem ocupar portas, pontes ou locais. Golpe: knockback + flash; 2 golpes derrotam com fumaça e drop; reaparecem após 12 s longe do herói.
+- Vida: 3 corações em meios; contato tira meio coração com 1 s de invulnerabilidade; zero → herói volta ao início com vida cheia. HUD reflete via evento `life`.
+- Assets CC0 não usados: estilo misto e sem como verificar cada folha; tudo é gerado em código.

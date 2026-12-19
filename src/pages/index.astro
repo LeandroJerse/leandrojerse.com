@@ -1,0 +1,106 @@
+---
+import Base from "../layouts/Base.astro";
+import Header from "../components/Header.astro";
+import Hero from "../components/Hero.astro";
+import Chapter from "../components/Chapter.astro";
+import Medallion from "../components/Medallion.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import PipelineComparator from "../components/PipelineComparator";
+import StackInventory from "../components/StackInventory";
+import { stackInventory } from "../data/stack";
+import { projects } from "../data/projects";
+import CommandPalette from "../components/CommandPalette";
+import GuardrailPlayground from "../components/GuardrailPlayground";
+import Lab from "../components/Lab.astro";
+import Showcase from "../components/Showcase";
+import Experience from "../components/Experience.astro";
+import Contact from "../components/Contact";
+import { readings } from "../data/readings";
+import { profile } from "../data/profile";
+
+const bySlug = (s: string) => projects.find((p) => p.slug === s)!;
+const reading = (id: string) => readings.find((r) => r.id === id)!;
+---
+<Base title="Leandro Jersé — AI Engineer" description="Agentes de IA em produção com custo e qualidade medidos, visão computacional e IoT.">
+  <Header />
+  <main id="conteudo">
+    <Hero />
+    <div class="tapestry">
+      <Chapter id="prologo" numeral="Prólogo" title="Olá, viajante" emblem="scroll">
+        <div class="mural-panel grid gap-5 p-5 md:grid-cols-[1fr_auto] md:items-end md:p-7">
+          <p class="max-w-[62ch] text-[18px] leading-relaxed">
+            Sou {profile.name}, {profile.role}. Faço agentes LLM, RAG e integrações para cobrança e pagamentos, com custo, tokens e qualidade medidos. Também pesquiso visão computacional na UFU. Esta é a lenda até aqui, contada em capítulos.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <a href="#projetos" class="mural-btn">Ler o Capítulo I</a>
+            <a href={profile.links.cv} download class="mural-btn mural-btn-quiet">Baixar currículo</a>
+          </div>
+        </div>
+      </Chapter>
+
+      <Chapter id="projetos" numeral="Capítulo I" title="A Forja dos Agentes" emblem="anvil">
+        <div class="medallions mb-8">
+          <Medallion reading={reading("cost")} />
+          <Medallion reading={reading("volume")} />
+        </div>
+        <div class="grid gap-6 lg:grid-cols-2">
+          <ProjectCard project={bySlug("agente-cobranca")} wide />
+          <ProjectCard project={bySlug("nutrition-harness")} />
+          <ProjectCard project={bySlug("stylai")} />
+        </div>
+      </Chapter>
+
+      <Chapter id="escudo" numeral="Capítulo II" title="O Escudo de Validação" emblem="shield">
+        <GuardrailPlayground client:load />
+      </Chapter>
+
+      <Chapter id="evidencias" numeral="Capítulo III" title="O Templo da Visão e as Conquistas" emblem="eye">
+        <div class="medallions mb-8">
+          {["tcc", "nasa", "bio", "gaiapus"].map((id) => <Medallion reading={reading(id)} />)}
+        </div>
+        <div class="grid gap-6 lg:grid-cols-2">
+          <ProjectCard project={bySlug("tcc-visem")} wide>
+            <div class="mt-4"><PipelineComparator client:visible /></div>
+          </ProjectCard>
+          <ProjectCard project={bySlug("gaiapus")} wide />
+        </div>
+      </Chapter>
+
+      <Chapter id="inventario" numeral="Capítulo IV" title="O Inventário do Herói e as Crônicas" emblem="book">
+        <p class="mb-5 max-w-[62ch] text-muted">Cada item vem dos projetos desta página. Escolha um para ver onde foi usado; a gema marca o que roda em produção.</p>
+        <StackInventory client:visible items={stackInventory(projects)} />
+        <Experience />
+      </Chapter>
+
+      <Lab />
+
+      <Chapter id="vitrine" numeral="Interlúdio" title="A Galeria" emblem="seal">
+        <div class="mural-panel p-5 md:p-6"><Showcase client:visible /></div>
+      </Chapter>
+
+      <Chapter id="contato" numeral="Epílogo" title="Tem uma vaga ou projeto em mente?" emblem="seal">
+        <div class="mural-panel p-5 md:p-7">
+          <p class="max-w-[60ch]">Estou aberto a conversas sobre agentes em produção, RAG, avaliação de LLMs e pesquisa aplicada.</p>
+          <div class="mt-5"><Contact client:visible email={profile.email} linkedin={profile.links.linkedin} github={profile.links.github} cv={profile.links.cv} /></div>
+        </div>
+        <p class="ornament-rule" aria-hidden="true">◆</p>
+      </Chapter>
+    </div>
+  </main>
+  <footer class="hud-footer">
+    <div class="mx-auto max-w-[1280px] px-4 py-6 text-[13px] md:px-6">
+      <p>© 2026 {profile.name}. Feito com Astro, React e Tailwind. <a class="underline" href="/llms.txt">llms.txt</a> · <a class="underline" href="/arquivo">Arquivo</a></p>
+    </div>
+  </footer>
+  <CommandPalette client:load />
+</Base>
+<script>
+  import { on } from "../lib/bus";
+  on("open-project", (slug) => {
+    const el = document.getElementById(`projeto-${slug}`);
+    if (!el) { window.location.assign(`/projetos/${slug}`); return; }
+    el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    el.classList.add("flash");
+    window.setTimeout(() => el.classList.remove("flash"), 1400);
+  });
+</script>

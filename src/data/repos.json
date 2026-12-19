@@ -1,0 +1,682 @@
+[
+  {
+    "name": "visem-sperm-tracking",
+    "description": null,
+    "language": "Python",
+    "area": "IA e dados",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/visem-sperm-tracking",
+    "homepage": null,
+    "updated": "2026-12-17"
+  },
+  {
+    "name": "sports-nutrition-harness",
+    "description": "Evidence-based Sports Nutritionist & Training Split Agent Harness (G-TECH 8-electrode BIA, TACO/TBCA, Adaptive TDEE, Neo4j Knowledge Graph)",
+    "language": "Python",
+    "area": "IA e dados",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/sports-nutrition-harness",
+    "homepage": null,
+    "updated": "2026-12-03"
+  },
+  {
+    "name": "stylai",
+    "description": "StylAI - frontend mobile (React 19 + Vite + TypeScript), pronto para a API REST",
+    "language": "TypeScript",
+    "area": "IA e dados",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/stylai",
+    "homepage": null,
+    "updated": "2026-11-28"
+  },
+  {
+    "name": "sumo-neuronio-apresentacao",
+    "description": "Apresentação interativa sobre a rede neural do jogo Sumô × Neurônio",
+    "language": "HTML",
+    "area": "IA e dados",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/sumo-neuronio-apresentacao",
+    "homepage": null,
+    "updated": "2026-11-26"
+  },
+  {
+    "name": "Gaiapus_nasa",
+    "description": null,
+    "language": "Python",
+    "area": "IA e dados",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/Gaiapus_nasa",
+    "homepage": null,
+    "updated": "2026-11-15"
+  },
+  {
+    "name": "gaiapus-warm-welcome",
+    "description": "A warm welcome to Gaiapus: seven-slide interactive journey for NASA Space Apps 2026 (Field Shift)",
+    "language": "HTML",
+    "area": "IA e dados",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/gaiapus-warm-welcome",
+    "homepage": null,
+    "updated": "2026-11-15"
+  },
+  {
+    "name": "portifolio_leandro",
+    "description": "Portfólio de Leandro Marques — Engenharia de IA, agentes LLM, pesquisa e software",
+    "language": "HTML",
+    "area": "Web e mobile",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/portifolio_leandro",
+    "homepage": "https://leandrojerse.github.io/portifolio_leandro/",
+    "updated": "2026-11-04"
+  },
+  {
+    "name": "LeandroJerse",
+    "description": null,
+    "language": null,
+    "area": "Web e mobile",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/LeandroJerse",
+    "homepage": null,
+    "updated": "2026-11-04"
+  },
+  {
+    "name": "tcc-deteccao-individuos",
+    "description": "Apresentação científica: detecção de indivíduos, variantes clássicas, híbridas e YOLO",
+    "language": "HTML",
+    "area": "IA e dados",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/tcc-deteccao-individuos",
+    "homepage": null,
+    "updated": "2026-10-28"
+  },
+  {
+    "name": "VR-CG",
+    "description": null,
+    "language": "HTML",
+    "area": "Gráficos e jogos",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/VR-CG",
+    "homepage": null,
+    "updated": "2026-07-29"
+  },
+  {
+    "name": "CG_MINIGAME",
+    "description": null,
+    "language": "Python",
+    "area": "Gráficos e jogos",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/CG_MINIGAME",
+    "homepage": null,
+    "updated": "2026-06-10"
+  },
+  {
+    "name": "opencv-learning",
+    "description": null,
+    "language": "Jupyter Notebook",
+    "area": "IA e dados",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/opencv-learning",
+    "homepage": null,
+    "updated": "2026-05-25"
+  },
+  {
+    "name": "cronograma_tcc",
+    "description": null,
+    "language": "HTML",
+    "area": "IA e dados",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/cronograma_tcc",
+    "homepage": null,
+    "updated": "2026-05-12"
+  },
+  {
+    "name": "Tutorial_tag_e_funil.github.io",
+    "description": null,
+    "language": "HTML",
+    "area": "Web e mobile",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/Tutorial_tag_e_funil.github.io",
+    "homepage": null,
+    "updated": "2026-04-29"
+  },
+  {
+    "name": "digital-image-processing",
+    "description": "A repository dedicated to digital image processing coursework.",
+    "language": "Jupyter Notebook",
+    "area": "IA e dados",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/digital-image-processing",
+    "homepage": null,
+    "updated": "2026-02-27"
+  },
+  {
+    "name": "Rust",
+    "description": "My repository to learn about Rust Language",
+    "language": "Rust",
+    "area": "Sistemas e IoT",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/Rust",
+    "homepage": null,
+    "updated": "2026-02-04"
+  },
+  {
+    "name": "WebProjects",
+    "description": "Learning React 19, Next.js 15, JWT authentication, Tailwind CSS, and professional deployment.",
+    "language": "TypeScript",
+    "area": "IA e dados",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/WebProjects",
+    "homepage": null,
+    "updated": "2026-01-06"
+  },
+  {
+    "name": "Projects_node",
+    "description": "Studying NodeJs",
+    "language": "JavaScript",
+    "area": "Back-end",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/Projects_node",
+    "homepage": null,
+    "updated": "2025-10-15"
+  },
+  {
+    "name": "deep-fin-tracker",
+    "description": null,
+    "language": "TypeScript",
+    "area": "Web e mobile",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/deep-fin-tracker",
+    "homepage": "https://deep-fin-tracker.vercel.app",
+    "updated": "2025-10-06"
+  },
+  {
+    "name": "FinStream_Nasa",
+    "description": null,
+    "language": null,
+    "area": "IA e dados",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/FinStream_Nasa",
+    "homepage": null,
+    "updated": "2025-10-06"
+  },
+  {
+    "name": "FinStream",
+    "description": null,
+    "language": "Python",
+    "area": "Web e mobile",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/FinStream",
+    "homepage": null,
+    "updated": "2025-10-05"
+  },
+  {
+    "name": "welcome-dojo",
+    "description": "A dojo to introduce people to pwncollege's features.",
+    "language": "Shell",
+    "area": "Web e mobile",
+    "fork": true,
+    "url": "https://github.com/LeandroJerse/welcome-dojo",
+    "homepage": null,
+    "updated": "2025-09-19"
+  },
+  {
+    "name": "Mobilizaufu",
+    "description": "Trabalho da matéria de Engenharia de Software",
+    "language": "TypeScript",
+    "area": "Web e mobile",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/Mobilizaufu",
+    "homepage": "https://mobilizaufu-sigma.vercel.app",
+    "updated": "2025-09-09"
+  },
+  {
+    "name": "Clone_TabNews",
+    "description": null,
+    "language": "JavaScript",
+    "area": "Web e mobile",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/Clone_TabNews",
+    "homepage": "https://clone-tab-news-sage-eta.vercel.app",
+    "updated": "2025-09-08"
+  },
+  {
+    "name": "MQTTProject",
+    "description": "Projeto implementando mqtt para comunicação entre esp32",
+    "language": "C++",
+    "area": "Sistemas e IoT",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/MQTTProject",
+    "homepage": null,
+    "updated": "2025-07-21"
+  },
+  {
+    "name": "SpringSecurity",
+    "description": null,
+    "language": "Java",
+    "area": "Back-end",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/SpringSecurity",
+    "homepage": null,
+    "updated": "2025-07-15"
+  },
+  {
+    "name": "OathTraining",
+    "description": "Repository dedicated to Java security training",
+    "language": "Java",
+    "area": "IA e dados",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/OathTraining",
+    "homepage": null,
+    "updated": "2025-07-10"
+  },
+  {
+    "name": "spring-boot-oauth2-jwt-demo",
+    "description": "Project to train Oath2",
+    "language": "Java",
+    "area": "IA e dados",
+    "fork": true,
+    "url": "https://github.com/LeandroJerse/spring-boot-oauth2-jwt-demo",
+    "homepage": null,
+    "updated": "2025-07-09"
+  },
+  {
+    "name": "WebProjectJava",
+    "description": "A web project using java how back-end",
+    "language": "Java",
+    "area": "Back-end",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/WebProjectJava",
+    "homepage": null,
+    "updated": "2025-07-09"
+  },
+  {
+    "name": "Iglu_III",
+    "description": "Aplicativo de manicure da ASCII",
+    "language": "JavaScript",
+    "area": "Web e mobile",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/Iglu_III",
+    "homepage": null,
+    "updated": "2025-07-08"
+  },
+  {
+    "name": "CrudClient",
+    "description": "Backend feito em java Utilizando Flyway,Postgresql, Jakarta e Lombok",
+    "language": "Java",
+    "area": "Back-end",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/CrudClient",
+    "homepage": null,
+    "updated": "2025-07-07"
+  },
+  {
+    "name": "api-eventostec",
+    "description": null,
+    "language": "Java",
+    "area": "Back-end",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/api-eventostec",
+    "homepage": null,
+    "updated": "2025-07-04"
+  },
+  {
+    "name": "dio-trilha-java-basico",
+    "description": null,
+    "language": "Java",
+    "area": "Back-end",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/dio-trilha-java-basico",
+    "homepage": null,
+    "updated": "2025-06-30"
+  },
+  {
+    "name": "SensorTMP",
+    "description": "Sensor simples de temperatura",
+    "language": "C++",
+    "area": "Sistemas e IoT",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/SensorTMP",
+    "homepage": null,
+    "updated": "2025-06-13"
+  },
+  {
+    "name": "jdbc-dao-demo",
+    "description": null,
+    "language": "Java",
+    "area": "Web e mobile",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/jdbc-dao-demo",
+    "homepage": null,
+    "updated": "2025-05-19"
+  },
+  {
+    "name": "StudyingJava",
+    "description": "Projetos de estudo em java",
+    "language": "Java",
+    "area": "Back-end",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/StudyingJava",
+    "homepage": null,
+    "updated": "2025-05-18"
+  },
+  {
+    "name": "WebDealerships",
+    "description": "A car dealership's site",
+    "language": "HTML",
+    "area": "Web e mobile",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/WebDealerships",
+    "homepage": null,
+    "updated": "2025-05-04"
+  },
+  {
+    "name": "PPP",
+    "description": "Repositório dedicado para o armazenamento de programas aprendidos nas aulas de Princípios e padrões de projetos",
+    "language": "Java",
+    "area": "Web e mobile",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/PPP",
+    "homepage": null,
+    "updated": "2025-04-29"
+  },
+  {
+    "name": "FlutterProjects",
+    "description": "A dedicated repositorie to study Flutter",
+    "language": "Dart",
+    "area": "Web e mobile",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/FlutterProjects",
+    "homepage": null,
+    "updated": "2025-04-21"
+  },
+  {
+    "name": "AppNode.js",
+    "description": "A app using node.js, and postgresql",
+    "language": "JavaScript",
+    "area": "Back-end",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/AppNode.js",
+    "homepage": null,
+    "updated": "2025-04-19"
+  },
+  {
+    "name": "PPI",
+    "description": "Repositório dedicado para a materia de PPI",
+    "language": "HTML",
+    "area": "Web e mobile",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/PPI",
+    "homepage": null,
+    "updated": "2025-04-02"
+  },
+  {
+    "name": "GBD",
+    "description": "Repositório para a materia de gerenciamento de banco de dados",
+    "language": null,
+    "area": "Web e mobile",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/GBD",
+    "homepage": null,
+    "updated": "2025-03-11"
+  },
+  {
+    "name": "FlaskAPI",
+    "description": "An API using Flask",
+    "language": "Python",
+    "area": "Back-end",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/FlaskAPI",
+    "homepage": null,
+    "updated": "2025-03-05"
+  },
+  {
+    "name": "Portfolio",
+    "description": "This is my portfolio",
+    "language": "HTML",
+    "area": "Web e mobile",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/Portfolio",
+    "homepage": null,
+    "updated": "2025-03-01"
+  },
+  {
+    "name": "Desafio2_ASCII",
+    "description": null,
+    "language": "JavaScript",
+    "area": "Web e mobile",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/Desafio2_ASCII",
+    "homepage": null,
+    "updated": "2025-03-01"
+  },
+  {
+    "name": "UdiDecola",
+    "description": "Trabalho de POO",
+    "language": "Java",
+    "area": "Web e mobile",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/UdiDecola",
+    "homepage": null,
+    "updated": "2025-02-24"
+  },
+  {
+    "name": "Cadeira-de-Banho-tipo-3",
+    "description": "Projeto de Acessibilidade do Lamau",
+    "language": null,
+    "area": "Web e mobile",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/Cadeira-de-Banho-tipo-3",
+    "homepage": null,
+    "updated": "2025-02-13"
+  },
+  {
+    "name": "StudyBackEndPY-",
+    "description": "Here I will post my studies about python using in the back-end",
+    "language": null,
+    "area": "Web e mobile",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/StudyBackEndPY-",
+    "homepage": null,
+    "updated": "2025-02-08"
+  },
+  {
+    "name": "PyRansomware",
+    "description": "A ransomware using python",
+    "language": "Python",
+    "area": "Web e mobile",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/PyRansomware",
+    "homepage": null,
+    "updated": "2025-02-01"
+  },
+  {
+    "name": "explotation_techniques",
+    "description": " using techniques to find vulnerabilities and exploit them",
+    "language": null,
+    "area": "Web e mobile",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/explotation_techniques",
+    "homepage": null,
+    "updated": "2025-01-31"
+  },
+  {
+    "name": "cibersecurity-desafio-phishing",
+    "description": "This repositorie is going to teach you how create a simple phishing",
+    "language": null,
+    "area": "Web e mobile",
+    "fork": true,
+    "url": "https://github.com/LeandroJerse/cibersecurity-desafio-phishing",
+    "homepage": null,
+    "updated": "2025-01-31"
+  },
+  {
+    "name": "JavaTDD",
+    "description": "Desenvolvimento de Software guiado por testes utilizando java",
+    "language": "Java",
+    "area": "Back-end",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/JavaTDD",
+    "homepage": null,
+    "updated": "2025-01-27"
+  },
+  {
+    "name": "JavaSpring",
+    "description": "My first project using Java Spring",
+    "language": "Java",
+    "area": "Back-end",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/JavaSpring",
+    "homepage": null,
+    "updated": "2025-01-26"
+  },
+  {
+    "name": "LeandroJerse.github.io",
+    "description": null,
+    "language": null,
+    "area": "Web e mobile",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/LeandroJerse.github.io",
+    "homepage": null,
+    "updated": "2024-12-26"
+  },
+  {
+    "name": "Beejava",
+    "description": "Voltado a resolução de exercicios da plataforma Beecrowd utilizando à linguagem Java",
+    "language": "Java",
+    "area": "Back-end",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/Beejava",
+    "homepage": null,
+    "updated": "2024-12-09"
+  },
+  {
+    "name": "AED2-TrabalhoFinal",
+    "description": null,
+    "language": "C",
+    "area": "Web e mobile",
+    "fork": true,
+    "url": "https://github.com/LeandroJerse/AED2-TrabalhoFinal",
+    "homepage": null,
+    "updated": "2024-09-27"
+  },
+  {
+    "name": "Intro_DB",
+    "description": "A repository about my introduction to DB",
+    "language": null,
+    "area": "Web e mobile",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/Intro_DB",
+    "homepage": null,
+    "updated": "2024-09-26"
+  },
+  {
+    "name": "brenimcode",
+    "description": null,
+    "language": null,
+    "area": "Web e mobile",
+    "fork": true,
+    "url": "https://github.com/LeandroJerse/brenimcode",
+    "homepage": null,
+    "updated": "2024-07-03"
+  },
+  {
+    "name": "rafaballerini",
+    "description": null,
+    "language": null,
+    "area": "Web e mobile",
+    "fork": true,
+    "url": "https://github.com/LeandroJerse/rafaballerini",
+    "homepage": null,
+    "updated": "2024-07-02"
+  },
+  {
+    "name": "Introduction-to-AI",
+    "description": "A repository about my introduction to AI",
+    "language": "Python",
+    "area": "IA e dados",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/Introduction-to-AI",
+    "homepage": null,
+    "updated": "2024-06-29"
+  },
+  {
+    "name": "Fractal-Reshape-representation",
+    "description": null,
+    "language": "MATLAB",
+    "area": "Web e mobile",
+    "fork": true,
+    "url": "https://github.com/LeandroJerse/Fractal-Reshape-representation",
+    "homepage": null,
+    "updated": "2024-05-24"
+  },
+  {
+    "name": "Udi-Decola-NetBeans",
+    "description": "Aplicativo estilo Ifood, de hoteis e aeroportos",
+    "language": null,
+    "area": "Web e mobile",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/Udi-Decola-NetBeans",
+    "homepage": null,
+    "updated": "2024-03-28"
+  },
+  {
+    "name": "Igrood",
+    "description": "Trabalho de AED1",
+    "language": "C",
+    "area": "Web e mobile",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/Igrood",
+    "homepage": null,
+    "updated": "2024-03-18"
+  },
+  {
+    "name": "Prolog",
+    "description": null,
+    "language": "HTML",
+    "area": "Web e mobile",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/Prolog",
+    "homepage": null,
+    "updated": "2024-02-27"
+  },
+  {
+    "name": "EvolutionaryComputation",
+    "description": "Repositorio para salvar meus estudos na computação evolutiva",
+    "language": "C",
+    "area": "Web e mobile",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/EvolutionaryComputation",
+    "homepage": null,
+    "updated": "2024-02-13"
+  },
+  {
+    "name": "Haskell-Random-Game",
+    "description": null,
+    "language": null,
+    "area": "Gráficos e jogos",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/Haskell-Random-Game",
+    "homepage": null,
+    "updated": "2023-09-20"
+  },
+  {
+    "name": "cg-tri1-2019-design2",
+    "description": null,
+    "language": "C#",
+    "area": "Gráficos e jogos",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/cg-tri1-2019-design2",
+    "homepage": null,
+    "updated": "2019-04-28"
+  },
+  {
+    "name": "projeto-cd-tri1-2019",
+    "description": null,
+    "language": "C#",
+    "area": "Web e mobile",
+    "fork": false,
+    "url": "https://github.com/LeandroJerse/projeto-cd-tri1-2019",
+    "homepage": null,
+    "updated": "2019-04-16"
+  }
+]

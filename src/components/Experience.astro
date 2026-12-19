@@ -1,0 +1,65 @@
+---
+import { profile } from "../data/profile";
+import { projects } from "../data/projects";
+const stylai = projects.find((p) => p.slug === "stylai")!;
+const work = [
+  "Reduzi o custo mensal de um agente de cerca de US$ 9.000 para US$ 900 (jul–ago/2026), otimizando a janela de contexto e os fallbacks.",
+  "Desenvolvi agentes de cobrança e de diagnóstico operacional e conduzo a migração de n8n para Python, Agno e FastAPI.",
+  "OCR multimodal, transcrição de áudio e guardrails determinísticos; LiteLLM e Langfuse para rastrear execução, tokens e custo.",
+  "RAG com chunking semântico, embeddings e busca vetorial; ferramentas MCP de pagamento com controle de concorrência e testes.",
+  "Avaliação de prompts com golden sets, LLM-as-a-judge e checks determinísticos.",
+];
+const main = [
+  { title: "AI Engineer", where: "Finza · equipe de IA e Automações (Finza e Blips)", period: "ago/2026 – hoje", active: true, goals: work },
+  { title: "AI Engineer Intern", where: "Finza · equipe de IA e Automações", period: "ago/2025 – ago/2026", active: false, goals: [] },
+  { title: "Bacharelado em Ciência da Computação", where: "Universidade Federal de Uberlândia", period: "2023 – dez/2026", active: true, goals: [] },
+  { title: "Computação Gráfica", where: "IFTM", period: "", active: false, goals: [] },
+];
+const side = [{ title: stylai.title, where: stylai.role, period: stylai.period, href: `/projetos/${stylai.slug}`, note: stylai.summary }];
+const awards = [
+  ["Menção honrosa", "FINSTREAM · NASA International Space Apps Challenge 2025"],
+  ["4º lugar", "Equipe LAMAU liderada · Biochallenge 2025, fase Sudeste"],
+  ["9º lugar", "Segunda equipe LAMAU liderada · Biochallenge 2025, fase Sudeste"],
+];
+---
+<div id="experiencia" class="mt-14 scroll-mt-24" role="region" aria-labelledby="exp-title">
+  <h3 id="exp-title" class="mb-6 text-[28px] text-crimson">Crônicas: o registro de missões</h3>
+  <div class="grid gap-6 lg:grid-cols-12">
+    <div class="mural-panel p-5 lg:col-span-7 md:p-6">
+      <h4 class="text-[24px] text-crimson">Missões principais</h4>
+      <ol class="quests mt-4 grid gap-5">
+        {main.map((q) => (
+          <li class:list={["quest", { "quest-active": q.active }]}>
+            <p class="quest-status">{q.active ? "Em andamento" : q.period ? "Concluída" : "Formação adicional"}{q.period && ` · ${q.period}`}</p>
+            <h4 class="text-[21px] leading-tight">{q.title}</h4>
+            <p class="text-[15px] opacity-90">{q.where}</p>
+            {q.goals.length > 0 && <ul class="goals mt-3 grid gap-1.5 text-[15px]">{q.goals.map((g) => <li>{g}</li>)}</ul>}
+          </li>
+        ))}
+      </ol>
+    </div>
+    <div class="grid content-start gap-6 lg:col-span-5">
+      <div class="mural-panel p-5">
+        <h4 class="text-[24px] text-crimson">Missões secundárias</h4>
+        <ul class="quests mt-4 grid gap-4">
+          {side.map((q) => (
+            <li class="quest">
+              <p class="quest-status">{q.period}</p>
+              <h4 class="text-[21px]"><a class="inv-link" href={q.href}>{q.title}</a></h4>
+              <p class="text-[15px] opacity-90">{q.where}. {q.note}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="mural-panel p-5">
+        <h4 class="text-[24px] text-crimson">Conquistas</h4>
+        <dl class="mt-3 grid gap-3">{awards.map(([k, v]) => <div class="trophy"><dt class="font-display text-[18px]">{k}</dt><dd class="text-[15px] opacity-90">{v}</dd></div>)}</dl>
+      </div>
+      <div class="mural-panel p-5">
+        <h4 class="text-[21px]">Idiomas</h4>
+        <p class="mt-2 text-[15px]">Espanhol avançado em conversação · Inglês básico (A2) · Italiano, noções básicas</p>
+        <p class="mt-4"><a class="mural-btn" href={profile.links.cv} download>Baixar currículo em PDF</a></p>
+      </div>
+    </div>
+  </div>
+</div>
