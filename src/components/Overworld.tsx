@@ -35,6 +35,7 @@ export default function Overworld() {
   const defeatedAt = useRef(new Map<number, number>());
   const lastTick = useRef(0);
   const secretAt = useRef<number | null>(null);
+  const winAt = useRef<number | null>(null);
   const [secret, setSecret] = useState(false);
   const attack = useRef<{ at: number; dir: Dir } | null>(null);
   const [open, setOpen] = useState<LocationId | null>(null);
@@ -74,6 +75,7 @@ export default function Overworld() {
     returnFocus.current = from ?? (document.activeElement as HTMLElement | null);
     if (id === "chest" && !chest.current.open) {
       chest.current = { open: true, at: performance.now() };
+      winAt.current = chest.current.at;
       playFanfare();
       if (!reducedRef.current) { window.setTimeout(() => setOpen("chest"), 700); return; }
     }
@@ -128,6 +130,7 @@ export default function Overworld() {
         emit("gems", p.field.total);
         if (p.field.total >= SECRET_GEMS && secretAt.current === null) {
           secretAt.current = performance.now();
+          winAt.current = secretAt.current;
           setSecret(true);
           window.setTimeout(playFanfare, 250);
         }
@@ -228,6 +231,7 @@ export default function Overworld() {
         puffs: fx.current.puffs,
         monsters: views,
         secretAt: secretAt.current,
+        winAt: winAt.current,
         leaves: fx.current.leaves,
         pops: fx.current.pops,
         attack: attack.current,

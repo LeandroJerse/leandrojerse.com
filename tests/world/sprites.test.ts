@@ -21,6 +21,14 @@ describe("sprites", () => {
     const right = SPRITES["hero-right-0"]!.rows.map((r) => [...r].reverse().join("")).join("");
     expect(SPRITES["hero-left-0"]!.rows.join("")).not.toBe(right);
   });
+  it("hero has a victory pose and chibi proportions with white in the eyes", () => {
+    const win = SPRITES["hero-down-win"];
+    expect(win && [win.w, win.h]).toEqual([16, 24]);
+    const rows = SPRITES["hero-down-0"]!.rows;
+    const headRows = rows.slice(0, 12).filter((r) => r.includes("x")).length;
+    expect(headRows).toBeGreaterThan(0); // eye highlight lives in the head (top half)
+    expect(rows.slice(12).some((r) => r.includes("x"))).toBe(false);
+  });
   it("hero has a dark outline around its silhouette", () => {
     const rows = SPRITES["hero-down-0"]!.rows;
     const firstSolid = rows.find((r) => r.replace(/\./g, "").length > 0)!;

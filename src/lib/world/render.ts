@@ -408,6 +408,8 @@ export interface FrameState {
   attack: { at: number; dir: Dir } | null;
   /** When the 5-gem secret was found: gold rain, then a gold sword for good. */
   secretAt: number | null;
+  /** Victory pose (chest opened, secret found): sword raised for a moment. */
+  winAt: number | null;
 }
 
 function bushAt(ctx: Ctx, tx: number, ty: number) {
@@ -545,10 +547,10 @@ function shield(ctx: Ctx, x: number, y: number) {
 
 /** Where the shield sits for each facing, relative to the sprite's top-left, and whether it is drawn behind the body. */
 const SHIELD_AT: Record<Dir, { x: number; y: number; behind: boolean }> = {
-  down: { x: 10, y: 12, behind: false },
-  up: { x: 5, y: 11, behind: false },
-  right: { x: 3, y: 11, behind: false },
-  left: { x: 9, y: 11, behind: true },
+  down: { x: 10, y: 13, behind: false },
+  up: { x: 5, y: 12, behind: false },
+  right: { x: 3, y: 12, behind: false },
+  left: { x: 9, y: 12, behind: true },
 };
 
 function drawHero(ctx: Ctx, s: FrameState) {
@@ -559,6 +561,20 @@ function drawHero(ctx: Ctx, s: FrameState) {
   const swinging = s.attack !== null && swing < 1;
   const frame = swinging ? "atk" : s.hero.moving ? (s.hero.frame === 0 ? "1" : "2") : "0";
   const top = hy - 9;
+  if (s.winAt !== null && s.t - s.winAt < 1400) {
+    drawSprite(ctx, "hero-down-win", hx, top);
+    shield(ctx, hx + 1, top + 13);
+    const bx = hx + 12, gold = s.secretAt !== null;
+    px(ctx, bx - 1, top - 9, 4, 16, C.ink);
+    px(ctx, bx, top - 8, 2, 14, gold ? C.goldLight : C.steel);
+    px(ctx, bx + 1, top - 8, 1, 14, gold ? C.gold : C.steelShade);
+    px(ctx, bx - 2, top + 5, 6, 2, "#8A5A2B");
+    px(ctx, bx - 1, top + 5, 4, 1, "#D9A05B");
+    const tw = s.reduced ? 1 : Math.floor((s.t - s.winAt) / 120) % 2;
+    px(ctx, bx + 1, top - 13 - tw, 1, 3 + tw * 2, C.goldLight);
+    px(ctx, bx - tw, top - 12, 3 + tw * 2, 1, C.goldLight);
+    return;
+  }
   const sh = SHIELD_AT[s.hero.dir];
   if (swinging && s.hero.dir === "up") swordSwing(ctx, hx, hy, "up", s.reduced ? 0.5 : swing, s.secretAt !== null);
   if (sh.behind) shield(ctx, hx + sh.x, top + sh.y);

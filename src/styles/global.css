@@ -347,3 +347,9 @@ p.badge { display: flex; width: fit-content; }
 }
 .secret-toast { max-width: 46rem; margin-inline: auto; padding: .8rem 1rem; text-align: center; background: #2B1E16; color: #F2E8D5; border: 2px solid var(--color-gold); }
 .secret-toast strong { color: #E5B54F; font-family: var(--font-epic); }
+
+/* Medallion text always fits the ring */
+.medallion-value > span { display: block; max-width: 7rem; line-height: 1.05; text-align: center; overflow-wrap: anywhere; }
+.medallion-value-md { font-size: 23px; }
+.medallion-value-sm { font-size: 19px; }
+.medallion { align-content: start; }
