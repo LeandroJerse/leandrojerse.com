@@ -76,3 +76,9 @@
 - Mapa: bosques orgânicos, mato alto cortável (corações e gemas), templo/forja/torre detalhados, 4 monstros com combate e vida em meios corações; moldura madeira/ouro.
 - Página: tapeçaria em capítulos (Prólogo → Epílogo), paleta pergaminho/pedra, Cinzel, brasões SVG, medalhões.
 - Verificação: 133/133 testes, build 0 erros, Playwright 1440/375 dia e noite, 0 overflow, console limpo.
+
+## 2026-12-19 — A Crônica do Engenheiro (história jogável)
+- Máquina de estados pura (`lib/world/story.ts`, 5 testes): Prólogo → Ato I (Slime da Alucinação diante da Forja) → Ato II (Templo/Torre, "Explorador completo") → Epílogo (Baú do Futuro). Atos só avançam; qualquer local funciona fora de ordem; progresso salvo em localStorage; "Reiniciar História".
+- Barra de missão acima do mapa com "Baixar Currículo (PDF)" e "Ir para o Mural (Projetos)"; subtítulo novo com divisor ornamental.
+- Ruling: o F1 0,72 é do Faster R-CNN (YOLO11s 0,7185) e o texto do Templo diz isso; StylAI aparece como "desenvolvo" (dados: desenvolvimento e design), não "co-fundo", até confirmação.
+- Verificação: 153/153 testes, build 0 erros, fluxo completo no Playwright, 375/1440 dia e noite sem overflow.

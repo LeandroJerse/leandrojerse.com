@@ -89,3 +89,16 @@ describe("tall grass", () => {
   });
   it("the start tile stays walkable", () => expect(isBlocked(START.x, START.y)).toBe(false));
 });
+
+import { HALLUCINATION_ID } from "../../src/lib/world/monsters";
+describe("the Hallucination slime (act I)", () => {
+  it("guards the forge with more hp and a short patrol", () => {
+    const boss = createMonsters().find((m) => m.id === HALLUCINATION_ID)!;
+    expect(boss.boss).toBe(true);
+    expect(boss.hp).toBe(3);
+    let m = boss;
+    for (let i = 0; i < 300; i++) m = moveMonster(m, Math.random, { x: 0, y: 0 }, new Set()).monster;
+    expect(Math.abs(m.x - boss.home.x) + Math.abs(m.y - boss.home.y)).toBeLessThanOrEqual(2);
+    expect(Math.abs(boss.home.x - 3) + Math.abs(boss.home.y - 5)).toBeLessThanOrEqual(4);
+  });
+});

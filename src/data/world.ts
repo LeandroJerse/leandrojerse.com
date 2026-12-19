@@ -1,7 +1,8 @@
 import type { LocationId } from "../lib/world/map";
 import { profile } from "./profile";
 
-export interface WorldAction { label: string; href?: string; download?: boolean; action?: "copy-email"; external?: boolean }
+export type WorldActionKind = "copy-email" | "close" | "goto-shield" | "story-continue" | "story-restart";
+export interface WorldAction { label: string; href?: string; download?: boolean; action?: WorldActionKind; external?: boolean }
 export interface WorldEntry { title: string; text: string; actions: WorldAction[] }
 
 /** Dialog copy for the overworld places. Facts come from readings.ts / projects.ts / profile.ts (PRODUCT.md §5). */

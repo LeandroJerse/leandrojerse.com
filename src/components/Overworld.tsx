@@ -10,6 +10,11 @@ import { isBlocked } from "../lib/world/map";
 import { playCut, playFanfare, playGem, playHit, playHurt, playSlash, playStep } from "../lib/sound";
 import { emit } from "../lib/bus";
 import WorldDialog from "./WorldDialog";
+import { createStory, loadStory, objective, reduce, saveStory, type Story, type StoryEvent } from "../lib/world/story";
+import { storyEntry, type DialogKey } from "../data/story";
+import type { WorldActionKind } from "../data/world";
+import { profile } from "../data/profile";
+import { HALLUCINATION_ID } from "../lib/world/monsters";
 
 const STEP_MS = 150;
 const SLIDE_MS = 130;
@@ -38,8 +43,12 @@ export default function Overworld() {
   const winAt = useRef<number | null>(null);
   const [secret, setSecret] = useState(false);
   const attack = useRef<{ at: number; dir: Dir } | null>(null);
-  const [open, setOpen] = useState<LocationId | null>(null);
-  const openRef = useRef<LocationId | null>(null);
+  const [open, setOpen] = useState<DialogKey | null>(null);
+  const openRef = useRef<DialogKey | null>(null);
+  const [story, setStory] = useState<Story>(createStory());
+  const storyRef = useRef<Story>(story);
+  const bossDown = useRef(false);
+  const prologueSeen = useRef(false);
   const [hot, setHot] = useState<LocationId | null>(null);
   const hotRef = useRef<LocationId | null>(null);
   const [scale, setScale] = useState(1);
@@ -48,6 +57,25 @@ export default function Overworld() {
   const returnFocus = useRef<HTMLElement | null>(null);
 
   useEffect(() => { openRef.current = open; }, [open]);
+  useEffect(() => { const s = loadStory(); storyRef.current = s; setStory(s); prologueSeen.current = s.act > 0; }, []);
+
+  /** Advance the chronicle; acts only move forward and progress survives a reload. */
+  const tell = useCallback((e: StoryEvent) => {
+    const next = reduce(storyRef.current, e);
+    if (next === storyRef.current) return;
+    storyRef.current = next;
+    setStory(next);
+    saveStory(next);
+  }, []);
+
+  /** The prologue opens on the first real interaction with the map, never on page load. */
+  const wake = useCallback(() => {
+    if (prologueSeen.current || storyRef.current.act > 0) return false;
+    prologueSeen.current = true;
+    returnFocus.current = canvas.current;
+    setOpen("prologue");
+    return true;
+  }, []);
   useEffect(() => { hotRef.current = hot; }, [hot]);
 
   useEffect(() => {
@@ -73,6 +101,8 @@ export default function Overworld() {
 
   const openPlace = useCallback((id: LocationId, from?: HTMLElement | null) => {
     returnFocus.current = from ?? (document.activeElement as HTMLElement | null);
+    prologueSeen.current = true;
+    if (id === "forge" || id === "temple" || id === "tower" || id === "chest") tell(id);
     if (id === "chest" && !chest.current.open) {
       chest.current = { open: true, at: performance.now() };
       winAt.current = chest.current.at;
@@ -80,7 +110,7 @@ export default function Overworld() {
       if (!reducedRef.current) { window.setTimeout(() => setOpen("chest"), 700); return; }
     }
     setOpen(id);
-  }, []);
+  }, [tell]);
 
   const close = useCallback(() => {
     setOpen(null);
@@ -158,6 +188,12 @@ export default function Overworld() {
         fx.current.puffs = [...fx.current.puffs.slice(-3), { x: r.monster.x, y: r.monster.y, at: now }];
         const kind = rollDrop(Math.random()) ?? "green";
         field.current = { ...field.current, gems: [...field.current.gems, { x: r.monster.x, y: r.monster.y, kind }] };
+        if (target.id === HALLUCINATION_ID) {
+          bossDown.current = true;
+          tell("hallucination");
+          returnFocus.current = canvas.current;
+          window.setTimeout(() => setOpen("forge"), reducedRef.current ? 0 : 500);
+        }
       }
       return;
     }
@@ -166,8 +202,9 @@ export default function Overworld() {
       field.current = r.field;
       fx.current.leaves = [...fx.current.leaves.slice(-5), { x: r.cut.x, y: r.cut.y, at: now }];
       playCut();
+      tell("cut");
     }
-  }, []);
+  }, [tell]);
 
   // Render loop: paused off-screen and in hidden tabs.
   useEffect(() => {
@@ -196,7 +233,7 @@ export default function Overworld() {
           if (!m.alive) {
             const at = defeatedAt.current.get(m.id) ?? 0;
             const far = Math.abs(hp.x - m.home.x) + Math.abs(hp.y - m.home.y) > 3;
-            if (now - at > RESPAWN_MS && far && !isBlocked(m.home.x, m.home.y)) return { ...m, x: m.home.x, y: m.home.y, hp: 2, alive: true, flashUntil: 0 };
+            if (!m.boss && now - at > RESPAWN_MS && far && !isBlocked(m.home.x, m.home.y)) return { ...m, x: m.home.x, y: m.home.y, hp: 2, alive: true, flashUntil: 0 };
             return m;
           }
           const occ = new Set(monsters.current.filter((o) => o.alive && o.id !== m.id).map((o) => `${o.x},${o.y}`));
@@ -216,7 +253,7 @@ export default function Overworld() {
         const sl = mSlide.current.get(m.id);
         const mk = !sl || reducedRef.current ? 1 : Math.min(1, (now - sl.at) / 260);
         const fx0 = sl ? sl.fromX : m.x, fy0 = sl ? sl.fromY : m.y;
-        return { id: m.id, alive: m.alive, flash: now < m.flashUntil, x: (fx0 + (m.x - fx0) * mk) * TILE, y: (fy0 + (m.y - fy0) * mk) * TILE };
+        return { id: m.id, boss: !!m.boss, alive: m.alive, flash: now < m.flashUntil, x: (fx0 + (m.x - fx0) * mk) * TILE, y: (fy0 + (m.y - fy0) * mk) * TILE };
       });
       drawFrame(ctx, base, over, {
         t: now,
@@ -232,6 +269,8 @@ export default function Overworld() {
         monsters: views,
         secretAt: secretAt.current,
         winAt: winAt.current,
+        forgeLit: storyRef.current.forgeLit,
+        chestGlow: storyRef.current.act === 3 && !chest.current.open,
         leaves: fx.current.leaves,
         pops: fx.current.pops,
         attack: attack.current,
@@ -242,12 +281,13 @@ export default function Overworld() {
     document.addEventListener("visibilitychange", onVis);
     loop();
     return () => { cancelAnimationFrame(raf); io.disconnect(); document.removeEventListener("visibilitychange", onVis); };
-  }, [move, hurt]);
+  }, [move, hurt, wake]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     const a = keyToAction(e.key);
     if (!a || open) return;
     e.preventDefault();
+    if (!e.repeat && wake()) return;
     if (a === "interact") {
       const t = interactTarget(hero.current);
       if (t) openPlace(t, canvas.current);
@@ -266,10 +306,45 @@ export default function Overworld() {
   const press = (d: Dir) => { if (open) return; held.current = d; move(d); };
   const release = () => { held.current = null; };
 
+  const onAction = (a: WorldActionKind) => {
+    if (a === "close") { close(); return; }
+    if (a === "story-continue") { tell("continue"); close(); return; }
+    if (a === "goto-shield") {
+      setOpen(null);
+      const el = document.getElementById("playground");
+      el?.scrollIntoView({ behavior: reducedRef.current ? "auto" : "smooth", block: "start" });
+      return;
+    }
+    if (a === "story-restart") {
+      tell("restart");
+      chest.current = { open: false, at: null };
+      monsters.current = createMonsters();
+      bossDown.current = false;
+      prologueSeen.current = false;
+      const fresh = createHero();
+      hero.current = fresh;
+      slide.current = { fromX: fresh.x, fromY: fresh.y, at: 0 };
+      close();
+    }
+  };
+
+  const toMural = () => document.getElementById("prologo")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+
   const w = VIEW_W * scale, h = VIEW_H * scale;
 
   return (
     <div>
+      <div className="quest-bar mb-6">
+        <p className="quest-tracker" aria-live="polite">
+          <span className="quest-label">Missão</span>
+          <span>{objective(story)}</span>
+          {story.act === 0 && <kbd aria-label="X ou botão B">X / B</kbd>}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <a className="mural-btn" href={profile.links.cv} download>Baixar Currículo (PDF)</a>
+          <button type="button" className="mural-btn mural-btn-quiet" onClick={toMural}>Ir para o Mural (Projetos)</button>
+        </div>
+      </div>
       <nav aria-label="Locais do mapa" className="sr-only">
         <ul>{LOCATIONS.map((l) => <li key={l.id}><button type="button" onClick={(e) => openPlace(l.id, e.currentTarget)}>Ir para: {l.name}</button></li>)}</ul>
       </nav>
@@ -286,6 +361,7 @@ export default function Overworld() {
             onKeyDown={onKeyDown}
             onKeyUp={onKeyUp}
             onBlur={release}
+            onPointerDown={() => { wake(); }}
             className="block h-full w-full [image-rendering:pixelated]"
           />
           {LOCATIONS.map((l) => (
@@ -348,7 +424,13 @@ export default function Overworld() {
           >A</button>
         </div>
       </div>
-      <WorldDialog id={open} reduced={reduced} onClose={close} />
+      <WorldDialog
+        dialogKey={open}
+        entry={open ? storyEntry(open, story, { bossDown: bossDown.current }) : null}
+        reduced={reduced}
+        onClose={close}
+        onAction={onAction}
+      />
     </div>
   );
 }

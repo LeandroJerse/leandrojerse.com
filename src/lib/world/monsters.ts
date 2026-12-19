@@ -11,17 +11,24 @@ export interface Monster {
   alive: boolean;
   dir: Dir;
   flashUntil: number;
+  /** The story's Hallucination slime: tougher, short patrol, never respawns. */
+  boss?: boolean;
 }
 
 export const MONSTER_SPAWNS: readonly Point[] = [{ x: 11, y: 1 }, { x: 17, y: 6 }, { x: 9, y: 10 }, { x: 5, y: 7 }];
 export const PATROL_RADIUS = 2;
+export const HALLUCINATION_ID = 99;
+/** Guards the path just east of the forge door. */
+const HALLUCINATION_HOME: Point = { x: 6, y: 4 };
 const HP = 2;
 
 const DELTA: Record<Dir, Point> = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
 const DOORS = new Set(LOCATIONS.flatMap((l) => l.approach.map((p) => `${p.x},${p.y}`)));
 
 export function createMonsters(): Monster[] {
-  return MONSTER_SPAWNS.map((p, id) => ({ id, x: p.x, y: p.y, home: { ...p }, hp: HP, alive: true, dir: "down", flashUntil: 0 }));
+  const patrol: Monster[] = MONSTER_SPAWNS.map((p, id) => ({ id, x: p.x, y: p.y, home: { ...p }, hp: HP, alive: true, dir: "down", flashUntil: 0 }));
+  const h = HALLUCINATION_HOME;
+  return [...patrol, { id: HALLUCINATION_ID, x: h.x, y: h.y, home: { ...h }, hp: 3, alive: true, dir: "down", flashUntil: 0, boss: true }];
 }
 
 /** Tiles a monster may stand on: free ground that is not a door or the tile in front of one. */
@@ -38,7 +45,7 @@ export function moveMonster(m: Monster, rand: () => number, hero: Point, occupie
   if (!dir) return { monster: m, attacked: false };
   const n = { x: m.x + DELTA[dir].x, y: m.y + DELTA[dir].y };
   if (n.x === hero.x && n.y === hero.y) return { monster: { ...m, dir }, attacked: true };
-  const home = Math.abs(n.x - m.home.x) + Math.abs(n.y - m.home.y) <= PATROL_RADIUS;
+  const home = Math.abs(n.x - m.home.x) + Math.abs(n.y - m.home.y) <= (m.boss ? 1 : PATROL_RADIUS);
   if (!home || !walkable(n.x, n.y) || occupied.has(`${n.x},${n.y}`)) return { monster: { ...m, dir }, attacked: false };
   return { monster: { ...m, x: n.x, y: n.y, dir }, attacked: false };
 }

@@ -353,3 +353,18 @@ p.badge { display: flex; width: fit-content; }
 .medallion-value-md { font-size: 23px; }
 .medallion-value-sm { font-size: 19px; }
 .medallion { align-content: start; }
+
+/* Hero subtitle with a thin aged-gold divider */
+.hero-divider { display: flex; align-items: center; gap: .6rem; max-width: 22rem; margin: .9rem auto 0; color: var(--color-gold); }
+.hero-divider::before, .hero-divider::after { content: ""; flex: 1; height: 1px; background: currentColor; }
+.hero-divider span { width: 8px; height: 8px; background: currentColor; transform: rotate(45deg); }
+.hero-subtitle { margin: .7rem auto 0; max-width: 60ch; text-align: center; font-family: var(--font-epic); font-weight: 600; font-size: clamp(15px, 2vw, 19px); letter-spacing: .06em; color: #4A382B; }
+[data-theme="night"] .hero-subtitle { color: #E8DCC4; }
+
+/* Quest tracker and recruiter shortcuts above the map */
+.quest-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; padding: .7rem .9rem; background: #2B1E16; color: #F2E8D5; border: 2px solid var(--color-gold); box-shadow: 0 0 0 2px #1A0F08; }
+.quest-tracker { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-weight: 700; }
+.quest-label { font-family: var(--font-display); color: #E5B54F; }
+.quest-tracker kbd { font-family: var(--font-display); padding: 0 .45rem; border: 2px solid var(--color-gold); background: #1A0F08; }
+.quest-bar .mural-btn-quiet { color: #F2E8D5; }
+@media (max-width: 767px) { .quest-bar .mural-btn { flex: 1 1 auto; font-size: 14px; } }

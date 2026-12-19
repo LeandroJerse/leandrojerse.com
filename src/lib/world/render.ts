@@ -386,7 +386,7 @@ function drawSprite(ctx: Ctx, name: string, x: number, y: number, flip = false) 
   ctx.drawImage(spriteCanvas(name, flip), Math.round(x), Math.round(y));
 }
 
-export interface MonsterView { id: number; x: number; y: number; alive: boolean; flash: boolean }
+export interface MonsterView { id: number; x: number; y: number; alive: boolean; flash: boolean; boss: boolean }
 
 export interface FrameState {
   t: number;
@@ -410,6 +410,10 @@ export interface FrameState {
   secretAt: number | null;
   /** Victory pose (chest opened, secret found): sword raised for a moment. */
   winAt: number | null;
+  /** Act I done: the forge burns brighter. */
+  forgeLit: boolean;
+  /** Epilogue ready: the chest pulses. */
+  chestGlow: boolean;
 }
 
 function bushAt(ctx: Ctx, tx: number, ty: number) {
@@ -495,7 +499,7 @@ function puff(ctx: Ctx, tx: number, ty: number, age: number) {
 function monster(ctx: Ctx, m: MonsterView, t: number, night: boolean, reduced: boolean) {
   const f = reduced ? 0 : Math.floor((t + m.id * 170) / 220) % 2;
   const x = m.x, y = m.y;
-  if (night) {
+  if (night && !m.boss) {
     const hover = reduced ? 0 : Math.round(Math.sin(t / 180 + m.id) * 2);
     ellipse(ctx, x + 8, y + 14, 4, 1.4, C.shadow);
     const body = m.flash ? "#FFFFFF" : C.bat, wing = m.flash ? "#FFFFFF" : f ? C.batWing : C.batShade;
@@ -511,12 +515,13 @@ function monster(ctx: Ctx, m: MonsterView, t: number, night: boolean, reduced: b
   }
   ellipse(ctx, x + 8, y + 14, 6, 1.6, C.shadow);
   const w = 12 + f * 2, h = 9 - f, left = x + 8 - w / 2, top = y + 14 - h;
-  const body = m.flash ? "#FFFFFF" : C.slime, shade = m.flash ? "#FFFFFF" : C.slimeShade;
+  const body = m.flash ? "#FFFFFF" : m.boss ? "#C8402E" : C.slime, shade = m.flash ? "#FFFFFF" : m.boss ? "#7E2219" : C.slimeShade;
   for (let j = 0; j < h; j++) {
     const inset = j < 3 ? 3 - j : 0;
     px(ctx, left + inset, top + j, w - inset * 2, 1, j > h - 3 ? shade : body);
   }
-  px(ctx, left + 2, top + 2, 2, 2, C.slimeLight);
+  px(ctx, left + 2, top + 2, 2, 2, m.boss ? "#FFB8A8" : C.slimeLight);
+  if (m.boss) { px(ctx, left + 3, top - 2, 1, 2, C.gold); px(ctx, left + w / 2 - 1, top - 3, 2, 3, C.gold); px(ctx, left + w - 4, top - 2, 1, 2, C.gold); }
   px(ctx, left + 4, top + 4, 2, 2, C.ink);
   px(ctx, left + w - 6, top + 4, 2, 2, C.ink);
 }
@@ -640,6 +645,14 @@ export function drawFrame(ctx: Ctx, base: HTMLCanvasElement, over: HTMLCanvasEle
     ellipse(ctx, f.x + f.w - 9 + k, f.y - 14 - k * 5, 2.2 + k * 0.7, 2.2 + k * 0.7, k === 2 ? "rgba(230,230,222,0.5)" : "rgba(210,210,200,0.8)");
   }
   const flick = s.reduced ? 0 : Math.floor(s.t / 140) % 2;
+  if (s.forgeLit) {
+    const pulse = s.reduced ? 0.4 : 0.3 + 0.15 * Math.sin(s.t / 260);
+    const g = ctx.createRadialGradient(f.x + 10, f.y + 30, 0, f.x + 10, f.y + 30, 34);
+    g.addColorStop(0, `rgba(242,165,65,${pulse + 0.2})`);
+    g.addColorStop(1, "rgba(242,165,65,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(f.x - 24, f.y - 4, 68, 68);
+  }
   px(ctx, f.x + 6, f.y + 28, 7, 4, C.ember);
   px(ctx, f.x + 7, f.y + 29 - flick, 5, 3, C.glow);
   px(ctx, f.x + 8, f.y + 30, 3, 2, C.glowCore);
@@ -647,6 +660,14 @@ export function drawFrame(ctx: Ctx, base: HTMLCanvasElement, over: HTMLCanvasEle
   const chest = LOCATIONS.find((l) => l.id === "chest")!;
   const cx = chest.rect.x * TILE, cy = chest.rect.y * TILE;
   ellipse(ctx, cx + 8, cy + 14, 7, 2, C.shadow);
+  if (s.chestGlow) {
+    const a = s.reduced ? 0.45 : 0.3 + 0.25 * (0.5 + 0.5 * Math.sin(s.t / 220));
+    const g = ctx.createRadialGradient(cx + 8, cy + 8, 0, cx + 8, cy + 8, 18);
+    g.addColorStop(0, `rgba(255,229,138,${a})`);
+    g.addColorStop(1, "rgba(255,229,138,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(cx - 10, cy - 10, 36, 36);
+  }
   drawSprite(ctx, s.chestOpen ? "chest-open" : "chest", cx, cy);
   if (s.chestOpenedAt !== null && s.t - s.chestOpenedAt < 1400) {
     const rise = s.reduced ? 10 : Math.min(12, (s.t - s.chestOpenedAt) / 50);
