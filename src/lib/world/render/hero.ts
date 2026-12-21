@@ -59,20 +59,16 @@ export function drawHero(ctx: Ctx, sheet: Sheet, h: HeroView, t: number, reduced
     : h.moving && !reduced ? `walk${Math.floor(t / 85) % 4}`
     : t % 3900 < 130 && !reduced ? "blink" : t % 1700 > 900 && !reduced ? "breath" : "idle";
   const dir = cheering ? "down" : h.dir;
-  // wings beat faster on the move; at rest they fold and open slowly
-  const beat = reduced ? 1 : [0, 1, 2, 1][Math.floor(t / (h.moving || cheering ? 60 : 210)) % 4]!;
-  const lift = reduced ? 0 : cheering ? -3 - Math.round(Math.sin(t / 160)) : h.moving ? -1 : 0;
-  const x = h.x - 1, y = h.y - 18 + lift, wings = () => blit(ctx, sheet, `wings-${dir}-${beat}`, x - 11, y + 2);
+  // the soles are painted on the ground line, so the picture is never lifted: he walks
+  const x = h.x - 1, y = h.y - 18;
   if (attacking && dir === "up") swing(ctx, h, k, reduced);
-  if (dir !== "up") wings();
-  if (cheering) sword(ctx, h.x + 20, h.y - 5 + lift, -Math.PI / 2, h);
+  if (cheering) sword(ctx, h.x + 2, h.y - 5, -Math.PI / 2, h);
   blit(ctx, sheet, `hero-${dir}-${frame}`, x, y);
-  if (dir === "up") { wings(); blit(ctx, sheet, "gear-up", x, y); }
   ctx.globalAlpha = 1;
   if (attacking && dir !== "up") swing(ctx, h, k, reduced);
-  if (h.moving && !reduced) for (let i = 0; i < 4; i++) { // a thread of light where he passed
-    const q = (t / 420 + i / 4) % 1, back = ANGLE[dir] + Math.PI;
-    ctx.globalAlpha = (1 - q) * 0.8; dot(ctx, h.x + 12 + Math.cos(back) * (8 + q * 18) + Math.sin(i * 9 + t / 90) * 3, h.y + 6 + Math.sin(back) * (6 + q * 18) + q * 6, i % 2 ? "#ffe9a8" : "#bdf7ee");
+  if (h.moving && !reduced) for (let i = 0; i < 3; i++) { // dust from his boots
+    const q = (t / 420 + i / 3) % 1, back = ANGLE[dir] + Math.PI;
+    ctx.globalAlpha = (1 - q) * 0.45; dot(ctx, h.x + 12 + Math.cos(back) * (4 + q * 9) + Math.sin(i * 9) * 3, h.y + 20 + Math.sin(back) * q * 5 - q * 2, "#d9c49a", q < 0.5 ? 2 : 1);
   }
   ctx.globalAlpha = 1;
 }

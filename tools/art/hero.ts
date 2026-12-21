@@ -1,178 +1,162 @@
-/** The Guardian: a winged forest adventurer. Leaf mantle, crystal circlet, round shield and the Sword of the Aurora. All original. */
+/** The Guardian: a young elf on foot. Brown hair, green tunic over a linen shirt, tall boots, round wooden shield and the Sword of the Aurora. All original. */
 import { Surface, hex, type RGB } from "./surface";
 
 export const HERO_W = 26;
 export const HERO_H = 42;
-/** Headroom above the hair. */
-const TOP = 6;
+/** Canvas rows where each part starts. The soles sit on GROUND in every frame: he walks, he never floats. */
+const X0 = 2, HEAD = 6, TORSO = 19, HIP = 30;
+export const GROUND = 39;
 export const PAL: Record<string, RGB> = {
-  o: hex("#1c1826"), h: hex("#4a2530"), H: hex("#8a4434"), i: hex("#c9713f"), s: hex("#f4c79c"), S: hex("#c98468"), r: hex("#d9775f"),
-  e: hex("#241c2c"), x: hex("#ffffff"), n: hex("#143a44"), N: hex("#24706c"), m: hex("#58b49a"), p: hex("#2f8a56"), P: hex("#6cc45a"), l: hex("#d4ea7c"), y: hex("#cf4a58"), Y: hex("#8a2a48"), u: hex("#ffd977"),
-  b: hex("#6e472f"), B: hex("#432a2a"), d: hex("#9f754c"), g: hex("#f7c64f"), G: hex("#9a6a34"), t: hex("#7fe3dc"), T: hex("#d6fff6"), q: hex("#4c4658"), Q: hex("#35304a"), c: hex("#ead9ba"),
+  o: hex("#1c1826"), h: hex("#472a1c"), H: hex("#7a4a2b"), i: hex("#ad7443"), s: hex("#f0c096"), S: hex("#c4855f"), r: hex("#a8574a"),
+  e: hex("#241c2c"), x: hex("#ffffff"), n: hex("#235429"), N: hex("#3c8f3f"), m: hex("#74c255"), c: hex("#efe3c6"), C: hex("#bfae8c"),
+  b: hex("#6e472f"), B: hex("#432a2a"), d: hex("#a87c4d"), g: hex("#f7c64f"), G: hex("#9a6a34"), T: hex("#d6fff6"), q: hex("#8a7a62"), Q: hex("#5e5145"),
 };
 
-const FRONT = [
-  ".......ooo..oo........", ".....oohiioiiHoo......", "....ohiiiHiiiHHHo.....", "...ohHiHHHiHHHHhho....", "..ohHHHHHHHHHHHHhho...", "..ohHHiHHHHHHiHHhho...",
-  "..ohgggggGtTGggggho...", "..ohHhHHhGttGhHHhho...", "..ohHhHHhssHhHHhHho...", "..ohHhssssssssshHho...", "..ohhsexssssexsshho...", "...ohseessssseesho....",
-  "...oosrssssssrsoo.....", "....oosssSSsssoogGo...", "...ouuyyssssyyyogTto..", "..ouyyyyyyyyyyYottto..", "..onYYyyyyyyyYYnotto..", ".onNNnYYYYyyynNNogGo..",
-  ".onNNNnccynYnNNnobo...", ".onNmNNnccYynNNNobo...", ".onNmNNnccnnNNNNobo...", ".osSNNNBBgBBNNNNSo....", ".ossoNNNccnNNNNoss....", "..oonNNNccnNNNNnoo....", "...onNNnccnnNNNno.....",
+/** Rows shared by the front and back of the head. */
+const CROWN = [
+  "........oooooo........", "......ooiiHiHHoo......", ".....oHiiHHiHHHHo.....", "....oHHiHHHHiHHHho....", "....oHiHHHHHHHHHho....",
 ];
-const BACK = [
-  ".......ooo..oo........", ".....oohiioiiHoo......", "....ohiiiHiiiHHHo.....", "...ohHiHHHiHHHHhho....", "..ohHHiHHHHHHHHHhho...", "..oGGGGGGGGGGGGGGBo...",
-  "..ohHHHHHiHHHHHHHho...", "..ohHiHHHHHHHiHHHho...", "..ohHHHhHHHHhHHHHho...", "..ohhHHHhHHHhHHHhho...", "..ohhhHHhhHHhHHhhho...", "...ohhhHHhhHHhhhho....",
-  "...oohhhhhhhhhhhoo....", "..ogGoouuyyyyyyoo.....", ".otTgouyyyyyyyyYYo....", ".otttoYYyyyyyyYYno....", ".ottonNNNNnNNNNNNno...", "..ogonNmNNNnNNNNNNno...",
-  "..onNNNmNNNnNNNnNNo...", "..onNNggggggggggNNo...", "..onNNNbbGGbbNNnNNo...", "..osNNNbbbbbbNNnNso...", "..ossnNBBBBBBNNnnso...", "...oonNNNNNNNNNNnoo...", "....onNNnnnnnnNNno....",
+const FRONT_HEAD = [
+  ...CROWN, "....oHHHhHHHhHHHho....", ".oo.oHHhshHhsshHho.oo.", ".osoohshhhsshhhshooso.", "..osshsxessssexshsso..", "...oShssessssesshSo...",
+  "....oossssSSssssoo....", ".....oSsssrrsssSo.....", "......ooSssssSoo......",
 ];
-const SIDE = [
-  "......ooo.oo..........", ".....oiihoiio.........", "....ohiiiHiiHoo.......", "...ohHiHHHHiHHHo......", "..ohHHHHHHHHHHHHo.....", "..ohHHiHHHHHHHHHo.....",
-  "..ohggggggggggGtTo....", "..ohHhhHHHhHhHhtto....", "..ohHHHhhHhhsHhsoo....", "..ohhHHHhHhssssHho....", "...ohhHHhsssexsso.....", "...oohhhSsssessso.....",
-  "....ooohSrsssssSo.....", "..ogGoooSSsssSSo......", ".otTgouuyySSSyyo......", ".ottoyyyyyyyyyYo......", ".ottoYYyyyyyyYYo......", ".oggonYYYyyYYno.......",
-  ".obbonNNNnnNcno.......", ".obdonNmNNnNcYo.......", ".obdonNmNNnNcno.......", ".obBonNNNNnBgBo.......", "..ooonNNSssnNno.......", "....onNNssnNNno.......", "....onNNnnnNNno.......",
+const BACK_HEAD = [
+  ...CROWN, "....oHHhHHHHhHHHho....", ".oo.oHhHHHhHHHhHho.oo.", ".osooHHHhHHHhHHhhooso.", "..osshHhHHhHHhHhhsso..", "...oShhHhHHhHhhhhSo...",
+  "....oohhHhhHhhhhoo....", ".....oohhhhhhhhoo.....", ".......ooShSSoo.......",
+];
+const SIDE_HEAD = [
+  ".......oooooo.........", ".....ooHiiHHhoo.......", "....oHiiHHiHHHHo......", "...oHiHHHHHiHHHHo.....", "...oHHHHiHHHHHHho.....", "...oHHhHHHHHhHhho.....",
+  "...oHHoohHHhsshso.....", "...oHHosohhsshhho.....", "...ohHhosSsssxeso.....", "...ohhhhoSsssseso.....", "....ohhhhSsssssso.....",
+  ".....oohSssssrro......", ".......ooSSssssoo.....",
+];
+const FRONT_BODY = [
+  ".......ooSssSoo.......", ".....oommcSscNNoo.....", "....ommdNmccNNNNno....", "...omNnmbdNNNNnnNno...", "...occomNbdNNNnocCo...", "...occomNNbdNNnocCo...",
+  "...odbomNNNbdNnobBo...", "...odbobbbggbbBobBo...", "...ossoBBBggBBBosSo...", "....oomNNmNNnNNnoo....", ".....omNNnNNnNNno.....", ".....onnonnnnonno.....",
+];
+const BACK_BODY = [
+  "......ooNmmNNNoo......", ".....oomNNNNNNNoo.....", "....ommNNNNNNdNNno....", "...omNnmNNNNdbnnNno...", "...occomNNNdbNnocCo...", "...occomNNdbNNnocCo...",
+  "...odbomNdbNNNnobBo...", "...odbobbbbbbbBobBo...", "...ossoBBBBBBBBosSo...", "....oomNNmNNnNNnoo....", ".....omNNnNNnNNno.....", ".....onnonnnnonno.....",
+];
+const SIDE_BODY = [
+  ".......ooSSsoo........", "......omNNcccNo.......", ".....omNNNNNNcno......", ".....omNNNNNNNno......", ".....omNNNNNNNno......", ".....omNNNNNNNno......",
+  ".....omNNNNNNNno......", ".....obbbbbbbgBo......", ".....oBBBBBBBgBo......", "....omNNmNNnNNno......", "....omNNnNNnNNno......", "....onnonnnnonno......",
 ];
 
 type View = "down" | "up" | "right";
-const VIEW: Record<View, readonly string[]> = { down: FRONT, up: BACK, right: SIDE };
+const HEADS: Record<View, readonly string[]> = { down: FRONT_HEAD, up: BACK_HEAD, right: SIDE_HEAD };
+const BODIES: Record<View, readonly string[]> = { down: FRONT_BODY, up: BACK_BODY, right: SIDE_BODY };
 export const FRAMES = ["idle", "breath", "blink", "walk0", "walk1", "walk2", "walk3", "windup", "swing", "hurt", "cheer"] as const;
 export type FrameName = (typeof FRAMES)[number];
+const P = (c: string): RGB => PAL[c]!;
 
-function legs(g: Surface, view: View, f: FrameName, y: number): void {
-  const P = (c: string): RGB => PAL[c]!;
-  const leg = (x: number, lift: number, front: boolean) => {
-    g.rect(x, y - lift, 3, 3, P(front ? "q" : "Q")); g.rect(x - 1, y - lift, 1, 3, P("o")); g.rect(x + 3, y - lift, 1, 3, P("o"));
-    g.rect(x - 1, y + 3 - lift, 5, 3, P("o")); g.rect(x, y + 2 - lift, 3, 3, P("b")); g.rect(x, y + 4 - lift, 3, 1, P("B")); g.set(x, y + 2 - lift, P("d"));
+/** Trousers and tall boots. A lifted foot bends the leg; the other one always stands on GROUND. */
+function legs(g: Surface, view: View, f: FrameName, x0: number): void {
+  const leg = (x: number, lift: number, near: boolean) => {
+    const boot = GROUND - 5 - lift, toe = view === "right" ? 1 : 0;
+    g.rect(x - 1, HIP, 5, boot - HIP, P("o")); g.rect(x, HIP, 3, boot - HIP, P(near ? "q" : "Q"));
+    g.rect(x - 1, boot, 5, 6, P("o")); g.rect(x + 3, boot + 3, 1 + toe, 3, P("o"));
+    g.rect(x, boot, 3, 5, P(near ? "b" : "B")); g.rect(x, boot, 3, 1, P(near ? "d" : "b"));
+    if (toe) g.rect(x + 3, boot + 3, 1, 2, P(near ? "b" : "B"));
+    g.rect(x, boot + 4, 3 + toe, 1, P("B")); if (near) g.set(x, boot + 2, P("d"));
   };
   if (view === "right") {
-    const s = f === "walk0" ? [3, -3, 0, 1] : f === "walk1" ? [1, -1, 1, 0] : f === "walk2" ? [-3, 3, 1, 0] : f === "walk3" ? [-1, 1, 0, 1] : f === "windup" || f === "swing" ? [3, -2, 0, 0] : [1, -1, 0, 0];
-    leg(8 + s[1]!, s[3]!, false); leg(8 + s[0]!, s[2]!, true);
+    const [near, far, nearLift, farLift] = f === "walk0" ? [3, -3, 0, 1] : f === "walk1" ? [1, -1, 0, 2] : f === "walk2" ? [-3, 3, 1, 0] : f === "walk3" ? [-1, 1, 2, 0] : f === "windup" || f === "swing" ? [3, -2, 0, 0] : [1, -1, 0, 0];
+    leg(x0 + 8 + far!, farLift!, false); leg(x0 + 8 + near!, nearLift!, true);
   } else {
     const l = f === "walk0" ? 2 : f === "walk1" ? 1 : 0, r = f === "walk2" ? 2 : f === "walk3" ? 1 : 0, wide = f === "windup" || f === "swing" || f === "cheer" ? 1 : 0;
-    leg(6 - wide, l, true); leg(11 + wide, r, true);
+    leg(x0 + 6 - wide, l, true); leg(x0 + 13 + wide, r, true);
   }
 }
 
-/** The mantle ends in leaf points. */
-function hem(g: Surface, view: View, x0: number, y0: number): void {
-  const P = (c: string): RGB => PAL[c]!, xs = view === "right" ? [6, 9, 12] : view === "up" ? [5, 8, 11, 14] : [5, 8, 11, 14];
-  xs.forEach((x, i) => {
-    g.rect(x0 + x - 1, y0 + 23, 4, 4, P("o"));
-    g.rect(x0 + x, y0 + 22, 3, 3, P(i % 2 ? "p" : "P")); g.set(x0 + x + 1, y0 + 25, P(i % 2 ? "P" : "l")); g.set(x0 + x, y0 + 22, P("l"));
-  });
+/** Round shield of oak with a bronze rim and a pale leaf. `sx` narrows it when seen from the side. */
+function shield(g: Surface, cx: number, cy: number, sx = 1, inside = false): void {
+  const r = 5;
+  for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
+    const d = Math.hypot(x / sx, y);
+    if (d > r + 0.4) continue;
+    g.set(cx + x, cy + y, P(d > r - 0.6 ? "o" : d > r - 1.7 ? (x + y < 0 ? "g" : "G") : inside ? "B" : x + y < 0 ? "d" : "b"));
+  }
+  if (inside) return;
+  if (sx < 1) { g.rect(cx, cy - 1, 1, 3, P("c")); return; }
+  g.rect(cx, cy - 2, 1, 5, P("c")); g.rect(cx - 1, cy - 1, 1, 2, P("c")); g.rect(cx + 1, cy - 1, 1, 2, P("C"));
 }
-/** Shield on the arm, sword over the shoulder. */
-function gear(g: Surface, view: View, f: FrameName, x0: number, y0: number): void {
-  const P = (c: string): RGB => PAL[c]!, armed = f === "windup" || f === "swing" || f === "cheer";
-  if (view === "down") {
-    if (!armed) hilt(g, x0 + 1, y0 + 13, 1);
-    buckler(g, x0 + 16, y0 + 20, 4);
-  } else if (view === "right") { if (!armed) hilt(g, x0 + 3, y0 + 12, 1); }
-  else g.rect(x0 + 9, y0 + 18, 2, 2, P("g"));
-}
-function buckler(g: Surface, cx: number, cy: number, r: number): void {
-  const P = (c: string): RGB => PAL[c]!;
-  for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const d = Math.hypot(x, y); if (d > r + 0.4) continue; g.set(cx + x, cy + y, P(d > r - 0.6 ? "o" : d > r - 1.7 ? (x + y < 0 ? "u" : "g") : x + y < 0 ? "m" : "N")); }
-  g.set(cx, cy - 1, P("T")); g.set(cx - 1, cy, P("t")); g.set(cx, cy, P("x")); g.set(cx + 1, cy, P("t")); g.set(cx, cy + 1, P("t"));
-}
-/** Crescent guard, bound grip and a lit pommel. */
+
+/** Crescent guard, bound grip and a lit pommel, over the shoulder. d: which way it leans. */
 function hilt(g: Surface, x: number, y: number, d: 1 | -1): void {
-  const P = (c: string): RGB => PAL[c]!;
-  for (let i = 0; i < 5; i++) { g.rect(x - i * d - 1, y - i - 1, 3, 3, P("o")); }
+  for (let i = 0; i < 5; i++) g.rect(x - i * d - 1, y - i - 1, 3, 3, P("o"));
   for (let i = 0; i < 4; i++) g.set(x - i * d, y - i, P(i % 2 ? "d" : "b"));
-  g.set(x - 4 * d, y - 4, P("T")); g.set(x + 2 * d, y - 1, P("g")); g.set(x + d, y, P("u")); g.set(x, y + 1, P("g")); g.set(x - d, y + 2, P("g"));
+  g.set(x - 4 * d, y - 4, P("T")); g.set(x + 2 * d, y - 1, P("g")); g.set(x + d, y, P("g")); g.set(x, y + 1, P("g")); g.set(x - d, y + 2, P("G"));
 }
-/** What hangs on the back, over the wings: the sheathed sword and the shield. */
-export function paintBackGear(): Surface {
-  const g = new Surface(HERO_W, HERO_H), P = (c: string): RGB => PAL[c]!;
-  for (let i = 0; i < 15; i++) g.rect(6 + i * 0.7, 23 + i, 4, 3, P("o"));
-  for (let i = 0; i < 14; i++) { g.rect(7 + i * 0.7, 24 + i, 2, 1, P(i % 5 === 1 ? "g" : i % 2 ? "b" : "B")); }
-  hilt(g, 7, 22, 1); buckler(g, 13, 29, 5);
-  return g;
-}
-/** Pointed ears. */
-function ears(g: Surface, view: View, x0: number, y0: number): void {
-  const P = (c: string): RGB => PAL[c]!;
-  const ear = (x: number, d: 1 | -1) => { for (let k = 0; k < 4; k++) { g.rect(x0 + x + d * k, y0 + 10 - k, 1, 4 - Math.floor(k / 2), P("o")); if (k < 3) g.rect(x0 + x + d * k, y0 + 11 - k, 1, Math.max(1, 2 - (k >> 1)), P(k ? "s" : "S")); } };
-  if (view === "right") ear(5, -1); else { ear(2, -1); ear(17, 1); }
+/** The scabbard across his back, from the sword shoulder to the opposite hip. */
+function scabbard(g: Surface, x0: number, y0: number): void {
+  for (let i = 0; i < 9; i++) g.rect(x0 + 14 - i, y0 + 2 + i, 3, 2, P("o"));
+  for (let i = 0; i < 8; i++) g.rect(x0 + 14 - i, y0 + 3 + i, 2, 1, P(i === 0 || i === 7 ? "g" : i % 2 ? "b" : "d"));
 }
 
-const WING = { o: hex("#5a6fc0"), a: hex("#8fd8f0"), b: hex("#b9b4ff"), c: hex("#f3c8ff"), v: hex("#ffffff") };
-/** Glass wings, drawn apart from the body so they can beat on their own. f: 0 open, 1 half, 2 folded. */
-export function paintWings(view: View, f: 0 | 1 | 2): Surface {
-  const g = new Surface(48, 40), beat = [1, 0.78, 0.5][f]!;
-  const wing = (rootX: number, rootY: number, ang: number, len: number, wide: number, side: number) => {
-    for (let y = 0; y < 40; y++) for (let x = 0; x < 48; x++) {
-      const dx = (x - rootX) * side / beat, dy = y - rootY, u = (dx * Math.cos(ang) + dy * Math.sin(ang)) / len, w = (-dx * Math.sin(ang) + dy * Math.cos(ang)) / wide;
-      if (u < 0 || u > 1) continue;
-      const half = Math.sin(Math.PI * Math.min(1, u * 0.86 + 0.06)) ** 0.75, k = Math.abs(w) / half;
-      if (k > 1) continue;
-      const vein = Math.abs(w) < 0.07 || Math.abs(Math.abs(w) - u * 0.42) < 0.05;
-      if (k > 0.8 || u > 0.95) g.set(x, y, WING.o, 0.95); else g.set(x, y, vein ? WING.v : u > 0.62 ? WING.c : w < 0 ? WING.a : WING.b, vein ? 0.85 : 0.68);
-    }
-  };
-  for (const s of view === "right" ? [-1] : [-1, 1]) {
-    const x = view === "right" ? 21 : 24 + s * 3;
-    wing(x, 24, 0.5, 11, 4.6, s); wing(x, 23, -0.66, 19, 6.6, s);
+/** Linen sleeve, leather bracer and hand, from shoulder to hand (top-left corners of a 3px brush). */
+function arm(g: Surface, x1: number, y1: number, x2: number, y2: number): void {
+  const n = Math.max(1, Math.abs(x2 - x1), Math.abs(y2 - y1));
+  const at = (k: number) => [Math.round(x1 + ((x2 - x1) * k) / n), Math.round(y1 + ((y2 - y1) * k) / n)] as const;
+  for (let k = 0; k <= n; k++) { const [x, y] = at(k); g.rect(x - 1, y - 1, 5, 5, P("o")); }
+  for (let k = 0; k <= n; k++) {
+    const [x, y] = at(k), q = k / n, tone = q > 0.85 ? "sS" : q > 0.5 ? "db" : q > 0.2 ? "cC" : "Nn";
+    g.rect(x, y, 3, 3, P(tone[0]!)); g.rect(x + 2, y, 1, 3, P(tone[1]!));
   }
-  return g;
 }
 
 export function paintHero(view: View, f: FrameName): Surface {
   const g = new Surface(HERO_W, HERO_H);
-  const src = VIEW[view].map((r) => r.padEnd(22, "."));
-  const bob = f === "walk1" || f === "walk3" ? -1 : 0;
-  const x0 = 2 + (f === "hurt" ? -1 : f === "swing" && view === "right" ? 2 : 0), y0 = 4 + TOP;
-  legs(g, view, f, y0 + 24);
-  const torso = src.slice(13), head = src.slice(0, 13);
-  const swing = f === "walk0" ? 1 : f === "walk2" ? -1 : 0;
-  // torso first, arms sway one pixel in opposition to the legs
-  torso.forEach((r, j) => [...r].forEach((c, i) => {
+  const armed = f === "windup" || f === "swing" || f === "cheer";
+  const x0 = X0 + (f === "hurt" ? -1 : f === "swing" && view === "right" ? 1 : 0);
+  const bob = f === "walk1" || f === "walk3" ? -1 : 0, dip = f === "breath" || f === "hurt" ? 1 : 0;
+  const sway = f === "walk0" ? 1 : f === "walk2" ? -1 : 0, ty = TORSO + bob, hy = HEAD + bob + dip;
+
+  if (view === "up") shield(g, x0 + 4, ty + 7 - sway, 1, true); // on the far side of his arm
+  legs(g, view, f, x0);
+  if (view === "right" && !armed) hilt(g, x0 + 4, ty + 1, 1);
+
+  // the sword arm is redrawn on its own when he strikes, so its resting version is left out
+  BODIES[view].forEach((r, j) => [...r].forEach((c, i) => {
     if (c === ".") return;
-    const left = i <= 3 && j >= 5, right = i >= 15 && j >= 5;
-    const dy = view === "right" ? 0 : left ? swing : right ? -swing : 0;
-    if (dy && !(dy < 0 && j > 9)) g.set(x0 + i, y0 + 13 + j + bob, PAL[c]!); // keeps the sleeve joined to the coat
-    g.set(x0 + i, y0 + 13 + j + bob + dy, PAL[c]!);
+    const left = view !== "right" && j >= 3 && i <= 5, right = view !== "right" && j >= 3 && i >= 16;
+    if (armed && (view === "down" ? left : right)) return;
+    g.set(x0 + i, ty + j + (left ? sway : right ? -sway : 0), P(c));
   }));
-  const dip = f === "breath" ? 1 : f === "hurt" ? 1 : 0;
-  head.forEach((r, j) => [...r].forEach((c, i) => {
-    if (c === ".") return;
-    let k = c;
-    if (view !== "up" && (f === "blink" || f === "hurt" || f === "cheer") && (c === "e" || (c === "x" && j > 8))) k = f === "cheer" ? (j === 10 ? "e" : "s") : j === 11 ? "e" : "s";
-    g.set(x0 + i, y0 + j + bob + dip, PAL[k]!);
-  }));
-  const P = (c: string): RGB => PAL[c]!;
-  /** A sleeve from the shoulder to a hand, drawn over the coat. */
-  const arm = (x1: number, y1: number, x2: number, y2: number) => {
-    const n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1));
-    const at = (k: number) => [Math.round(x0 + x1 + ((x2 - x1) * k) / n), Math.round(y0 + y1 + ((y2 - y1) * k) / n)] as const;
-    for (let k = 0; k <= n; k++) { const [x, y] = at(k); g.rect(x - 1, y - 1, 5, 5, P("o")); }
-    for (let k = 0; k <= n; k++) { const [x, y] = at(k); g.rect(x, y, 3, 3, P(k >= n - 1 ? "s" : "N")); if (k < n - 1) g.set(x + 2, y + 2, P("n")); }
-  };
+  if (view === "up") scabbard(g, x0, ty);
+
+  HEADS[view].forEach((r, j) => [...r].forEach((c, i) => { if (c !== ".") g.set(x0 + i, hy + j, P(c)); }));
+  if (view !== "up" && (f === "blink" || f === "hurt" || f === "cheer")) {
+    const lid = f === "cheer" ? 8 : 9;
+    [...HEADS[view][8]!].forEach((c, i) => { if (c === "x" || c === "e") for (const j of [8, 9]) g.set(x0 + i, hy + j, P(j === lid ? "e" : "s")); });
+  }
+
   if (view === "down") {
-    if (f === "cheer") arm(15, 18, 18, 8);
-    if (f === "windup") arm(15, 18, 18, 13);
-    if (f === "swing") arm(14, 18, 6, 23);
+    if (!armed) hilt(g, x0 + 3, ty + 1, 1);
+    shield(g, x0 + 17, ty + 7 - sway);
+    if (f === "windup") arm(g, x0 + 3, ty + 3, x0 + 8, ty + 6);
+    if (f === "swing") arm(g, x0 + 3, ty + 3, x0 + 8, ty + 8);
+    if (f === "cheer") arm(g, x0 + 3, ty + 2, x0, HEAD + 4);
   } else if (view === "up") {
-    if (f === "windup") arm(15, 17, 18, 13);
-    if (f === "swing") arm(15, 17, 16, 9);
-  } else if (f === "windup") arm(8, 17, 3, 20);
-  hem(g, view, x0, y0 + bob);
-  gear(g, view, f, x0, y0 + bob);
-  ears(g, view, x0, y0 + bob + dip);
-  if (f === "swing" && view === "right") { g.rect(x0 + 13, y0 + 16, 5, 4, PAL["o"]!); g.rect(x0 + 12, y0 + 17, 4, 2, PAL["N"]!); g.rect(x0 + 16, y0 + 17, 2, 2, PAL["s"]!); }
+    if (!armed) hilt(g, x0 + 18, ty + 1, -1);
+    if (f === "windup") arm(g, x0 + 15, ty + 3, x0 + 18, ty - 2);
+    if (f === "swing" || f === "cheer") arm(g, x0 + 15, ty + 3, x0 + 17, ty - 8);
+  } else {
+    shield(g, x0 + 16, ty + 6, 0.55);
+    if (f === "windup") arm(g, x0 + 8, ty + 3, x0 + 4, ty + 6);
+    else if (f === "swing") arm(g, x0 + 8, ty + 3, x0 + 12, ty + 6);
+    else if (f === "cheer") arm(g, x0 + 8, ty + 3, x0 + 12, ty - 5);
+    else arm(g, x0 + 8, ty + 3, x0 + 8 - sway * 3, ty + 8 - Math.abs(sway));
+  }
   return g;
 }
 
-/** left is the right view mirrored; the lantern pack stays on the back either way. */
+/** left is the right view mirrored. */
 export function heroFrames(): { name: string; s: Surface }[] {
   const out: { name: string; s: Surface }[] = [];
   for (const f of FRAMES) for (const v of ["down", "up", "right"] as const) {
     const s = paintHero(v, f);
     out.push({ name: `hero-${v}-${f}`, s });
     if (v === "right") { const l = new Surface(HERO_W, HERO_H); l.blit(s, 0, 0, true); out.push({ name: `hero-left-${f}`, s: l }); }
-  }
-  out.push({ name: "gear-up", s: paintBackGear() });
-  for (const v of ["down", "up", "right"] as const) for (const f of [0, 1, 2] as const) {
-    const s = paintWings(v, f); out.push({ name: `wings-${v}-${f}`, s });
-    if (v === "right") { const l = new Surface(48, 40); l.blit(s, 0, 0, true); out.push({ name: `wings-left-${f}`, s: l }); }
   }
   return out;
 }

@@ -18,9 +18,14 @@ describe("painted atlases", () => {
   it("paints every object of the Clareira asleep and awake", () => {
     for (const n of ["origin", "tree0", "tree1", "tree2", "tree3", "rockA", "rockB", "rockC", "sign", "log", "fg", "bush"]) for (const s of [0, 1]) expect(clearing).toHaveProperty([`${n}@${s}`]);
   });
-  it("gives every hero direction its wings, and the back view its sheathed blade", () => {
-    for (const d of ["down", "up", "left", "right"]) for (const f of [0, 1, 2]) expect(hero).toHaveProperty([`wings-${d}-${f}`]);
-    expect(hero).toHaveProperty(["gear-up"]);
+  it("keeps the wingless elf grounded in all 44 poses", () => {
+    expect(Object.keys(hero)).toHaveLength(44);
+    for (const { s } of heroFrames()) {
+      const row = 26 * 4;
+      const opaque = (value: number, i: number) => i % 4 === 3 && value > 0;
+      expect(s.data.subarray(39 * row, 40 * row).some(opaque)).toBe(true);
+      expect(s.data.subarray(40 * row).some(opaque)).toBe(false);
+    }
   });
   it.each([["forest", forest, ["stone", "tree0", "bush", "over"]], ["forge", forge, ["furnace", "altar", "lake0"]], ["temple", temple, ["vision", "stars", "rings0", "over"]], ["summit", summit, ["dome", "blossom"]]] as const)("paints the landmarks of the %s as found and restored", (_n, cells, names) => {
     const keys = Object.keys(cells).map((k) => k.replace(/!$/, ""));
