@@ -31,7 +31,7 @@ A tese do site é a mesma da spec: **a interface é a prova**. Quem visita não 
 ## 5. Regra de confidencialidade (decidida por Leandro em 2026-12-18)
 **Métricas sim, nomes não.**
 - Pode: "−90% no custo mensal de um agente de cobrança (≈ US$ 9.000 → US$ 900, jul–ago/2026)", "762 atendimentos com mensagens em set/2026" (mede volume, não conversão), stack, tipo de problema.
-- Não pode: nomes de agentes (Valentina, Fátima), nomes de sistemas internos (Hyperflow, Torre de Controle, Sentinela etc.), clientes, prompts de produção, telas reais.
+- Não pode: nomes de agentes ([interno], Fátima), nomes de sistemas internos ([interno], [interno], [interno] etc.), clientes, prompts de produção, telas reais.
 - Empresa pode ser citada no cargo (Finza; atuação em Finza e Blips) — já é pública no LinkedIn/CV.
 
 ## 6. Conteúdo (seleção a partir do inventário)
@@ -55,6 +55,6 @@ FINSTREAM (NASA 2025, **Premiado** — menção honrosa), LAMAU/AACD (**Hardware
 
 ## 7. Pendências que dependem do Leandro
 1. **CV em PDF novo** — usar o antigo como placeholder até chegar.
-2. Vídeo do avatar (antigo "Valentina"): confirmar se o áudio/arte cita o nome; se citar, sai da vitrine (regra §5).
+2. Vídeo do avatar (antigo "[interno]"): confirmar se o áudio/arte cita o nome; se citar, sai da vitrine (regra §5).
 3. Período exato e resultados extras do trabalho na Blips além dos já públicos (pode consultar o Codex dele).
 4. Forma curta do nome no header.

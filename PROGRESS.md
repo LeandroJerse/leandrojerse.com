@@ -24,7 +24,7 @@
 | Ativo | Origem | Destino no site novo |
 |---|---|---|
 | `tcc-deteccao-yolo.mp4` (6,4 MB) + `tcc-deteccao-yolo.png` (poster) | antigo/assets | Comparador TCC (preview mudo) |
-| `valentina-apresentacao.mp4` (22,7 MB) + `valentina-poster.jpg` | antigo/assets | Vitrine, **condicional** (pendência: nome no vídeo) — renomear arquivo para `avatar-agente-cobranca.mp4` |
+| `[interno]-apresentacao.mp4` (22,7 MB) + `[interno]-poster.jpg` | antigo/assets | Vitrine, **condicional** (pendência: nome no vídeo) — renomear arquivo para `avatar-agente-cobranca.mp4` |
 | `curriculo-leandro-marques.pdf` | antigo/assets | placeholder até CV novo |
 | `leandro-portrait.png`, `leandro.png`, `leandro-about.png` | antigo/assets | foto (hero/sobre) — escolher 1, otimizar para AVIF/WebP |
 | `esp32-dev-board.jpg` (CC BY-SA 4.0), `campiufu.jpg` (CC BY-SA 3.0), `ocean-color...jpg` (domínio público), `swot-payload.jpg`, `tadaridade.png` | antigo/assets + `credits.json` | cards Lab; **manter créditos** no rodapé |
@@ -39,7 +39,7 @@
 |---|---|---|---|
 | 1 | LinkedIn `in/leandro-marques-b377a6271` | `in/leandro-jerse` (informado por Leandro) | usar o novo |
 | 2 | Nome "Leandro Marques" | "Leandro Marques Gontijo Jersé" (Leandro) | nome completo; curto "Leandro Jersé" (proposta) |
-| 3 | Agentes "Valentina" e "Fátima", Hyperflow, Torre de Controle | Regra "métricas sim, nomes não" (Leandro) | remover nomes; manter −90% e 762 |
+| 3 | Agentes "[interno]" e "Fátima", [interno], [interno] | Regra "métricas sim, nomes não" (Leandro) | remover nomes; manter −90% e 762 |
 | 4 | TCC: "7 pipelines comparados" | `visem-sperm-tracking` (commits até 2026-12-17): 9 sistemas; melhor F1 0,7248 Faster R-CNN / 0,7185 YOLO11s; apresentação `tcc-deteccao-individuos` cita 7 | usar **9** (mais recente); confirmar com Leandro |
 | 5 | Sem Gaiapus, harness, StylAI, Comando, VR-CG, Sumô | presentes no inventário | adicionar |
 | 6 | Gaiapus papel incerto | "líder técnico" (Leandro) | usar |

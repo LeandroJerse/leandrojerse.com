@@ -14,7 +14,7 @@
 - TS strict, sem `any`. Identificadores/comentários em inglês; copy em PT-BR, sentence case, voz ativa.
 - Proibido: Inter/Roboto/Arial; gradiente roxo-azul; eyebrow ALL-CAPS; palavra destacada em headline; cards aninhados; "→" automático.
 - 5 tokens `oklch()` (`bg surface ink muted signal`) × temas `lab` (padrão), `editorial`, `crt` — valores exatos de DESIGN.md §2.
-- Confidencialidade: nunca "Valentina", "Fátima", "Hyperflow", "Torre de Controle", "Sentinela" em `src/` ou `public/`.
+- Confidencialidade: nunca "[interno]", "Fátima", "[interno]", "[interno]", "[interno]" em `src/` ou `public/`.
 - `prefers-reduced-motion` respeitado em CSS e `<MotionConfig reducedMotion="user">`.
 - Zero scroll horizontal em 375px.
 - Build: `bun run build` sem erros ao fim da fase; `bun run test` verde.
