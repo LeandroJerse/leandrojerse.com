@@ -1,18 +1,17 @@
 /**
- * Five linked rooms (DESIGN.md §9). One char per 16px tile, 20 x 12 per room.
+ * Five linked rooms (DESIGN.md §10). One char per 24px tile, 20 x 12 per room.
  * Shared legend: "#" wall (tree, stone or cliff by theme), "." floor, ":" path, "," tall grass (walkable, cuttable),
- * "b" bush (blocks until cut), "~" water or lava, "=" bridge, "*" flowers, "u" stump, "r" rock, "a" anvil,
- * "i" torch, "c" campfire, "n" column, "k" sky, "G" gate (blocks until the story opens it), "@" spawn.
- * Place chars: U UFU sign, N noise stone, A forge altar, F forge hall, V vision altar, S stars altar, B chest, P contact sign.
+ * "b" bush (blocks until cut), "~" water or lava, "=" bridge or walkway, "*" flowers, "u" stump, "r" rock, "a" anvil,
+ * "m" gear and ruins, "i" torch, "c" campfire, "n" column, "k" sky, "G" gate (blocks until the story opens it), "@" spawn.
+ * Place chars: T ancestral tree, U UFU sign, N noise stone, A forge altar, F forge hall, V vision altar, S stars altar, B chest, P contact sign.
  */
 export const MAP_W = 20;
 export const MAP_H = 12;
-export const TILE = 16;
 
 export type RoomId = 1 | 2 | 3 | 4 | 5;
 export const ROOM_IDS: readonly RoomId[] = [1, 2, 3, 4, 5];
 export type Side = "north" | "south" | "east" | "west";
-export type LocationId = "ufu" | "noise" | "forge" | "temple" | "tower" | "chest" | "sign";
+export type LocationId = "tree" | "ufu" | "noise" | "forge" | "temple" | "tower" | "chest" | "sign";
 export interface Point { x: number; y: number }
 export interface Location {
   id: LocationId;
@@ -35,10 +34,12 @@ export interface RoomDef {
   gate?: Side;
 }
 
-const OWNER: Record<string, LocationId> = { U: "ufu", N: "noise", A: "forge", F: "forge", V: "temple", S: "tower", B: "chest", P: "sign" };
-const SOLID = new Set(["#", "~", "b", "u", "r", "a", "i", "c", "n", "k", ...Object.keys(OWNER)]);
+const OWNER: Record<string, LocationId> = { T: "tree", U: "ufu", N: "noise", A: "forge", F: "forge", V: "temple", S: "tower", B: "chest", P: "sign" };
+const SOLID = new Set(["#", "~", "b", "u", "r", "a", "i", "c", "n", "k", "m", ...Object.keys(OWNER)]);
 
 const around = (x: number, y: number): Point[] => [{ x, y: y + 1 }, { x, y: y - 1 }, { x: x - 1, y }, { x: x + 1, y }];
+/** Tiles below and beside a place `w` tiles wide whose lowest row is y. */
+const beside = (x: number, y: number, w: number): Point[] => [...Array.from({ length: w }, (_, i) => ({ x: x + i, y: y + 1 })), { x: x - 1, y }, { x: x + w, y }];
 
 export const ROOMS: Record<RoomId, RoomDef> = {
   1: {
@@ -46,21 +47,24 @@ export const ROOMS: Record<RoomId, RoomDef> = {
     name: "Clareira",
     rows: [
       "####################",
-      "##**..##....##..*###",
-      "#..u.......,,....r##",
-      "#.,,..:::::::......#",
-      "#.....:.....:..,,..#",
-      "#.U...:..c..:.....##",
-      "#.....:.....::::::::",
-      "#..,,.:..@..:......#",
-      "#.b...:::::::..b...#",
-      "#*....,,...r....,,.#",
-      "##..u......**...####",
+      "####################",
+      "####################",
+      "#...#...TTT.....#..#",
+      "##......TTT.......##",
+      "#.....TTTTTTT..r...#",
+      "#...r.........,,,...",
+      "#..U......,....,...#",
+      "#....mm.c.@......,.#",
+      "#.r......,,...,,.b.#",
+      "##.b.,,.....uuu...##",
       "####################",
     ],
-    spawn: { x: 9, y: 7 },
+    spawn: { x: 10, y: 8 },
     exits: { east: 2 },
-    locations: [{ id: "ufu", name: "Placa da UFU", rect: { x: 2, y: 5, w: 1, h: 1 }, approach: around(2, 5) }],
+    locations: [
+      { id: "tree", name: "Árvore das Origens", rect: { x: 8, y: 3, w: 3, h: 3 }, approach: [7, 8, 9, 10, 11].map((x) => ({ x, y: 6 })) },
+      { id: "ufu", name: "Placa da UFU", rect: { x: 3, y: 7, w: 1, h: 1 }, approach: around(3, 7) },
+    ],
     monsters: [],
   },
   2: {
@@ -68,23 +72,23 @@ export const ROOMS: Record<RoomId, RoomDef> = {
     name: "Bosque do Ruído",
     rows: [
       "####################",
-      "###,,,###,,,,###,,##",
-      "##,,N,,,##,,,,,,,,##",
-      "##,,,,,,,#,,b,,,,,,#",
-      "####,,######,,######",
-      "#...,,b,,,,,,b,,,,,#",
-      "....,,b,,,,,,b,,,,G.",
-      "#...,,b,,,,,,b,,,,,#",
-      "####,,######,,######",
-      "##,,,,,,,#,,,,,b,,##",
-      "###,,,,,,,,,,,,,,###",
       "####################",
+      "####################",
+      "#####NN.###~~###.###",
+      "##.b.NN..,.~~..,,.##",
+      "#..,,......~~..,,..#",
+      "....,.....b==.....G.",
+      "#..,......~~...,..b#",
+      "#..r.,,..~~..,,..r.#",
+      "##..,,,..~~.,,,.b.##",
+      "##.b.,...~~..,...###",
+      "#########~~#########",
     ],
     spawn: { x: 1, y: 6 },
     exits: { west: 1, east: 3 },
     gate: "east",
-    locations: [{ id: "noise", name: "Pedra do Ruído", rect: { x: 4, y: 2, w: 1, h: 1 }, approach: around(4, 2) }],
-    monsters: [{ x: 9, y: 6, boss: true }, { x: 16, y: 6, boss: true }, { x: 6, y: 10 }],
+    locations: [{ id: "noise", name: "Pedra do Ruído", rect: { x: 5, y: 3, w: 2, h: 2 }, approach: beside(5, 4, 2) }],
+    monsters: [{ x: 8, y: 6, boss: true }, { x: 16, y: 6, boss: true }, { x: 3, y: 9 }],
   },
   3: {
     id: 3,
@@ -92,21 +96,21 @@ export const ROOMS: Record<RoomId, RoomDef> = {
     rows: [
       "###############..###",
       "###############GG###",
-      "##FFF.~~~.....:::.##",
-      "#.FFF.~~~....::...~#",
-      "#.FFF..a......:..~~#",
-      "#...i.....i...:...~#",
-      "..............:....#",
-      "#.~~.....::::::....#",
-      "#.~~.....:.A..~~...#",
-      "#.......i.......~~.#",
-      "##....~~......~~..##",
+      "###############..###",
+      "#..FFFFFFF..a......#",
+      "#i.FFFFFFF.i.....i.#",
+      "#..................#",
+      "...................#",
+      "#~~~.......A...a...#",
+      "#~~~~..........~~~~#",
+      "#~~~~~~~====~~~~~~~#",
+      "##~~~~~~====~~~~~~##",
       "####################",
     ],
     spawn: { x: 1, y: 6 },
     exits: { west: 2, north: 4 },
     gate: "north",
-    locations: [{ id: "forge", name: "Altar da Forja", rect: { x: 11, y: 8, w: 1, h: 1 }, approach: around(11, 8) }],
+    locations: [{ id: "forge", name: "Altar da Forja", rect: { x: 11, y: 7, w: 1, h: 1 }, approach: around(11, 7) }],
     monsters: [],
   },
   4: {
@@ -115,25 +119,25 @@ export const ROOMS: Record<RoomId, RoomDef> = {
     rows: [
       "#########..#########",
       "#########GG#########",
-      "#n.n.n.n.:..n.n.n.n#",
-      "#.......::.........#",
-      "#.####..::..####...#",
-      "#.#V#...::..#S#....#",
-      "#.#.#.n.::.n#.#.n..#",
-      "#.....:::::::......#",
-      "#n.n...:...:..n.n..#",
-      "#......:...::::::..#",
-      "#n...n.:...n...::.n#",
+      "#########..#########",
+      "#.n..n...::...n..n.#",
+      "#........::........#",
+      "#...VV...::...SS...#",
+      "#........::........#",
+      "#.n...::::::::...n.#",
+      "#.....::::::::.....#",
+      "#.....::::::::...r.#",
+      "##n..r.......n...###",
       "###############..###",
     ],
     spawn: { x: 15, y: 10 },
     exits: { south: 3, north: 5 },
     gate: "north",
     locations: [
-      { id: "temple", name: "Altar da Visão", rect: { x: 3, y: 5, w: 1, h: 1 }, approach: around(3, 5) },
-      { id: "tower", name: "Altar das Estrelas", rect: { x: 13, y: 5, w: 1, h: 1 }, approach: around(13, 5) },
+      { id: "temple", name: "Altar da Visão", rect: { x: 4, y: 5, w: 2, h: 1 }, approach: beside(4, 5, 2) },
+      { id: "tower", name: "Altar das Estrelas", rect: { x: 14, y: 5, w: 2, h: 1 }, approach: beside(14, 5, 2) },
     ],
-    monsters: [{ x: 4, y: 9 }],
+    monsters: [{ x: 7, y: 9 }],
   },
   5: {
     id: 5,
@@ -142,20 +146,20 @@ export const ROOMS: Record<RoomId, RoomDef> = {
       "kkkkkkkkkkkkkkkkkkkk",
       "kkkkkkkkkkkkkkkkkkkk",
       "kkkkkkkkkkkkkkkkkkkk",
-      "rr#kkkkkkkkkkkkk#rrr",
-      "#r##rr#####rr##r##r#",
-      "#....r........r....#",
-      "#.*....:::::.....*.#",
-      "#..r...:.B.:...r...#",
-      "#......:...:..P....#",
-      "#.r....::.::.....r.#",
-      "##.......::.......##",
-      "#########..#########",
+      "kkkkkkkkkkkkkkkkkkkk",
+      "kk##mmmm......mm##kk",
+      "kk..mmmm..........kk",
+      "k...........*......k",
+      "k....r...BB......r.k",
+      "k.............P....k",
+      "kk...r..........*.kk",
+      "kkkk.....::....kkkkk",
+      "kkkkkkkkk..kkkkkkkkk",
     ],
     spawn: { x: 9, y: 10 },
     exits: { south: 4 },
     locations: [
-      { id: "chest", name: "Baú Dourado", rect: { x: 9, y: 7, w: 1, h: 1 }, approach: around(9, 7) },
+      { id: "chest", name: "Baú Dourado", rect: { x: 9, y: 7, w: 2, h: 1 }, approach: beside(9, 7, 2) },
       { id: "sign", name: "Placa de Contato", rect: { x: 14, y: 8, w: 1, h: 1 }, approach: around(14, 8) },
     ],
     monsters: [],

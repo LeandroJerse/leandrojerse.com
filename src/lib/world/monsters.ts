@@ -47,10 +47,10 @@ export function moveMonster(m: Monster, rand: () => number, hero: Point, occupie
   return { monster: { ...m, x: n.x, y: n.y, dir }, attacked: false };
 }
 
-/** Sword hit from a hero facing `dir`: knockback one tile when free, flash, two hits defeat. */
-export function hitMonster(m: Monster, dir: Dir, now: number): { monster: Monster; defeated: boolean } {
+/** Sword hit from a hero facing `dir`: knockback one tile when free of walls and other creatures, flash, two hits defeat. */
+export function hitMonster(m: Monster, dir: Dir, now: number, occupied: ReadonlySet<string> = new Set()): { monster: Monster; defeated: boolean } {
   const n = { x: m.x + DELTA[dir].x, y: m.y + DELTA[dir].y };
-  const moved = walkable(n.x, n.y) ? n : { x: m.x, y: m.y };
+  const moved = walkable(n.x, n.y) && !occupied.has(`${n.x},${n.y}`) ? n : { x: m.x, y: m.y };
   const hp = m.hp - 1;
   return { monster: { ...m, ...moved, hp, alive: hp > 0, flashUntil: now + 300 }, defeated: hp <= 0 };
 }

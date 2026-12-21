@@ -27,9 +27,11 @@ export default function CommandPalette() {
     }));
     opener.current = from ?? (document.activeElement as HTMLElement | null);
     setQuery(""); setActive(0); setNotice(null); setOpen(true);
+    emit("palette", true); // the world dialog steps aside
   };
   const close = (restoreFocus = true) => {
     setOpen(false);
+    emit("palette", false);
     if (restoreFocus) opener.current?.focus();
   };
 

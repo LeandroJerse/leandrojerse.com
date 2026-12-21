@@ -8,8 +8,10 @@ export interface BusEvents {
   "open-project": string;
   "open-terminal": void;
   "open-palette": HTMLElement | null;
-  /** Total value of gems collected on the overworld. */
-  gems: number;
+  /** Sparks collected in the playable world. */
+  sparks: number;
+  /** The command palette opened or closed. */
+  palette: boolean;
   /** Hero life in half hearts (0–6). */
   life: number;
 }

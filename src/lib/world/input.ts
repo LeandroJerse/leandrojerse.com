@@ -9,6 +9,8 @@ const KEYS: Record<string, Action> = {
   x: "attack", j: "attack",
 };
 
-export function keyToAction(key: string): Action | null {
+/** Modified keys (Ctrl+D, Cmd+A, Alt+Left...) always belong to the browser. */
+export function keyToAction(key: string, mods: { ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean } = {}): Action | null {
+  if (mods.ctrlKey || mods.metaKey || mods.altKey) return null;
   return KEYS[key.toLowerCase()] ?? null;
 }

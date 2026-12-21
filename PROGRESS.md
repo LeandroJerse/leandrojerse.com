@@ -88,3 +88,15 @@
 - História por sala (`story.ts`): slimes 2/2, altar da forja, altares do templo, baú; StylAI agora "co-fundo" (confirmado por Leandro).
 - Testes 154/154; build 0 erros; Playwright: fluxo 1→5 em 1440px, mini-mapa e noite em 375px, sem rolagem horizontal, console limpo.
 - Não verificado no navegador: derrotar os slimes com a espada (coberto por testes de unidade).
+
+## 2026-12-21 — Mundo evolutivo: itens 1 e 2 (Clareira como vertical slice)
+Direção aprovada pelo Leandro (DESIGN.md §10).
+- [x] Item 1: corrida entre IA e troca de sala, objetivos após saltos, temporizadores pendentes, reinício completo, chefes salvos por id, sobreposição e knockback, contagem de coletáveis, atalhos modificados, Ctrl+K sobre diálogo, botão "Ver projetos", header em 768 px.
+- [x] Item 2: Clareira completa (3 estágios, dia/noite), herói novo, primeira dobra, controles de toque, modo expandido.
+- [x] Avaliação do Leandro: Clareira aprovada; salas 2–5 destoavam; herói deveria ser aventureiro/fada com espada sagrada.
+- [x] Item 3: Bosque, Forja, Templo e Cume repintados no padrão da Clareira (dois estados, dia/noite, cura por regiões, portões animados); criaturas novas; herói Guardião com a Espada da Aurora; renderizador antigo removido.
+- [ ] **⏸ Avaliação das salas 2–5 e do herói pelo Leandro.**
+- [ ] Interações de engenharia no Bosque, Forja e Templo. Item 4: mini-mapa ilustrado, mural evolutivo, som por sala.
+- [x] Validação do build em 2026-12-21: 154 testes, 0 erros de tipos; 375, 390, 768, 1440 e 1920 px sem rolagem horizontal; LCP 0,9–1,2 s desktop e 2,2–2,3 s em celular simulado; CLS até 0,03; INP até 104 ms (laboratório, não usuários reais).
+- [x] Currículo: a `main` já publica o PDF revisado, com teste de integridade (branch atualizada por fast-forward).
+- [ ] Biblioteca do Conhecimento e case do Arquivista: proposta em avaliação; nada implementado.

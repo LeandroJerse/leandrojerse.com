@@ -6,7 +6,8 @@
     "dev": "bun --bun astro dev",
     "build": "bun --bun astro check && bun --bun astro build",
     "preview": "bun --bun astro preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "art": "bun tools/art/build.ts"
   },
   "dependencies": {
     "@astrojs/react": "7.1.10",
