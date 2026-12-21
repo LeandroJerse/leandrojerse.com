@@ -220,3 +220,31 @@ Substitui o mapa único do §8. Motor em `src/lib/world/` (salas como dados em `
 - Saídas: chevron dourado pulsante + faixa brilhante na borda; cinza com cadeado enquanto o portão estiver fechado.
 - Nunca trava: chegar a uma sala abre o portão atrás dela; mini-mapa clicável (teclado e toque) pula para qualquer sala; locais de outras salas abrem com um clique.
 - Progresso salvo em `localStorage` (`lj-story-v2`).
+
+## 10. Mundo vivo e evolutivo (direção aprovada em 2026-12-21)
+
+Substitui, onde houver conflito, as seções 5, 6, 8 e 9. Revoga a regra "nenhuma imagem": a arte agora é **pintada offline por código** (`tools/art`, `bun run art`) e publicada como atlas PNG.
+
+**Resolução.** Sala de 480×288 px, tiles de 24 px, grade lógica 20×12. A saída dobra a sala (2×); em telas estreitas a câmera segue o herói. As cinco salas usam o mesmo padrão; a primeira geração (320×192) foi removida em 2026-12-21.
+
+**Herói: o Guardião.** Aventureiro alado da floresta (pedido do Leandro em 2026-12-21, com o espírito de aventura de *Ocarina of Time* como inspiração): tiara com cristal, cachecol carmim, manto de folhas azul-esverdeado, asas de vidro que batem mais rápido ao andar, escudo redondo e a **Espada da Aurora** (guarda em crescente, cristal ciano), cuja luz cresce a cada sala restaurada. Inspiração não é cópia: nada de gorro ou túnica verde, símbolos, fada-guia, espada, mapas ou sons da Nintendo. Vida é luz; o coletável é a centelha.
+
+**Salas 2 a 5.** `render/room.ts` desenha todas; `render/specs.ts` diz o que move e brilha em cada uma. Cada sala é pintada em dois estados (`nome@0` encontrado, `nome@1` restaurado) e cada feito abre uma região irregular do segundo dentro do primeiro. No Cume o céu é uma pintura própria para o dia e outra para a noite, e o mapa de luz só escurece a terra. Só a sala atual é baixada antes de jogar; as outras vêm quando a página fica ociosa.
+
+**Ordem de desenho.** Terreno → objetos e personagens pela linha do chão → ar → primeiro plano → luz → avisos.
+
+**Luz.** Sombras puxam para azul-verde e luzes para amarelo. À noite há um mapa de luz multiplicado, com poças em faixas pontilhadas (sem gradiente liso, sem blur).
+
+| Sala | Paleta-guia | Antes → depois | Interação |
+|---|---|---|---|
+| Clareira das Origens | `#1D5148 #86C04F #E0A53C` | mato na trilha, cipós, brasas → flores, runas, fogueira, animais | tocar a árvore |
+| Bosque do Ruído | `#0F2F3A #5B2A78 #E84FB0 #5FE3E0` | corrupção → cura por regiões | comparar a afirmação da criatura com o registro da pedra |
+| Forja dos Agentes | `#1B1517 #B4622D #FF7A2E` | máquinas fora de ritmo → sincronia, lava canalizada | ajustar contexto e fallbacks (metáfora declarada) |
+| Templo da Visão | `#1F3A7A #EFE6CF #3FB8B0` | lentes desalinhadas → mosaico completo | alinhar lentes até a detecção aparecer |
+| Cume do Futuro | `#1E1B4B #B79AE0 #F6A5A0 #FFD98A` | céu incompleto → constelação | abrir o baú |
+
+**Progresso.** Visitar, ter passagem aberta, resolver e restaurar são fatos separados (`lib/world/story.ts`, save `lj-story-v3`, migra o v2). O estágio visual sai de `restoration(story, sala)`. Efeitos entre salas na Clareira: Bosque traz o segundo coelho, Forja acende lanternas, Cume põe a constelação e o tapete de flores.
+
+**Arquitetura.** `game.ts` tem regras, relógio e loop, sem React; `Overworld.tsx` só monta a interface. Todo temporizador passa por `schedule.ts` e é cancelado ao trocar de sala, reiniciar ou desmontar.
+
+**Primeira dobra.** Nome, especialidade, três números e os dois botões são HTML estático ao lado (≥1280 px) ou acima do mundo. No celular, mapa e controles cabem na mesma tela.
