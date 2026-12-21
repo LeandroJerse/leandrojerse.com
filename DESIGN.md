@@ -8,7 +8,7 @@
 ## 0. Limites de propriedade intelectual
 É uma estética **inspirada** nos RPGs de ação top-down 16-bit, não uma recriação de nenhum jogo específico.
 - Sprites, tiles, ícones e sons são autorais, desenhados em código (matrizes de pixels e Web Audio sintetizado). Nenhum asset, personagem, música, logotipo, fonte de logotipo ou layout de mapa de jogo existente.
-- **Nenhum nome de marca na interface.** "Hyrule" vira **Campo Diurno**, "Rupee" vira **Gema**. O herói é um aventureiro genérico com capuz azul e mochila (não túnica verde com gorro pontudo, sem espada e escudo icônicos).
+- **Nenhum nome de marca na interface.** "Hyrule" vira **Campo Diurno**, "Rupee" vira **Gema**. O protagonista é um elfo original de cabelos castanhos, sem asas.
 - O título "The Legend of Leandro" é escrito na tipografia do site (Pixelify Sans), sem imitar o logotipo de nenhuma série.
 - Corações, baús, placas e caixas de diálogo são convenções do gênero e entram.
 
@@ -227,7 +227,7 @@ Substitui, onde houver conflito, as seções 5, 6, 8 e 9. Revoga a regra "nenhum
 
 **Resolução.** Sala de 480×288 px, tiles de 24 px, grade lógica 20×12. A saída dobra a sala (2×); em telas estreitas a câmera segue o herói. As cinco salas usam o mesmo padrão; a primeira geração (320×192) foi removida em 2026-12-21.
 
-**Herói: o Guardião.** Aventureiro alado da floresta (pedido do Leandro em 2026-12-21, com o espírito de aventura de *Ocarina of Time* como inspiração): tiara com cristal, cachecol carmim, manto de folhas azul-esverdeado, asas de vidro que batem mais rápido ao andar, escudo redondo e a **Espada da Aurora** (guarda em crescente, cristal ciano), cuja luz cresce a cada sala restaurada. Inspiração não é cópia: nada de gorro ou túnica verde, símbolos, fada-guia, espada, mapas ou sons da Nintendo. Vida é luz; o coletável é a centelha.
+**Herói — o Guardião.** Elfo de cabelos castanhos, orelhas pontudas, túnica verde, calça, botas, escudo redondo e Espada da Aurora. Caminha no chão, sem asas ou flutuação. Ao andar, levanta poeira das botas.
 
 **Salas 2 a 5.** `render/room.ts` desenha todas; `render/specs.ts` diz o que move e brilha em cada uma. Cada sala é pintada em dois estados (`nome@0` encontrado, `nome@1` restaurado) e cada feito abre uma região irregular do segundo dentro do primeiro. No Cume o céu é uma pintura própria para o dia e outra para a noite, e o mapa de luz só escurece a terra. Só a sala atual é baixada antes de jogar; as outras vêm quando a página fica ociosa.
 
