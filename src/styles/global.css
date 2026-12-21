@@ -120,7 +120,7 @@
   background: var(--color-dialog); color: var(--color-dialog-ink);
   border-bottom: 3px solid var(--color-gold); box-shadow: 0 3px 0 #2A1E1A;
 }
-.hud :focus-visible, .overworld-band :focus-visible, .pixel-dialog :focus-visible { outline-color: var(--color-gold); }
+.hud :focus-visible, .pixel-dialog :focus-visible { outline-color: var(--color-gold); }
 .hud-btn { white-space: nowrap;
   display: inline-flex; align-items: center; gap: .4rem; min-height: 34px; padding: 0 .65rem;
   font-family: var(--font-display); font-size: 15px; color: var(--color-dialog-ink);
@@ -132,62 +132,120 @@
 .hud-switch { display: inline-flex; border: 2px solid color-mix(in srgb, var(--color-dialog-ink) 70%, transparent); }
 .hud-switch-opt { white-space: nowrap; min-height: 30px; padding: 0 .6rem; font-family: var(--font-display); font-size: 15px; color: var(--color-dialog-ink); }
 .hud-switch-opt[aria-pressed="true"] { background: var(--color-gold); color: #1C2433; }
-.gem { white-space: nowrap; display: inline-flex; align-items: center; gap: .35rem; font-family: var(--font-display); font-size: 16px; color: var(--color-gold); }
-.gem:hover { text-decoration: underline; text-underline-offset: 3px; }
-
-.overworld-band { background: var(--color-dialog); color: var(--color-dialog-ink); border-bottom: 3px solid var(--color-gold); overflow-x: clip; }
-
-/* Stepped double frame around the map: ink, gold, ink. */
-.pixel-frame { box-shadow: 0 0 0 3px #2A1E1A, 0 0 0 6px var(--color-gold), 0 0 0 9px #2A1E1A; }
-
 .pixel-dialog {
   background: var(--color-dialog); color: var(--color-dialog-ink);
-  border: 3px solid var(--color-gold);
-  box-shadow: inset 0 0 0 2px var(--color-dialog-ink), 0 0 0 3px #2A1E1A;
-  clip-path: polygon(0 6px, 3px 6px, 3px 3px, 6px 3px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px,
-    100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px), calc(100% - 3px) calc(100% - 3px), calc(100% - 6px) calc(100% - 3px), calc(100% - 6px) 100%,
-    6px 100%, 6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px));
+  border: 3px solid var(--color-gold); box-shadow: 0 0 0 3px #1c1826, 0 18px 0 -8px rgba(20, 14, 10, .35);
 }
 dialog.pixel-dialog { max-height: calc(100dvh - 2rem); overflow: auto; }
 .pixel-dialog a:not(.pixel-btn) { text-decoration: underline; text-decoration-color: var(--color-gold); text-underline-offset: 3px; }
-
 .pixel-btn {
   display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 1rem;
-  font-family: var(--font-display); font-size: 17px; line-height: 1;
-  background: var(--color-gold); color: #1C2433; border: 2px solid #2A1E1A;
-  box-shadow: inset 0 -3px 0 #C9962A, inset 0 2px 0 #FFE58A;
-  transition: transform 80ms steps(2);
+  font-family: var(--font-display); font-size: 17px; line-height: 1; background: #E0A53C; color: #1c1826; border: 2px solid #1c1826;
+  box-shadow: inset 0 -3px 0 #B47A26, inset 0 2px 0 #FFE08A; transition: transform 80ms steps(2);
 }
-.pixel-btn:hover { background: #FFD45E; }
-.pixel-btn:active { transform: translateY(2px); box-shadow: inset 0 -1px 0 #C9962A; }
+.pixel-btn:hover { background: #F2BC55; }
+.pixel-btn:active { transform: translateY(2px); box-shadow: inset 0 -1px 0 #B47A26; }
 .pixel-btn-quiet { background: transparent; color: var(--color-dialog-ink); border-color: var(--color-dialog-ink); box-shadow: none; }
 .pixel-btn-quiet:hover { background: color-mix(in srgb, var(--color-dialog-ink) 12%, transparent); }
 
-.place-hit { background: transparent; }
-.place-hit:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; }
+/* Lantern light (life) and sparks in the header */
+.hud-life { align-items: center; gap: .3rem; }
+.cell .cl, .cell .cr { fill: #7FE3DC; }
+.cell[data-state="half"] .cr, .cell[data-state="empty"] .cl, .cell[data-state="empty"] .cr { fill: #4A3F45; }
+.spark-count { align-items: center; gap: .3rem; font-family: var(--font-display); font-size: 16px; font-variant-numeric: tabular-nums; }
+
+/* ---------- Opening: who, results and actions beside the living world (DESIGN.md §10) ---------- */
+.opening { --stage-h: 288px; display: grid; gap: .75rem; padding-block: .75rem 1.5rem; }
+.opening-intro { padding-inline: 1rem; }
+.opening-title { font-size: clamp(25px, 7vw, 44px); line-height: 1; }
+.opening-name { margin-top: .35rem; font-size: 17px; line-height: 1.3; }
+.opening-name strong::after { content: ","; }
+.opening-lead, .opening-play { display: none; }
+.opening-facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: .75rem; margin-top: .6rem; }
+.opening-facts > div { display: flex; flex-direction: column-reverse; }
+.opening-facts dd { font-family: var(--font-epic); font-weight: 700; font-size: 23px; line-height: 1.1; color: var(--color-crimson); font-variant-numeric: tabular-nums lining-nums; }
+.opening-facts dt { font-size: 13px; line-height: 1.25; color: var(--color-muted); }
+.opening-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: .7rem; }
+.opening-actions .mural-btn { justify-content: center; padding-inline: .5rem; white-space: nowrap; font-size: 15px; }
+
+.world { min-width: 0; }
+.world-stage { position: relative; height: var(--stage-h); max-width: calc(var(--stage-h) * 480 / 288); margin-inline: auto; overflow: hidden; background: #1d4a45; }
+.world-canvas, .world-poster { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.world-canvas { touch-action: pan-y; }
+.world-canvas:focus { outline: none; }
+.world-stage:has(.world-canvas:focus-visible)::after { content: ""; position: absolute; inset: 0; z-index: 6; pointer-events: none; box-shadow: inset 0 0 0 3px #FFE08A, inset 0 0 0 5px #1c1826; }
+.world-poster { object-fit: cover; max-width: none; z-index: 1; transition: opacity .3s; pointer-events: none; }
+.world-poster[data-hidden] { opacity: 0; }
+/* As wide as the whole room, whatever slice is visible: the camera slides it with the picture. */
+.world-layer { position: absolute; top: 0; left: 0; z-index: 2; height: 100%; width: calc(var(--stage-h) * 480 / 288); pointer-events: none; }
+.place-hit { pointer-events: auto; background: transparent; }
+.place-hit:focus-visible { outline: 3px solid #FFE08A; outline-offset: 2px; }
 .place-label {
-  position: absolute; left: 50%; bottom: -1.9rem; translate: -50% 0; white-space: nowrap; pointer-events: none;
-  padding: .15rem .5rem; font-family: var(--font-display); font-size: 14px;
-  background: #1C2433; color: var(--color-gold); border: 2px solid var(--color-gold); display: none;
+  position: absolute; left: 50%; bottom: -1.6rem; translate: -50% 0; display: none; white-space: nowrap; pointer-events: none;
+  padding: .15rem .5rem; font-family: var(--font-display); font-size: 15px; background: #1c1826; color: #FFE08A; border: 2px solid #E0A53C;
 }
 .place-hit:hover .place-label, .place-hit:focus-visible .place-label { display: block; }
+.world-expand { position: absolute; right: 8px; top: 8px; z-index: 4; min-height: 34px; padding: 0 .7rem; font-family: var(--font-display); font-size: 15px; background: rgba(28, 24, 38, .86); color: #F2E8D5; border: 2px solid #E0A53C; }
+.world-expand:hover { color: #FFE08A; }
+[data-theme="night"] .world-poster { filter: brightness(.45) saturate(.8) hue-rotate(15deg); }
 
-.dpad-btn {
-  width: 48px; height: 48px; display: grid; place-items: center; touch-action: none; user-select: none;
-  font-size: 20px; background: #1C2433; color: var(--color-dialog-ink); border: 3px solid var(--color-gold);
+.touch-pad { display: none; justify-content: space-between; align-items: center; padding: .6rem max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left)); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.dpad-btn { display: grid; place-items: center; width: 48px; height: 46px; touch-action: none; font-family: var(--font-display); font-size: 17px; background: #2B1E16; color: #F2E8D5; border: 2px solid #C6922E; box-shadow: 0 3px 0 #1A0F08; }
+.dpad-btn:active { translate: 0 2px; box-shadow: none; background: #C6922E; color: #1c1826; }
+.dpad-btn > span { width: 14px; height: 9px; background: currentColor; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.dpad-down > span { rotate: 180deg; } .dpad-left > span { rotate: -90deg; } .dpad-right > span { rotate: 90deg; }
+.dpad-a, .dpad-b { width: 66px; height: 66px; border-radius: 50%; }
+.dpad-a { background: #E0A53C; color: #1c1826; border-color: #1c1826; }
+.dpad-b { background: #1D5148; border-color: #7FE3DC; }
+@media (pointer: coarse), (max-width: 767px) { .touch-pad { display: flex; } .controls { display: none !important; } }
+
+.world-foot { display: grid; gap: .9rem; padding: .9rem 1rem 0; }
+.quest-tracker { font-weight: 600; }
+.quest-label { font-family: var(--font-epic); font-weight: 700; color: var(--color-crimson); }
+.controls { display: flex; flex-wrap: wrap; gap: .5rem 1.3rem; }
+.controls li { display: flex; align-items: center; gap: .4rem; }
+.controls kbd { display: inline-flex; align-items: center; min-height: 28px; padding: 0 .5rem; font-family: var(--font-display); font-size: 15px; color: #F2E8D5; background: #2B1E16; border: 2px solid #C6922E; }
+.secret-toast { padding: .8rem 1rem; background: #2B1E16; color: #F2E8D5; border: 2px solid #C6922E; }
+.secret-toast strong { color: #FFE08A; }
+.room-map button[data-restored="1"] .room-num { background: #1D5148; }
+.room-map button[data-restored="2"] .room-num { background: #E0A53C; color: #1c1826; }
+
+@media (min-width: 640px) {
+  .opening { --stage-h: 576px; }
+  .opening-intro { padding-inline: 1.5rem; }
+  .opening-lead { display: block; margin-top: .5rem; max-width: 60ch; }
+  .opening-facts { justify-content: start; column-gap: 2.5rem; }
+  .opening-actions { grid-template-columns: repeat(2, max-content); }
+  .opening-actions .mural-btn { padding-inline: 1.2rem; }
+  .world-foot { padding-inline: 1.5rem; }
 }
-.dpad-btn:active { background: var(--color-gold); color: #1C2433; }
-.dpad-a { width: 60px; height: 60px; border-radius: 9999px; background: var(--color-gold); color: #1C2433; font-family: var(--font-display); font-size: 22px; border-color: #2A1E1A; }
+@media (min-width: 1280px) {
+  .opening { grid-template-columns: minmax(270px, 1fr) minmax(0, calc(var(--stage-h) * 480 / 288)); gap: 2.25rem; align-items: start; justify-content: center; max-width: calc(var(--stage-h) * 480 / 288 + 460px); margin-inline: auto; padding: 1.25rem 1.5rem 2rem; }
+  .opening-intro { display: flex; min-height: var(--stage-h); flex-direction: column; justify-content: center; padding: 0; }
+  .opening-title { font-size: clamp(40px, 3.45vw, 50px); }
+  .opening-name { margin-top: 1rem; font-size: 21px; }
+  .opening-lead { margin-top: .8rem; font-size: 18px; }
+  .opening-facts { justify-content: space-between; column-gap: .75rem; margin-top: 1.6rem; }
+  .opening-facts dd { font-size: 32px; }
+  .opening-facts dt { font-size: 14px; }
+  .opening-actions { grid-template-columns: 1fr; margin-top: 1.7rem; }
+  .opening-play { display: block; margin-top: 1.4rem; color: var(--color-muted); }
+  .world-stage { outline: 4px solid #2B1E16; box-shadow: 0 0 0 6px #C6922E, 0 0 0 9px #2B1E16; }
+  .world-foot { grid-template-columns: 1fr auto; padding: 1.4rem 0 0; }
+  .world-foot .room-map, .world-foot .secret-toast { grid-column: 1 / -1; }
+  .room-map { order: 3; }
+}
+@media (min-width: 1860px) and (min-height: 960px) { .opening { --stage-h: 864px; } }
 
-/* HUD status: life, gem counter and button slots */
-.hud-life { align-items: center; gap: .4rem; }
-.hud-label { font-family: var(--font-display); font-size: 13px; letter-spacing: .06em; color: #FF9A8F; }
-.gem-count { align-items: center; gap: .3rem; font-family: var(--font-display); font-size: 16px; color: var(--color-dialog-ink); font-variant-numeric: tabular-nums; }
-.hud-slots { gap: .35rem; }
-.hud-slot { position: relative; display: inline-grid; place-items: center; width: 34px; height: 34px; border: 2px solid var(--color-gold); background: #16255E; box-shadow: inset 0 0 0 2px #0E1A45; }
-.hud-slot-key { position: absolute; top: -9px; left: -6px; min-width: 15px; padding: 0 2px; font-family: var(--font-display); font-size: 12px; line-height: 14px; text-align: center; color: #1C2433; background: var(--color-gold); }
-.hud-slot-text { font-family: var(--font-display); font-size: 12px; color: var(--color-dialog-ink); }
-.dpad-b { width: 56px; height: 56px; border-radius: 9999px; background: #B8322B; color: #FFFFFF; font-family: var(--font-display); font-size: 22px; border-color: #2A1E1A; }
+@media (max-height: 520px) { .opening { --stage-h: 288px; } }
+
+/* Expanded play: the world takes the whole screen; page scroll waits underneath. */
+.game-expanded { overflow: hidden; }
+.world-expanded { --stage-h: min(100dvh, 60vw); position: fixed; inset: 0; z-index: 60; display: grid; align-content: center; background: #10161f; }
+.world-expanded .world-foot { display: none; }
+.world-expanded .world-stage { width: 100%; outline: 0; box-shadow: none; }
+@media (pointer: coarse) and (orientation: portrait) { .world-expanded { --stage-h: min(100dvh - 190px, 140vw); } }
+@media (pointer: coarse) and (orientation: landscape) { .world-expanded .touch-pad { position: absolute; inset: auto 0 max(.75rem, env(safe-area-inset-bottom)); z-index: 5; opacity: .82; pointer-events: none; } .world-expanded .dpad-btn { pointer-events: auto; } }
 
 /* ---------- Tapestry / mural (DESIGN.md §7): everything below the map ---------- */
 body {
@@ -316,58 +374,11 @@ main input[type="search"], main select { border: 2px solid var(--t-frame) !impor
 .hud-footer .text-muted { color: color-mix(in srgb, var(--color-dialog-ink) 85%, transparent); }
 p.badge { display: flex; width: fit-content; }
 
-/* The map: no flat band, an ornate wood-and-gold frame on the cloth */
-.overworld-band { background: transparent; color: var(--color-ink); overflow-x: clip; }
-.overworld-band :focus-visible { outline-color: var(--color-crimson); }
-.pixel-frame {
-  box-shadow: 0 0 0 2px #1A0F08, 0 0 0 4px #C6922E, 0 0 0 12px #5A3A22, 0 0 0 13px #7A5232, 0 0 0 15px #C6922E, 0 0 0 17px #1A0F08, 8px 12px 0 17px rgba(36,27,21,.18);
-}
-.pixel-frame::before, .pixel-frame::after {
-  content: ""; position: absolute; z-index: 2; width: 22px; height: 22px; pointer-events: none;
-  background: #E5B54F; box-shadow: inset 0 0 0 2px #1A0F08, inset 0 0 0 5px #C6922E;
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-}
-.pixel-frame::before { left: -19px; top: -19px; }
-.pixel-frame::after { right: -19px; bottom: -19px; }
-.hud-slot { background: #3A2818; border-color: var(--color-gold); box-shadow: inset 0 0 0 2px #1A0F08; }
-.hud-slot-key { color: #1A0F08; }
-.dpad-btn { background: #2B1E16; color: #F2E8D5; border-color: var(--color-gold); }
-
-/* HUD hearts: full, half, empty */
-.heart .hl, .heart .hr { fill: #E0524B; }
-.heart[data-state="half"] .hr, .heart[data-state="empty"] .hl, .heart[data-state="empty"] .hr { fill: #4A3A32; }
-.heart[data-state="empty"] .hs { fill: #4A3A32; }
-
-/* Map controls as key caps, and the 5-gem secret */
-.controls { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem 1.4rem; font-weight: 700; }
-.controls li { display: flex; align-items: center; gap: .4rem; }
-.controls kbd {
-  display: inline-flex; align-items: center; min-height: 34px; padding: 0 .7rem; font-family: var(--font-display); font-size: 15px;
-  color: #F2E8D5; background: #2B1E16; border: 2px solid var(--color-gold); box-shadow: 0 3px 0 #1A0F08;
-}
-.secret-toast { max-width: 46rem; margin-inline: auto; padding: .8rem 1rem; text-align: center; background: #2B1E16; color: #F2E8D5; border: 2px solid var(--color-gold); }
-.secret-toast strong { color: #E5B54F; font-family: var(--font-epic); }
-
 /* Medallion text always fits the ring */
 .medallion-value > span { display: block; max-width: 7rem; line-height: 1.05; text-align: center; overflow-wrap: anywhere; }
 .medallion-value-md { font-size: 23px; }
 .medallion-value-sm { font-size: 19px; }
 .medallion { align-content: start; }
-
-/* Hero subtitle with a thin aged-gold divider */
-.hero-divider { display: flex; align-items: center; gap: .6rem; max-width: 22rem; margin: .9rem auto 0; color: var(--color-gold); }
-.hero-divider::before, .hero-divider::after { content: ""; flex: 1; height: 1px; background: currentColor; }
-.hero-divider span { width: 8px; height: 8px; background: currentColor; transform: rotate(45deg); }
-.hero-subtitle { margin: .7rem auto 0; max-width: 60ch; text-align: center; font-family: var(--font-epic); font-weight: 600; font-size: clamp(15px, 2vw, 19px); letter-spacing: .06em; color: #4A382B; }
-[data-theme="night"] .hero-subtitle { color: #E8DCC4; }
-
-/* Quest tracker and recruiter shortcuts above the map */
-.quest-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; padding: .7rem .9rem; background: #2B1E16; color: #F2E8D5; border: 2px solid var(--color-gold); box-shadow: 0 0 0 2px #1A0F08; }
-.quest-tracker { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-weight: 700; }
-.quest-label { font-family: var(--font-display); color: #E5B54F; }
-.quest-tracker kbd { font-family: var(--font-display); padding: 0 .45rem; border: 2px solid var(--color-gold); background: #1A0F08; }
-.quest-bar .mural-btn-quiet { color: #F2E8D5; }
-@media (max-width: 767px) { .quest-bar .mural-btn { flex: 1 1 auto; font-size: 14px; } }
 
 /* Room map: five linked rooms, a gold thread between them; click to jump (DESIGN.md §9) */
 .room-map ol { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .4rem; max-width: 46rem; margin-inline: auto; }

@@ -1,9 +1,9 @@
 import { WORLD, type WorldEntry } from "./world";
 import { profile } from "./profile";
 import type { LocationId } from "../lib/world/map";
-import type { Story } from "../lib/world/story";
+import { isExplorer, type Story } from "../lib/world/story";
 
-export type DialogKey = LocationId | "prologue";
+export type DialogKey = LocationId;
 
 /**
  * Dialog copy for "A Crônica do Engenheiro". Facts come from readings.ts, projects.ts and profile.ts:
@@ -11,11 +11,11 @@ export type DialogKey = LocationId | "prologue";
  */
 export function storyEntry(key: DialogKey, s: Story): WorldEntry {
   switch (key) {
-    case "prologue":
+    case "tree":
       return {
-        title: "Sala 1 — A Clareira de Uberlândia",
-        text: "Em Uberlândia-MG, um estudante de Ciência da Computação da UFU decidiu que modelos de IA não deveriam viver presos em notebooks. Hora de colocar código em produção. Siga a trilha para o leste; as setas douradas nas bordas mostram as saídas de cada sala.",
-        actions: [{ label: "Começar a jornada", action: "close" }],
+        title: "A Clareira das Origens",
+        text: "Em Uberlândia-MG, um estudante de Ciência da Computação da UFU decidiu que modelos de IA não deveriam viver presos em notebooks. A árvore despertou, e a trilha para o leste também.",
+        actions: [{ label: "Ver formação e experiência", href: "#experiencia" }, { label: "Seguir a trilha", action: "close" }],
       };
     case "forge":
       return {
@@ -30,13 +30,13 @@ export function storyEntry(key: DialogKey, s: Story): WorldEntry {
     case "temple":
       return {
         title: "Sala 4 — O Altar da Visão",
-        text: `Aqui a pesquisa encontra a precisão: no TCC na UFU, 9 sistemas de visão computacional foram comparados no VISEM-Tracking. O melhor F1 foi 0,72, com Faster R-CNN; o YOLO11s chegou a 0,7185.${s.explorer ? " Explorador completo: você ativou os dois altares!" : ""}`,
+        text: `Aqui a pesquisa encontra a precisão: no TCC na UFU, 9 sistemas de visão computacional foram comparados no VISEM-Tracking. O melhor F1 foi 0,72, com Faster R-CNN; o YOLO11s chegou a 0,7185.${isExplorer(s) ? " Explorador completo: você ativou os dois altares!" : ""}`,
         actions: WORLD.temple.actions,
       };
     case "tower":
       return {
         title: "Sala 4 — O Altar das Estrelas",
-        text: `Nos hackathons, o ritmo acelera: menção honrosa no NASA Space Apps 2025 com o FINSTREAM, líder técnico do Gaiapus no Space Apps 2026 e 4º e 9º lugar no Biochallenge 2025, fase Sudeste.${s.explorer ? " Explorador completo: você ativou os dois altares!" : ""}`,
+        text: `Nos hackathons, o ritmo acelera: menção honrosa no NASA Space Apps 2025 com o FINSTREAM, líder técnico do Gaiapus no Space Apps 2026 e 4º e 9º lugar no Biochallenge 2025, fase Sudeste.${isExplorer(s) ? " Explorador completo: você ativou os dois altares!" : ""}`,
         actions: WORLD.tower.actions,
       };
     case "chest":

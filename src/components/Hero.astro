@@ -1,11 +1,22 @@
 ---
 import Overworld from "./Overworld";
+import { profile } from "../data/profile";
 ---
-<section id="sobre" aria-labelledby="hero-title" class="overworld-band scroll-mt-20">
-  <div class="mx-auto max-w-[1180px] px-3 pt-6 pb-4 md:px-6 md:pt-10">
-    <h1 id="hero-title" class="text-center text-[34px] leading-none text-crimson sm:text-[46px] md:text-[60px]">The Legend of Leandro</h1>
-    <p class="hero-divider" aria-hidden="true"><span></span></p>
-    <p class="hero-subtitle">Crônicas de um Engenheiro de IA · Agentes em Produção &amp; Visão Computacional</p>
-    <div class="mt-8 md:mt-10"><Overworld client:load /></div>
+<section id="sobre" aria-labelledby="hero-title" class="opening scroll-mt-20">
+  <div class="opening-intro">
+    <h1 id="hero-title" class="opening-title">The Legend of Leandro</h1>
+    <p class="opening-name"><strong>{profile.shortName}</strong> <span>Engenheiro de IA</span></p>
+    <p class="opening-lead">Construo agentes de IA que rodam em produção, com custo e qualidade medidos, e pesquiso visão computacional na UFU.</p>
+    <dl class="opening-facts">
+      <div><dt>custo mensal</dt><dd>−90%</dd></div>
+      <div><dt>atendimentos</dt><dd>762</dd></div>
+      <div><dt>sistemas avaliados</dt><dd>9</dd></div>
+    </dl>
+    <div class="opening-actions">
+      <a class="mural-btn" href={profile.links.cv} download>Baixar currículo</a>
+      <a class="mural-btn mural-btn-quiet" href="#projetos">Ver projetos</a>
+    </div>
+    <p class="opening-play">Este mundo é jogável. Restaure as cinco salas ou apenas role a página.</p>
   </div>
+  <Overworld client:load />
 </section>

@@ -1,0 +1,353 @@
+import {
+  MAP_H, MAP_W, ROOMS, ROOM_IDS, activeRoom, entryPoint, exitThrough, gateOpen, isBlocked, lockedSides, roomOf, setActiveRoom, setOpenGates,
+  type LocationId, type Point, type RoomId, type Side,
+} from "./map";
+import { DELTA, createHero, facing, interactTarget, step, type Dir, type Hero } from "./engine";
+import { blockedIn, createField, pickup, rollDrop, slash, type Field } from "./field";
+import { createLife, damage, heal, type Life } from "./combat";
+import { createMonsters, hitMonster, type Monster } from "./monsters";
+import { occupiedBy, tickMonsters } from "./simulation";
+import { createSchedule } from "./schedule";
+import { STEP_MS, canStep, createMotion, currentDir, pressKey, releaseAll, releaseKey, renderPos, snap, startSlide, type Motion } from "./motion";
+import { SLIMES_TO_CLEAR, createStory, gatesOpen, loadStory, objective, reduce, restoration, saveStory, type Story, type StoryEvent } from "./story";
+import { loadRoom, type Assets, type PaintedRoom } from "./render/assets";
+import { SWING_MS, type HeroView } from "./render/hero";
+import { ROOM_H, ROOM_W, T, WAVE_MS, type Burst, type Pop } from "./render/common";
+import { createClearing } from "./render/clearing";
+import { createRoom, type Deed, type RoomRenderer } from "./render/room";
+import { SPECS } from "./render/specs";
+import { playBlip, playCut, playFanfare, playGem, playHit, playHurt, playSlash, playStep } from "../sound";
+import { emit } from "../bus";
+
+const MONSTER_MS = 650;
+const MONSTER_SLIDE_MS = 240;
+const RESPAWN_MS = 12000;
+const TRANSITION_MS = 340;
+const HIT_STOP_MS = 45;
+const SECRET_SPARKS = 5;
+/** The output canvas doubles the 480x288 room. */
+export const OUT_SCALE = 2;
+const BACK: Record<Dir, Dir> = { up: "down", down: "up", left: "right", right: "left" };
+
+export interface Banner { title: string; sub: string; key: number }
+export interface Host {
+  story(s: Story): void;
+  banner(b: Banner): void;
+  dialog(id: LocationId): void;
+  secret(found: boolean): void;
+  /** Left edge of the visible slice of the room, in room pixels. */
+  camera(x: number): void;
+}
+
+/** The whole playable world, free of React: state, rules, one clock and one render loop. */
+export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host) {
+  const out = cv.getContext("2d")!;
+  const make = (w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] => { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d")!; x.imageSmoothingEnabled = false; return [c, x]; };
+  const [frame, fctx] = make(ROOM_W, ROOM_H);
+  const [full, full2d] = make(ROOM_W * OUT_SCALE, ROOM_H * OUT_SCALE);
+  const [shot, shot2d] = make(ROOM_W * OUT_SCALE, ROOM_H * OUT_SCALE);
+  const clearing = createClearing(assets);
+  const painted = new Map<PaintedRoom, RoomRenderer>();
+  const schedule = createSchedule();
+  const media = matchMedia("(prefers-reduced-motion: reduce)");
+
+  let story: Story = loadStory();
+  let hero: Hero = createHero();
+  let motion: Motion = createMotion(hero);
+  let life: Life = createLife();
+  let fields = new Map<RoomId, Field>();
+  let creatures = new Map<RoomId, Monster[]>();
+  let slides = new Map<number, Motion>();
+  let fallenAt = new Map<string, number>();
+  let bursts: Burst[] = [];
+  let pops: Pop[] = [];
+  let puffs: { x: number; y: number; at: number }[] = [];
+  let attack: { at: number; dir: Dir } | null = null;
+  let hurtAt: number | null = null, cheerAt: number | null = null, waveAt: number | null = null, chestAt: number | null = null, secretAt: number | null = null, shakeAt: number | null = null, gateAt: number | null = null;
+  /** When each deed of this visit happened, so its wave can be drawn. */
+  let deedAt = new Map<string, number>();
+  let awaited: RoomId | null = null;
+  let freezeUntil = 0, lastTick = 0;
+  let transition: { side: Side | null; at: number } | null = null;
+  let hot: LocationId | null = null;
+  let paused = false, visible = true, raf = 0, viewW = ROOM_W, cam = 0, dead = false;
+
+  const reduced = () => media.matches;
+  const room = () => activeRoom().id;
+  const field = (): Field => { let f = fields.get(room()); if (!f) fields.set(room(), (f = createField())); return f; };
+  const here = (): Monster[] => {
+    let list = creatures.get(room());
+    if (!list) creatures.set(room(), (list = createMonsters(room()).map((m) => (m.boss && story.slain.includes(m.id) ? { ...m, alive: false, hp: 0 } : m))));
+    return list;
+  };
+  const creatureAt = (x: number, y: number) => here().find((m) => m.alive && m.x === x && m.y === y);
+  const changing = (now: number) => transition !== null && now - transition.at < TRANSITION_MS;
+  const say = (title: string, sub: string) => host.banner({ title, sub, key: performance.now() });
+
+  function commit(next: Story) { const shut = !gateOpen(); story = next; saveStory(next); setOpenGates(gatesOpen(next)); if (shut && gateOpen()) gateAt = performance.now(); host.story(next); }
+  /** The room's painting, fetched on first need. */
+  async function ready(id: RoomId): Promise<void> { if (id === 1 || painted.has(id)) return; const sheet = await loadRoom(id); if (!painted.has(id)) painted.set(id, createRoom(id, sheet, assets, SPECS[id])); }
+  function tell(e: StoryEvent) { const next = reduce(story, e); if (next !== story) commit(next); }
+  function place(at: Point) { hero = createHero(at); motion = snap(releaseAll(motion), hero); }
+
+  function enter(to: RoomId, at: Point, side: Side | null) {
+    const now = performance.now();
+    if (changing(now)) return;
+    if (to !== 1 && !painted.has(to)) {
+      // still downloading: wait at the door, and only the last destination asked for counts
+      awaited = to;
+      void ready(to).then(() => { if (awaited === to && !dead) enter(to, at, side); }, () => { if (awaited === to) { awaited = null; say("O caminho não carregou", "Verifique a conexão e tente de novo."); } });
+      return;
+    }
+    awaited = null;
+    schedule.clear(); // nothing planned in the old room may happen in the new one
+    shot2d.drawImage(full, 0, 0);
+    setActiveRoom(to);
+    hero = { ...hero, x: at.x, y: at.y };
+    motion = snap(motion, hero);
+    slides = new Map(); bursts = []; pops = []; puffs = []; attack = null; waveAt = null; gateAt = null; deedAt = new Map();
+    lastTick = now; // creatures of the new room get a full beat before they act
+    tell({ type: "enter", room: to });
+    transition = reduced() ? null : { side, at: now };
+    playBlip();
+    say(ROOMS[to].name, objective(story));
+  }
+
+  function hurt(push: Dir) {
+    const now = performance.now(), next = damage(life, now);
+    if (next === life) return;
+    life = next; hurtAt = now; shakeAt = now;
+    playHurt();
+    const back = step({ ...hero }, push, (x, y) => x < 0 || y < 0 || x >= MAP_W || y >= MAP_H || blockedIn(field())(x, y) || !!creatureAt(x, y));
+    if (back.x !== hero.x || back.y !== hero.y) { motion = startSlide(motion, back, now); hero = { ...back, dir: hero.dir }; }
+    if (life.halves === 0) { place(activeRoom().spawn); life = { ...createLife(), invUntil: now + 1500 }; }
+    emit("life", life.halves);
+  }
+
+  function collect() {
+    const p = pickup(field(), hero.x, hero.y);
+    if (!p.got) return;
+    const now = performance.now();
+    fields.set(room(), p.field);
+    pops = [...pops.slice(-4), { x: hero.x, y: hero.y, at: now, kind: p.got }];
+    playGem();
+    if (p.got === "crystal") { life = heal(life); emit("life", life.halves); return; }
+    const total = [...fields.values()].reduce((n, f) => n + f.sparks, 0);
+    emit("sparks", total);
+    if (total >= SECRET_SPARKS && secretAt === null) { secretAt = cheerAt = now; host.secret(true); schedule.after(250, playFanfare); }
+  }
+
+  function move(dir: Dir) {
+    const now = performance.now(), ahead = { x: hero.x + DELTA[dir].x, y: hero.y + DELTA[dir].y };
+    motion = { ...motion, lastStepAt: now };
+    const side = exitThrough(ahead);
+    if (side) { hero = { ...hero, dir }; enter(activeRoom().exits[side]!, entryPoint(side, hero), side); return; }
+    if (creatureAt(ahead.x, ahead.y)) { hero = { ...hero, dir }; hurt(BACK[dir]); return; }
+    const n = step(hero, dir, blockedIn(field()));
+    const moved = n.x !== hero.x || n.y !== hero.y;
+    hero = n;
+    if (moved) { motion = startSlide(motion, n, now); playStep(); collect(); }
+  }
+
+  function strike() {
+    const now = performance.now();
+    if (paused || changing(now) || (attack && now - attack.at < SWING_MS)) return;
+    attack = { at: now, dir: hero.dir };
+    playSlash();
+    const t = facing(hero), target = creatureAt(t.x, t.y);
+    if (target) {
+      const r = hitMonster(target, hero.dir, now, new Set([...occupiedBy(here(), target.id), `${hero.x},${hero.y}`]));
+      slides.set(target.id, startSlide(slides.get(target.id) ?? createMotion(target), r.monster, now, MONSTER_SLIDE_MS));
+      creatures.set(room(), here().map((m) => (m.id === target.id ? r.monster : m)));
+      playHit();
+      if (!reduced()) { freezeUntil = now + HIT_STOP_MS; shakeAt = now; }
+      if (!r.defeated) return;
+      fallenAt.set(`${room()}:${target.id}`, now);
+      puffs = [...puffs.slice(-3), { x: r.monster.x, y: r.monster.y, at: now }];
+      const f = field();
+      fields.set(room(), { ...f, drops: [...f.drops, { x: r.monster.x, y: r.monster.y, kind: rollDrop(Math.random()) ?? "crystal" }] });
+      if (target.boss) {
+        deedAt.set(`slime:${target.id}`, now);
+        tell({ type: "slime", id: target.id });
+        if (story.slain.length >= SLIMES_TO_CLEAR) { schedule.after(200, playFanfare); say("A passagem se abriu", "Os espinhos recuaram: siga para o leste até a Forja."); }
+      }
+      return;
+    }
+    const r = slash(field(), hero);
+    if (r.cut) { fields.set(room(), r.field); bursts = [...bursts.slice(-5), { x: r.cut.x, y: r.cut.y, at: now, dir: hero.dir }]; playCut(); }
+  }
+
+  /** Read or activate a place, from anywhere on the page. */
+  function open(id: LocationId) {
+    const home = roomOf(id);
+    if (home !== 1 && !painted.has(home)) { void ready(home).then(() => { if (!dead) open(id); }, () => host.dialog(id)); return; }
+    let wait = 0;
+    if (home !== room()) {
+      transition = null;
+      enter(home, ROOMS[home].spawn, null);
+      if (!reduced()) wait = TRANSITION_MS + 60;
+    }
+    const now = performance.now();
+    if (id === "tree" && !story.discovered) {
+      waveAt = cheerAt = now + wait;
+      tell({ type: "discover" });
+      schedule.after(wait, playFanfare);
+      if (!reduced()) wait += WAVE_MS + 250;
+    } else if (id === "forge" && !story.forgeLit) {
+      tell({ type: "forge" });
+      deedAt.set("forge", now + wait); cheerAt = now + wait;
+      schedule.after(wait, playFanfare);
+      if (!reduced()) wait += WAVE_MS;
+      schedule.after(wait + 200, () => say("As chamas se acalmaram", "O portal norte se abriu: siga para o Templo da Visão."));
+    } else if (id === "temple" || id === "tower") {
+      const before = gateOpen(4), fresh = !story.altars[id];
+      tell({ type: id });
+      if (fresh) { deedAt.set(id, now + wait); cheerAt = now + wait; schedule.after(wait, playFanfare); if (!reduced()) wait += WAVE_MS; }
+      if (!before) schedule.after(wait + 200, () => say("A escadaria se abriu", "Suba ao Cume do Futuro, ao norte."));
+    } else if (id === "chest" && !story.chestOpen) {
+      tell({ type: "chest" });
+      chestAt = cheerAt = now + wait;
+      schedule.after(wait, playFanfare);
+      deedAt.set("chest", now + wait);
+      if (!reduced()) wait += 4200; // the sky answers before anybody speaks
+    }
+    motion = releaseAll(motion);
+    if (wait) schedule.after(wait, () => host.dialog(id)); else host.dialog(id);
+  }
+
+  function restart() {
+    schedule.clear();
+    fields = new Map(); creatures = new Map(); slides = new Map(); fallenAt = new Map();
+    bursts = []; pops = []; puffs = [];
+    attack = null; hurtAt = cheerAt = waveAt = chestAt = secretAt = shakeAt = gateAt = null; deedAt = new Map(); awaited = null;
+    freezeUntil = 0; transition = null; hot = null;
+    life = createLife();
+    commit(createStory());
+    setActiveRoom(1);
+    place(ROOMS[1].spawn);
+    host.secret(false); emit("sparks", 0); emit("life", life.halves);
+    say(ROOMS[1].name, objective(story));
+  }
+
+  /* ---------- clock ---------- */
+
+  function simulate(now: number) {
+    if (paused || changing(now) || now < freezeUntil) return;
+    const want = currentDir(motion);
+    if (want && canStep(motion, now)) move(want);
+    // move() may have changed the room: everything below reads the active room again
+    if (changing(now) || now - lastTick < MONSTER_MS) return;
+    lastTick = now;
+    const id = room();
+    const list = here().map((m) => {
+      const at = fallenAt.get(`${id}:${m.id}`) ?? 0;
+      const far = Math.abs(hero.x - m.home.x) + Math.abs(hero.y - m.home.y) > 3;
+      return !m.alive && !m.boss && at && now - at > RESPAWN_MS && far && !isBlocked(m.home.x, m.home.y) && !creatureAt(m.home.x, m.home.y) ? { ...m, x: m.home.x, y: m.home.y, hp: 2, alive: true, flashUntil: 0 } : m;
+    });
+    const r = tickMonsters(list, Math.random, hero, field().drops.map((d) => `${d.x},${d.y}`));
+    r.list.forEach((m, i) => { const was = list[i]!; if (m.x !== was.x || m.y !== was.y) slides.set(m.id, startSlide(slides.get(m.id) ?? createMotion(was), m, now, MONSTER_SLIDE_MS)); });
+    creatures.set(id, r.list);
+    const hit = r.attacks[0];
+    if (hit) hurt(hit.dir);
+  }
+
+  /** Where the room was healed: its own deeds, each with a centre and a moment. */
+  function deeds(id: PaintedRoom): Deed[] {
+    const mark = (key: string, x: number, y: number): Deed => ({ x, y, at: deedAt.get(key) ?? null });
+    switch (id) {
+      case 2: return here().filter((m) => m.boss && story.slain.includes(m.id)).map((m) => mark(`slime:${m.id}`, m.home.x * T + 12, m.home.y * T));
+      case 3: return story.forgeLit ? [mark("forge", 276, 156)] : [];
+      case 4: return [...(story.altars.temple ? [mark("temple", 120, 120)] : []), ...(story.altars.tower ? [mark("tower", 360, 120)] : [])];
+      case 5: return story.chestOpen ? [mark("chest", 240, 176)] : [];
+    }
+  }
+  function doneHere(): Set<LocationId> {
+    const s = new Set<LocationId>();
+    if (story.slain.length >= SLIMES_TO_CLEAR) s.add("noise");
+    if (story.forgeLit) s.add("forge");
+    if (story.altars.temple) s.add("temple");
+    if (story.altars.tower) s.add("tower");
+    if (story.chestOpen) s.add("chest");
+    return s;
+  }
+  function drawRoom(id: PaintedRoom, now: number, view: HeroView, night: boolean) {
+    const f = field(), calm = reduced();
+    painted.get(id)?.draw(fctx, {
+      t: now, night, reduced: calm, deeds: deeds(id), whole: restoration(story, id) === 2, hero: view, cut: f.cut, drops: f.drops, bursts, pops, puffs,
+      creatures: here().map((m) => { const s = slides.get(m.id), p = !s || calm ? m : renderPos(s, now, MONSTER_SLIDE_MS); return { id: m.id, boss: !!m.boss, alive: m.alive, flash: now < m.flashUntil, x: p.x, y: p.y, homeX: m.home.x, homeY: m.home.y }; }),
+      highlight: hot ?? interactTarget(hero), done: doneHere(), gateOpen: gateOpen(), gateAt, locked: lockedSides(), chestAt: story.chestOpen ? chestAt ?? 0 : null,
+    });
+  }
+
+  function render(now: number) {
+    const calm = reduced(), pos = calm ? hero : renderPos(motion, now), night = document.documentElement.dataset["theme"] === "night";
+    const view: HeroView = {
+      x: pos.x * T, y: pos.y * T, dir: hero.dir, moving: now - motion.at < STEP_MS || (currentDir(motion) !== null && !paused),
+      attackAt: attack?.at ?? null, hurtAt, cheerAt, ghost: now < life.invUntil, golden: secretAt !== null,
+      power: ROOM_IDS.filter((r) => restoration(story, r) > 0).length,
+    };
+    const current = room();
+    if (current === 1) {
+      const f = field();
+      clearing.draw(fctx, {
+        t: now, night, reduced: calm, stage: restoration(story, 1), waveAt, hero: view, cut: f.cut, drops: f.drops, bursts, pops,
+        highlight: hot ?? interactTarget(hero), gifts: { animals: restoration(story, 2) === 2, lanterns: story.forgeLit },
+      });
+    } else drawRoom(current, now, view, night);
+    full2d.drawImage(frame, 0, 0, full.width, full.height);
+
+    const target = Math.round(Math.max(0, Math.min(ROOM_W - viewW, view.x + 12 - viewW / 2)));
+    if (target !== cam) { cam = target; host.camera(cam); }
+    const shake = shakeAt !== null && now - shakeAt < 110 && !calm ? (Math.floor((now - shakeAt) / 28) % 2 ? 2 : -2) : 0;
+    const sx = -cam * OUT_SCALE + shake;
+    out.imageSmoothingEnabled = false;
+    if (transition && changing(now)) {
+      const p = (now - transition.at) / TRANSITION_MS, k = 1 - (1 - p) ** 2, W = cv.width, H = cv.height, s = transition.side;
+      const dx = s === "east" ? -1 : s === "west" ? 1 : 0, dy = s === "south" ? -1 : s === "north" ? 1 : 0;
+      // the camera may jump sides between rooms: the old picture keeps the edge the hero left through
+      const from = s === "east" ? -(ROOM_W - viewW) * OUT_SCALE : s === "west" ? 0 : sx;
+      if (s) { out.drawImage(shot, Math.round(from + dx * k * W), Math.round(dy * k * H)); out.save(); out.beginPath(); out.rect(Math.round(-dx * (1 - k) * W), Math.round(-dy * (1 - k) * H), W, H); out.clip(); out.drawImage(full, Math.round(sx - dx * (1 - k) * W), Math.round(-dy * (1 - k) * H)); out.restore(); }
+      else { out.drawImage(full, sx, 0); out.globalAlpha = 1 - k; out.drawImage(shot, sx, 0); out.globalAlpha = 1; }
+    } else { transition = null; out.drawImage(full, sx, 0); }
+  }
+
+  function loop() {
+    cancelAnimationFrame(raf);
+    if (dead || !visible || document.hidden) return;
+    const now = performance.now();
+    simulate(now);
+    render(performance.now());
+    raf = requestAnimationFrame(loop);
+  }
+
+  const drop = () => { motion = releaseAll(motion); };
+  const io = new IntersectionObserver(([e]) => { visible = !!e?.isIntersecting; if (visible) loop(); else drop(); });
+  if (story.room !== 1 && !painted.has(story.room)) { const saved = story.room; story = { ...story, room: 1 }; void ready(saved).then(() => { if (!dead && room() === 1) enter(saved, ROOMS[saved].spawn, null); }, () => undefined); }
+  setActiveRoom(story.room); setOpenGates(gatesOpen(story)); place(ROOMS[story.room].spawn);
+  host.story(story);
+  io.observe(cv);
+  document.addEventListener("visibilitychange", loop);
+  window.addEventListener("blur", drop);
+  loop();
+  const warm = () => { void ROOM_IDS.reduce((p, id) => p.then(() => (dead ? undefined : ready(id))), Promise.resolve()).catch(() => undefined); };
+  // the first paint has the network to itself; whoever reaches a door sooner fetches that room at once
+  const warmTimer = setTimeout(warm, 3500);
+
+  return {
+    /** Hold a direction: the first press answers at once, the loop takes over from there. */
+    hold(d: Dir) { if (paused) return; const now = performance.now(); motion = pressKey(motion, d); if (!changing(now) && canStep(motion, now)) move(d); },
+    release(d: Dir) { motion = releaseKey(motion, d); },
+    releaseAll: drop,
+    strike,
+    interact() { if (paused || changing(performance.now())) return; const t = interactTarget(hero); if (t) open(t); },
+    open,
+    jump(to: RoomId) { if (to !== room()) enter(to, ROOMS[to].spawn, null); },
+    restart,
+    highlight(id: LocationId | null) { hot = id; },
+    pause(on: boolean) { paused = on; if (on) drop(); },
+    /** Visible width in room pixels; the canvas keeps whole pixels and the camera follows the hero. */
+    resize(w: number) { viewW = Math.max(200, Math.min(ROOM_W, Math.round(w))); cv.width = viewW * OUT_SCALE; cv.height = ROOM_H * OUT_SCALE; cam = -1; if (!raf || !visible) render(performance.now()); },
+    destroy() { dead = true; clearTimeout(warmTimer); cancelAnimationFrame(raf); schedule.clear(); io.disconnect(); document.removeEventListener("visibilitychange", loop); window.removeEventListener("blur", drop); },
+  };
+}
+export type Game = ReturnType<typeof createGame>;
