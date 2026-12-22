@@ -9,7 +9,10 @@ import type { Lang } from "../../src/i18n";
 
 /** `must`: words the answer needs; `not`: words it may never have. */
 const CASES: { q: string; lang?: Lang; must?: RegExp; not?: RegExp }[] = [
-  { q: "Quem é você?", must: /IA/ },
+  { q: "Quem é você?", must: /IA.*Finza.*agente/s, not: /\bele\b/ },
+  { q: "Quem é Leandro?", must: /Finza.*agente/s, not: /\bele\b/ },
+  { q: "Who are you?", lang: "en", must: /AI.*Finza.*agent/s, not: /\bhe\b/ },
+  { q: "¿Quién eres?", lang: "es", must: /IA.*Finza.*agente/s, not: /você/ },
   { q: "oi, tudo bem?" },
   { q: "Me conta um pouco sobre você", must: /Finza|UFU/ },
   { q: "Por que eu deveria te contratar?", must: /900|762|0,72/ },
