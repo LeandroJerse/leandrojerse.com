@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { answer, parseAsked, provider } from "../../lib/persona/answer";
 import type { Reply } from "../../lib/persona/check";
+import { introduction } from "../../lib/persona/introduction";
 import { createLimit, sameSite } from "../../lib/persona/limit";
 import { isHint } from "../../lib/knowledge/hints";
 
@@ -21,6 +22,9 @@ export const POST: APIRoute = async ({ request }) => {
   try { body = JSON.parse(text); } catch { /* refused below */ }
   const asked = parseAsked(body);
   if (!asked) return json({ error: "question" }, 400);
+
+  const intro = introduction(asked.question, asked.lang);
+  if (intro) return json(intro);
 
   const by = provider(process.env, request.headers.get("x-vercel-oidc-token"));
   if (!by) return json({ error: "unavailable" }, 503);

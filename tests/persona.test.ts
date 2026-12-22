@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { answer, parseAsked, provider, refusal } from "../src/lib/persona/answer";
 import { checkReply } from "../src/lib/persona/check";
 import { languageOf } from "../src/lib/persona/language";
+import { introduction } from "../src/lib/persona/introduction";
 import { createLimit, sameSite } from "../src/lib/persona/limit";
 import { isHint } from "../src/lib/knowledge/hints";
 import { records, systemPrompt } from "../src/lib/persona/prompt";
@@ -73,4 +74,19 @@ it("only this site's pages may ask", () => {
 });
 it("only suggested questions have reusable answers", () => {
   expect([isHint("Quem é Leandro?", "pt"), isHint("Quem é Leandro?", "en"), isHint("oi", "pt")]).toEqual([true, false, false]);
+});
+
+describe("who is this", () => {
+  const cases = { pt: ["Quem é você?", "quem é vc", "Quem é Leandro?", "Me conta um pouco sobre você", "Você é uma IA?", "Você é o Leandro?"], en: ["Who are you?", "Who is Leandro?", "Tell me about yourself", "Are you a real person?"], es: ["¿Quién eres?", "¿Quién es Leandro?", "¿Eres una persona real?"] } as const;
+  it("is always answered with the same text, which passes the same check as the model", () => {
+    for (const lang of ["pt", "en", "es"] as const) for (const q of cases[lang]) {
+      const r = introduction(q, parseAsked({ question: q, lang })!.lang);
+      expect(r, q).not.toBeNull();
+      expect(checkReply(r), q).toEqual(r);
+      expect(languageOf(r!.text, lang), q).toBe(lang);
+    }
+  });
+  it("leaves every other question to the model", () => {
+    for (const q of ["Quem é você no projeto Gaiapus?", "Quem é seu chefe?", "Quais são os projetos?", "Você é bom em Python?"]) expect(introduction(q, "pt"), q).toBeNull();
+  });
 });
