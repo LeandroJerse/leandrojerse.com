@@ -271,5 +271,5 @@ Substitui a tabela da §3 para tudo que vem depois do mapa. O jogo, o HUD e os d
 
 - A tapeçaria encosta no contato, sem faixa vazia, e o conteúdo fica longe das bordas de losango.
 - Capítulos sem cena pintada abrem com fio dourado e losango.
-- No inventário, versões da mesma ferramenta são um item só; fora de produção, cada uma tem uma prateleira (`AREAS`, em `src/data/stack.ts`).
+- No inventário e nos cartões, a ferramenta aparece sem versão quando outro projeto também a usa ("React"); fora de produção, cada uma tem uma prateleira (`AREAS`, em `src/data/stack.ts`).
 - Fora de uma frase, todo link ou botão abaixo do jogo tem alvo de toque de pelo menos 44 px.

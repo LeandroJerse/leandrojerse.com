@@ -102,7 +102,7 @@ export const projects: Project[] = [
     period: "nov/2026",
     role: "Cofundador · desenvolvimento e design",
     summary: "Produto de estilo com IA: landing no ar coletando lista de espera e app mobile-first pronto para a API.",
-    stack: ["React 19", "TypeScript", "Vite", "Tailwind 4", "TanStack Query", "Supabase", "Playwright"],
+    stack: ["React", "TypeScript", "Vite", "Tailwind 4", "TanStack Query", "Supabase", "Playwright"],
     problem: "Validar a demanda de um assistente de estilo antes de construir o back-end completo.",
     architecture: "Landing na Vercel com lista de espera em Supabase (Postgres com RLS); front-end mobile em React 19 e Vite com TanStack Query, testes unitários e end-to-end com Playwright.",
     evidence: ["Landing pública em stylai.shop.", "Repositório do app público com testes."],

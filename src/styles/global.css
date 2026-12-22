@@ -83,7 +83,8 @@
   background: var(--color-signal); color: var(--color-bg);
   padding: .5rem .75rem; border-radius: var(--radius-control); font-weight: 700;
 }
-.skip-link:focus { top: 1rem; }
+.skip-link:focus-visible { top: 1rem; outline: 2px solid var(--color-bg); outline-offset: -5px; box-shadow: 0 0 0 3px var(--color-bg); }
+#prologo:focus, #conteudo:focus { outline: none; }
 
 /* The game, its header and its dialogs keep their own reading voice. */
 #sobre, .hud, .pixel-dialog { font-family: var(--font-game); line-height: 1.55; }
@@ -384,12 +385,11 @@ h3, .entry-title, .section-title, .quest h4, .contents strong, .inv-name { line-
 [data-theme="night"] .entry-pair > .entry { border-color: color-mix(in srgb, var(--color-gold) 30%, transparent); border-top-color: var(--t-frame); }
 .entry-pair .entry-links { margin-top: auto; padding-top: .9rem; }
 .lead-case { display: grid; gap: 1.8rem; }
-.lead-case .entry-links { margin-top: 1.4rem; }
+.lead-case .entry-links { margin-top: 1.5rem; }
 .lead-case .mural-btn { padding-inline: 1.15rem; }
 @media (min-width: 900px) {
-  .lead-case { grid-template-columns: 1.05fr .95fr; gap: 3.25rem; align-items: stretch; }
-  .lead-case .entry-lead { display: flex; flex-direction: column; padding-top: 1.25rem; }
-  .lead-case .entry-links { margin-top: auto; padding-top: 1.4rem; }
+  .lead-case { grid-template-columns: 1.05fr .95fr; gap: 3.25rem; align-items: start; }
+  .lead-case .entry-lead { padding-top: 1.25rem; }
   .entry-pair { grid-template-columns: 1fr 1fr; gap: 3.5rem; margin-top: 3.4rem; }
 }
 
