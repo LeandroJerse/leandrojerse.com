@@ -2,6 +2,7 @@ import { ui } from "./ui";
 
 export const LANGS = ["pt", "en", "es"] as const;
 export type Lang = (typeof LANGS)[number];
+export const isLang = (v: unknown): v is Lang => (LANGS as readonly unknown[]).includes(v);
 export const HTML_LANG: Record<Lang, string> = { pt: "pt-BR", en: "en", es: "es" };
 export const LANG_NAME: Record<Lang, string> = { pt: "Português", en: "English", es: "Español" };
 

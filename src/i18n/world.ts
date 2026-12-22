@@ -70,6 +70,6 @@ export const worldText = {
 
   "Biblioteca do Conhecimento": ["Library of Knowledge", "Biblioteca del Conocimiento"],
   "O Arquivista guarda cada registro público desta jornada. Faça uma pergunta: ele responde com a evidência ao lado ou admite que não encontrou.": ["The Archivist keeps every public record of this journey. Ask a question: it answers with the evidence beside it, or admits it found none.", "El Archivista guarda cada registro público de este viaje. Haz una pregunta: responde con la evidencia al lado o admite que no la encontró."],
-  "Perguntar ao Arquivista": ["Ask the Archivist", "Preguntar al Archivista"],
+  "Abrir em página inteira": ["Open as a full page", "Abrir en página completa"],
   "Cruzar com uma vaga": ["Match a job post", "Comparar con una vacante"],
 } as const satisfies Dictionary;

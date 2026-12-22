@@ -118,3 +118,14 @@ Direção aprovada pelo Leandro (DESIGN.md §10).
 - **`/recrutador`**: compara a vaga com as evidências no navegador, sem nota, sem salvar o texto; tem folha de impressão.
 - **`/arquivista`** e tronco-biblioteca na Clareira: respostas por regras, sem modelo de IA. A pose da coruja indica o resultado real.
 - **Não feito:** MCP (depende do plano da Vercel); respostas com IA e case vivo (dependem de Supabase pessoal, provedor e teto mensal).
+
+## 2026-12-22 — Celular e conversa com a coruja
+- **Celular:** "Jogar" responde antes de a arte carregar (o toque é guardado até o script chegar) e o erro de carga pode ser repetido em tela cheia; arrastar ou segurar o dedo conduz o herói. Conferido em WebKit e Chromium emulados, em pé e deitado; falta aparelho real.
+- **Coruja:** virou conversa (`OwlChat`), aberta no diálogo do jogo, em `/arquivista` e por um botão na abertura. Continua sem modelo de IA. As regras cobrem 21 assuntos, com casos de teste nas três línguas.
+- Sem lookbehind nas expressões da base: o Safari anterior ao 16.4 não as lê.
+
+## 2026-12-22 — Coruja com IA e jogabilidade
+- **IA:** `/api/ask` (única função do site) chama o Claude Haiku 5.5 pelo AI Gateway (modelo em `src/lib/persona/answer.ts`), em primeira pessoa e só com os registros públicos. O código decide o idioma e confere números, links e fontes; reprovou duas vezes, sem crédito ou fora do ar, respondem as regras.
+- **Avaliação:** `bun run owl` faz 26 perguntas ao mesmo prompt pelo CLI local. Pergunta e resposta nunca são gravadas; o log só tem tempo, tokens e estado.
+- **Movimento:** WASD funciona sem clicar antes no mapa, anda na diagonal, desliza em paredes e não tem mais intervalo entre passos.
+- **Clique ou toque no inimigo:** o herói vai até ele e ataca até derrotá-lo.

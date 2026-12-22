@@ -2,7 +2,8 @@
 import Base from "../../layouts/Base.astro";
 import Header from "../../components/Header.astro";
 import CommandPalette from "../../components/CommandPalette";
-import Archivist from "../../components/Archivist";
+import OwlChat from "../../components/OwlChat";
+import { evidence } from "../../lib/knowledge";
 import { langOf, langParams, path, translator } from "../../i18n";
 
 export const getStaticPaths = () => langParams.map(({ param }) => ({ params: { lang: param } }));
@@ -11,11 +12,20 @@ const t = translator(lang);
 ---
 <Base title={t("O Arquivista — Leandro Jersé")} description={t("Pergunte sobre a experiência de Leandro e confira a evidência de cada resposta.")}>
   <Header />
-  <main id="conteudo" class="mx-auto max-w-[1280px] px-4 py-12 md:px-6">
+  <main id="conteudo" class="owl-main mx-auto max-w-[1280px] px-4 py-12 md:px-6">
     <h1 class="text-[clamp(34px,6vw,54px)] text-crimson">{t("O Arquivista")}</h1>
     <p class="mt-2 max-w-[60ch] text-muted">{t("Pergunte sobre a experiência de Leandro e confira a evidência de cada resposta.")} <a class="inv-link" href={path(lang, "/recrutador")}>{t("Tem uma vaga? Compare com ela")}</a></p>
     <noscript><p class="mt-4">{t("Esta página precisa de JavaScript. Os mesmos registros estão em")} <a class="inv-link" href={path(lang, "/llms-full.txt")}>llms-full.txt</a>.</p></noscript>
-    <div class="mt-8"><Archivist client:load lang={lang} /></div>
+    <div class="owl-page mt-6"><OwlChat client:load lang={lang} /></div>
+    <details class="ledger-how max-w-[52rem]">
+      <summary>{t("Ver como funciona")}</summary>
+      <ol>
+        <li>{t("A pergunta vai para um modelo de linguagem (Claude Haiku 5.5), junto com os {n} registros públicos do site e o meu jeito de falar.", { n: evidence(lang).length })}</li>
+        <li>{t("Antes de aparecer, o código confere a resposta: número ou link que não está nos registros descarta o texto.")}</li>
+        <li>{t("Se o modelo não responde ou é reprovado, entram regras escritas em código, no seu navegador, com as mesmas fontes.")}</li>
+      </ol>
+      <p>{t("Os mesmos dados, para programas:")} {["/api/evidence.json", "/api/skills.json", "/resume.json", "/llms-full.txt"].map((f, i) => <>{i > 0 && ", "}<a class="inv-link" href={path(lang, f)}>{f.split("/").pop()}</a></>)}</p>
+    </details>
   </main>
   <CommandPalette client:load lang={lang} />
 </Base>

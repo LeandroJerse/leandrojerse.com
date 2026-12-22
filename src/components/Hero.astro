@@ -19,9 +19,14 @@ const t = translator(lang);
     </dl>
     <div class="opening-actions">
       <a class="mural-btn" href={path(lang, profile.links.cv)} download>{t("Baixar currículo")}</a>
-      <a class="mural-btn mural-btn-quiet" href="#projetos">{t("Ver projetos")}</a>
+      <a class="mural-btn mural-btn-quiet owl-link" href={path(lang, "/arquivista")}><span class="owl-face" aria-hidden="true"></span><span>{t("Pergunte")}<span class="owl-link-more"> {t("à coruja")}</span></span></a>
+      <a class="mural-btn mural-btn-quiet opening-projects" href="#projetos">{t("Ver projetos")}</a>
     </div>
     <p class="opening-play">{t("Este mundo é jogável. Restaure as cinco salas ou apenas role a página.")}</p>
   </div>
   <Overworld client:load lang={lang} />
+  <script is:inline>
+    // Slow networks: remember a tap on "play" made before the game's script arrives.
+    document.addEventListener("click", (e) => { const r = document.documentElement; if (!r.dataset.world && e.target.closest?.("[data-play]")) r.dataset.play = "1"; });
+  </script>
 </section>
