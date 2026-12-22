@@ -413,4 +413,12 @@ export const ui = {
   "Toque no mapa para andar e no inimigo para atacar, ou use o direcional.": ["Tap the map to walk and an enemy to attack, or use the pad.", "Toca el mapa para andar y al enemigo para atacar, o usa el mando."],
   "Clique": ["Click", "Clic"],
   "andar ou atacar": ["walk or attack", "andar o atacar"],
+
+  // Leandro's own words
+  "Por que computação": ["Why computing", "Por qué computación"],
+  "Escolhi a computação e a automação porque são áreas que amo. Desde pequeno sempre gostei de jogos com essas temáticas.": ["I chose computing and automation because they are areas I love. Since I was a kid I have always liked games with these themes.", "Elegí la computación y la automatización porque son áreas que amo. Desde pequeño siempre me gustaron los juegos con estas temáticas."],
+  "Do que mais me orgulho": ["What I am most proud of", "De qué estoy más orgulloso"],
+  "Tenho mais orgulho dos meus projetos da NASA e do agente de IA em produção que atende um alto volume de clientes.": ["I am most proud of my NASA projects and of the AI agent in production that serves a high volume of customers.", "Estoy más orgulloso de mis proyectos de la NASA y del agente de IA en producción que atiende a un alto volumen de clientes."],
+  "O que busco agora": ["What I am looking for now", "Qué busco ahora"],
+  "Busco aperfeiçoar meu repertório e as aplicações práticas em IA.": ["I want to keep improving my repertoire and the practical applications of AI.", "Busco perfeccionar mi repertorio y las aplicaciones prácticas de la IA."],
 } as const satisfies Dictionary;

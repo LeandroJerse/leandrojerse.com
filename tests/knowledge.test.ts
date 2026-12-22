@@ -62,7 +62,7 @@ describe("questions", () => {
     why: ["Por que contratar o Leandro?", "Why should I hire him?"],
     private: ["Quantos anos ele tem?", "Qual o salário dele?", "¿Está casado?", "Pontos fracos?"],
     site: ["Quem fez este site?", "Ele já fez jogos?"],
-    search: ["O que é a StylAI?", "Quanto custou a StylAI?", "Fale do projeto de tubarões", "What was the thesis about?", "Ele já trabalhou com pagamentos?"],
+    search: ["Por que você escolheu a computação?", "De qual projeto mais se orgulha?", "O que ele busca agora?", "What is he most proud of?", "O que é a StylAI?", "Quanto custou a StylAI?", "Fale do projeto de tubarões", "What was the thesis about?", "Ele já trabalhou com pagamentos?"],
     none: ["What is his favourite football team?", "Qual a capital da França?", "Qual o time de futebol dele?", "me ajuda a escrever um código", "asdf qwer", ""],
   };
   it.each(Object.entries(CASES).flatMap(([topic, list]) => list.map((q) => [q, topic])))("%s -> %s", (q, topic) => expect(ask(q!, "pt").topic).toBe(topic));

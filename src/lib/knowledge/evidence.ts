@@ -36,5 +36,11 @@ export function evidence(lang: Lang): Evidence[] {
   out.push({ id: "ev.contact", title: t("Contato"), text: `${profile.email} · LinkedIn: ${profile.links.linkedin}`, href: at("/#contato"), stack: [], study: false });
   out.push({ id: "ev.profile", title: profile.name, text: `${profile.role}. ${me.education}. ${me.city}.`, href: at("/#sobre"), stack: [], study: false });
   out.push({ id: "ev.site", title: "leandrojerse.com", text: t("Este site é um jogo em pixel art com cinco salas, feito com Astro, React e Tailwind. Toda a arte foi escrita em código."), href: at("/"), stack: [], study: false });
+  // Leandro's own words (2026-12-22), lightly edited; the agent's internal name stays out
+  for (const [id, title, text] of [
+    ["why", t("Por que computação"), t("Escolhi a computação e a automação porque são áreas que amo. Desde pequeno sempre gostei de jogos com essas temáticas.")],
+    ["proud", t("Do que mais me orgulho"), t("Tenho mais orgulho dos meus projetos da NASA e do agente de IA em produção que atende um alto volume de clientes.")],
+    ["next", t("O que busco agora"), t("Busco aperfeiçoar meu repertório e as aplicações práticas em IA.")],
+  ] as const) out.push({ id: `ev.voice.${id}`, title, text, href: at("/#sobre"), stack: [], study: false });
   return out;
 }
