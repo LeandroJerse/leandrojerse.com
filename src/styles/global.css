@@ -191,13 +191,21 @@ dialog.pixel-dialog { max-height: calc(100dvh - 2rem); overflow: auto; }
 
 .touch-pad { display: none; justify-content: space-between; align-items: center; padding: .6rem max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left)); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .dpad-btn { display: grid; place-items: center; width: 48px; height: 46px; touch-action: none; font-family: var(--font-display); font-size: 17px; background: #2B1E16; color: #F2E8D5; border: 2px solid #C6922E; box-shadow: 0 3px 0 #1A0F08; }
-.dpad-btn:active { translate: 0 2px; box-shadow: none; background: #C6922E; color: #1c1826; }
+.dpad { touch-action: none; }
+.dpad-btn { user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.dpad-a:active, .dpad-b:active, .dpad-btn[data-held] { translate: 0 2px; box-shadow: none; background: #C6922E; color: #1c1826; }
 .dpad-btn > span { width: 14px; height: 9px; background: currentColor; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .dpad-down > span { rotate: 180deg; } .dpad-left > span { rotate: -90deg; } .dpad-right > span { rotate: 90deg; }
 .dpad-a, .dpad-b { width: 66px; height: 66px; border-radius: 50%; }
 .dpad-a { background: #E0A53C; color: #1c1826; border-color: #1c1826; }
 .dpad-b { background: #1D5148; border-color: #7FE3DC; }
-@media (pointer: coarse), (max-width: 767px) { .touch-pad { display: flex; } .controls { display: none !important; } }
+/* any-pointer: tablets with a keyboard or stylus report a fine primary pointer but are still played by touch. */
+.touch-help { display: none; }
+@media (any-pointer: coarse), (max-width: 767px) {
+  .touch-pad { display: flex; }
+  .touch-help { display: block; grid-column: 1 / -1; }
+}
+@media (pointer: coarse), (max-width: 767px) { .controls { display: none !important; } }
 
 .world-foot { display: grid; gap: .9rem; padding: .9rem 1rem 0; }
 .quest-tracker { font-weight: 600; }
@@ -242,10 +250,11 @@ dialog.pixel-dialog { max-height: calc(100dvh - 2rem); overflow: auto; }
 /* Expanded play: the world takes the whole screen; page scroll waits underneath. */
 .game-expanded { overflow: hidden; }
 .world-expanded { --stage-h: min(100dvh, 60vw); position: fixed; inset: 0; z-index: 60; display: grid; align-content: center; background: #10161f; }
+.world-expanded, .world-expanded .world-canvas { touch-action: none; overscroll-behavior: none; }
 .world-expanded .world-foot { display: none; }
 .world-expanded .world-stage { width: 100%; outline: 0; box-shadow: none; }
-@media (pointer: coarse) and (orientation: portrait) { .world-expanded { --stage-h: min(100dvh - 190px, 140vw); } }
-@media (pointer: coarse) and (orientation: landscape) { .world-expanded .touch-pad { position: absolute; inset: auto 0 max(.75rem, env(safe-area-inset-bottom)); z-index: 5; opacity: .82; pointer-events: none; } .world-expanded .dpad-btn { pointer-events: auto; } }
+@media (any-pointer: coarse) and (orientation: portrait), (max-width: 767px) and (orientation: portrait) { .world-expanded { --stage-h: min(100dvh - 190px, 140vw); } }
+@media (any-pointer: coarse) and (orientation: landscape), (max-width: 767px) and (orientation: landscape) { .world-expanded .touch-pad { position: absolute; inset: auto 0 max(.75rem, env(safe-area-inset-bottom)); z-index: 5; opacity: .82; pointer-events: none; } .world-expanded .dpad, .world-expanded .dpad-btn { pointer-events: auto; } }
 
 /* ---------- Tapestry / mural (DESIGN.md §7): everything below the map ---------- */
 body {

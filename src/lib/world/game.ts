@@ -54,6 +54,8 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host) {
   let story: Story = loadStory();
   let hero: Hero = createHero();
   let motion: Motion = createMotion(hero);
+  // Keep only the most recent tap while the previous tile is still animating.
+  let pending: Dir | null = null;
   let life: Life = createLife();
   let fields = new Map<RoomId, Field>();
   let creatures = new Map<RoomId, Monster[]>();
@@ -88,7 +90,7 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host) {
   /** The room's painting, fetched on first need. */
   async function ready(id: RoomId): Promise<void> { if (id === 1 || painted.has(id)) return; const sheet = await loadRoom(id); if (!painted.has(id)) painted.set(id, createRoom(id, sheet, assets, SPECS[id])); }
   function tell(e: StoryEvent) { const next = reduce(story, e); if (next !== story) commit(next); }
-  function place(at: Point) { hero = createHero(at); motion = snap(releaseAll(motion), hero); }
+  function place(at: Point) { pending = null; hero = createHero(at); motion = snap(releaseAll(motion), hero); }
 
   function enter(to: RoomId, at: Point, side: Side | null) {
     const now = performance.now();
@@ -103,6 +105,7 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host) {
     schedule.clear(); // nothing planned in the old room may happen in the new one
     shot2d.drawImage(full, 0, 0);
     setActiveRoom(to);
+    pending = null;
     hero = { ...hero, x: at.x, y: at.y };
     motion = snap(motion, hero);
     slides = new Map(); bursts = []; pops = []; puffs = []; attack = null; waveAt = null; gateAt = null; deedAt = new Map();
@@ -211,7 +214,7 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host) {
       deedAt.set("chest", now + wait);
       if (!reduced()) wait += 4200; // the sky answers before anybody speaks
     }
-    motion = releaseAll(motion);
+    drop();
     if (wait) schedule.after(wait, () => host.dialog(id)); else host.dialog(id);
   }
 
@@ -233,8 +236,8 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host) {
 
   function simulate(now: number) {
     if (paused || changing(now) || now < freezeUntil) return;
-    const want = currentDir(motion);
-    if (want && canStep(motion, now)) move(want);
+    const want = currentDir(motion) ?? pending;
+    if (want && canStep(motion, now)) { pending = null; move(want); }
     // move() may have changed the room: everything below reads the active room again
     if (changing(now) || now - lastTick < MONSTER_MS) return;
     lastTick = now;
@@ -320,7 +323,23 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host) {
     raf = requestAnimationFrame(loop);
   }
 
-  const drop = () => { motion = releaseAll(motion); };
+  const drop = () => { pending = null; motion = releaseAll(motion); };
+  function requestStep(d: Dir) {
+    const now = performance.now();
+    pending = null;
+    if (paused || changing(now)) return;
+    if (canStep(motion, now) && now >= freezeUntil) move(d);
+    else pending = d;
+  }
+  function tapFloor(e: MouseEvent) {
+    if (!e.detail || currentDir(motion)) return;
+    const rect = cv.getBoundingClientRect();
+    const dx = cam + (e.clientX - rect.left) * viewW / rect.width - (hero.x + 0.5) * T;
+    const dy = (e.clientY - rect.top) * ROOM_H / rect.height - (hero.y + 0.5) * T;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < T / 2) return;
+    requestStep(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : (dy < 0 ? "up" : "down"));
+  }
+  cv.addEventListener("click", tapFloor);
   const io = new IntersectionObserver(([e]) => { visible = !!e?.isIntersecting; if (visible) loop(); else drop(); });
   if (story.room !== 1 && !painted.has(story.room)) { const saved = story.room; story = { ...story, room: 1 }; void ready(saved).then(() => { if (!dead && room() === 1) enter(saved, ROOMS[saved].spawn, null); }, () => undefined); }
   setActiveRoom(story.room); setOpenGates(gatesOpen(story)); place(ROOMS[story.room].spawn);
@@ -335,7 +354,7 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host) {
 
   return {
     /** Hold a direction: the first press answers at once, the loop takes over from there. */
-    hold(d: Dir) { if (paused) return; const now = performance.now(); motion = pressKey(motion, d); if (!changing(now) && canStep(motion, now)) move(d); },
+    hold(d: Dir) { if (paused) return; motion = pressKey(motion, d); requestStep(d); },
     release(d: Dir) { motion = releaseKey(motion, d); },
     releaseAll: drop,
     strike,
@@ -347,7 +366,7 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host) {
     pause(on: boolean) { paused = on; if (on) drop(); },
     /** Visible width in room pixels; the canvas keeps whole pixels and the camera follows the hero. */
     resize(w: number) { viewW = Math.max(200, Math.min(ROOM_W, Math.round(w))); cv.width = viewW * OUT_SCALE; cv.height = ROOM_H * OUT_SCALE; cam = -1; if (!raf || !visible) render(performance.now()); },
-    destroy() { dead = true; clearTimeout(warmTimer); cancelAnimationFrame(raf); schedule.clear(); io.disconnect(); document.removeEventListener("visibilitychange", loop); window.removeEventListener("blur", drop); },
+    destroy() { dead = true; cv.removeEventListener("click", tapFloor); clearTimeout(warmTimer); cancelAnimationFrame(raf); schedule.clear(); io.disconnect(); document.removeEventListener("visibilitychange", loop); window.removeEventListener("blur", drop); },
   };
 }
 export type Game = ReturnType<typeof createGame>;
