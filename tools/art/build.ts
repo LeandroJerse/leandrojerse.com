@@ -7,6 +7,7 @@ import { forest } from "./forest";
 import { forge } from "./forge";
 import { temple } from "./temple";
 import { summit } from "./summit";
+import { owlSheet } from "./archivist";
 import { carpet, clearingAtlas, ground, mist, shafts } from "./clearing";
 
 const OUT = "src/assets/world";
@@ -22,6 +23,7 @@ save("clearing-ground-1", ground(1));
 save("clearing-carpet", carpet());
 save("clearing-shafts", shafts());
 save("clearing-mist", mist());
+save("archivist", owlSheet());
 saveAtlas("clearing", clearingAtlas());
 saveAtlas("creatures", creaturesAtlas());
 for (const [name, paint] of Object.entries({ forest, forge, temple, summit })) {

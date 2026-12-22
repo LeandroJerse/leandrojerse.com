@@ -62,6 +62,8 @@ export function sourceEntry(key: DialogKey): WorldEntry {
       return WORLD.sign;
     case "ufu":
       return WORLD.ufu;
+    case "library":
+      return WORLD.library;
     case "noise":
       return WORLD.noise;
   }

@@ -5,11 +5,19 @@ export interface WorldAction { label: string; href?: string; download?: boolean;
 export interface WorldEntry { title: string; text: string; actions: WorldAction[] }
 
 /** Dialog copy for the overworld places. Facts come from readings.ts / projects.ts / profile.ts (PRODUCT.md §5). */
-export const WORLD: Record<"ufu" | "noise" | "sign", WorldEntry> & Record<"temple" | "tower", Pick<WorldEntry, "actions">> = {
+export const WORLD: Record<"ufu" | "noise" | "sign" | "library", WorldEntry> & Record<"temple" | "tower", Pick<WorldEntry, "actions">> = {
   ufu: {
     title: "Placa da UFU",
     text: `${profile.education}. Foi aqui que começou a vontade de tirar modelos de IA dos notebooks e colocá-los no mundo real.`,
     actions: [{ label: "Ver formação e experiência", href: "#experiencia" }],
+  },
+  library: {
+    title: "Biblioteca do Conhecimento",
+    text: "O Arquivista guarda cada registro público desta jornada. Faça uma pergunta: ele responde com a evidência ao lado ou admite que não encontrou.",
+    actions: [
+      { label: "Perguntar ao Arquivista", href: "/arquivista" },
+      { label: "Cruzar com uma vaga", href: "/recrutador" },
+    ],
   },
   noise: {
     title: "Pedra do Ruído",

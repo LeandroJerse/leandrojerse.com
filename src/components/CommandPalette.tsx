@@ -6,7 +6,7 @@ import { emit, on } from "../lib/bus";
 import { translator, type Lang } from "../i18n";
 
 /** Routes that exist in this build; extend as pages ship (e.g. "arquivo" in Fase 3). */
-const ROUTES = new Set<string>(["arquivo"]);
+const ROUTES = new Set<string>(["arquivo", "arquivista", "recrutador"]);
 
 const EMAIL = "leandrojerse@gmail.com";
 

@@ -1,4 +1,5 @@
 /** Clareira: the painted ground, every object that can hide the hero, the foreground and the small life of the room. 480x288, 24px tiles. */
+import { addLibrary } from "./archivist";
 import { Atlas, Surface, bayer, clamp, fbm, hash, hex, noise, pick, ramp, type RGB } from "./surface";
 import { BARK, DIRT, GOLD, H, INK, PETAL, STONE, W, flame, flower, leaves, limb, look, mushroom, rock, shadow, spline, terrain, trail, tuft, type P3 } from "./kit";
 
@@ -44,7 +45,7 @@ export function ground(stage: Stage): Surface {
   shadow(g, 240, 134, 80, 17, 0.55);
   for (const [x, y, s] of TREES) shadow(g, x + 8 * s, y, Math.round(30 * s), Math.round(10 * s));
   for (const [x, y, rx, ry] of ROCKS) shadow(g, x + 3, y + Math.round(ry * 0.7), rx + 4, Math.max(2, Math.round(ry * 0.6)));
-  shadow(g, 352, 258, 40, 7); shadow(g, 90, 192, 15, 4); shadow(g, 146, 212, 28, 5); shadow(g, 204, 209, 18, 7);
+  shadow(g, 386, 142, 58, 8); shadow(g, 352, 258, 40, 7); shadow(g, 90, 192, 15, 4); shadow(g, 146, 212, 28, 5); shadow(g, 204, 209, 18, 7);
   // an open notebook left by the camp
   for (let j = 0; j < 6; j++) for (let i = 0; i < 12; i++) g.set(176 + i, 199 + j, i === 5 ? BARK[2]! : (j === 2 || j === 4) && i % 5 > 0 ? hex("#9a8a78") : hex("#f6ead0"));
   if (stage) bloom(g, at, 81, 34, G);
@@ -72,7 +73,7 @@ export function carpet(): Surface {
 
 /* ---------- objects ---------- */
 const TREES = [[36, 116, 1.05], [444, 117, 1.12], [396, 93, 0.8], [108, 93, 0.78]] as const;
-const ROCKS = [[367, 134, 13, 9], [381, 142, 7, 5], [108, 157, 10, 7], [60, 230, 14, 10]] as const;
+const ROCKS = [[322, 88, 13, 9], [336, 95, 7, 5], [108, 157, 10, 7], [60, 230, 14, 10]] as const;
 
 function tree(stage: Stage, [x, y, s]: (typeof TREES)[number], seed: number, r: readonly RGB[]): Surface {
   const g = new Surface(W, H);
@@ -242,7 +243,7 @@ export function clearingAtlas(): Atlas {
   for (const st of [0, 1] as const) {
     a.add(`origin@${st}`, ancestral(st), 143);
     TREES.forEach((t, i) => a.add(`tree${i}@${st}`, tree(st, t, 201 + i, i < 2 ? LEAF_A[st]! : LEAF_B[st]!), t[1] + 2));
-    a.add(`rockA@${st}`, (() => { const g = new Surface(W, H); rock(g, ...ROCKS[0], 3, GRASS[st]!); rock(g, ...ROCKS[1], 4, GRASS[st]!); return g; })(), 142);
+    a.add(`rockA@${st}`, (() => { const g = new Surface(W, H); rock(g, ...ROCKS[0], 3, GRASS[st]!); rock(g, ...ROCKS[1], 4, GRASS[st]!); return g; })(), 97);
     a.add(`rockB@${st}`, (() => { const g = new Surface(W, H); rock(g, ...ROCKS[2], 5, GRASS[st]!); return g; })(), 162);
     a.add(`rockC@${st}`, (() => { const g = new Surface(W, H); rock(g, ...ROCKS[3], 6, GRASS[st]!); return g; })(), 238);
     a.add(`sign@${st}`, sign(st), 191);
@@ -251,6 +252,7 @@ export function clearingAtlas(): Atlas {
     a.add(`bush@${st}`, bush(st), 0, true);
     for (let v = 0; v < 3; v++) for (let b = -2; b <= 2; b++) a.add(`tuft${v}@${st}-${b + 2}`, tuft(GRASS[st]!, v + 11, b), 0, true);
   }
+  addLibrary(a);
   a.add("camp", camp(), 212); a.add("hearth", hearth(), 213);
   a.add("glow", glow()); a.add("runes", runes(GOLD[3]!)); a.add("runes-dim", runes(BARK[1]!));
   for (let f = 0; f < 6; f++) a.add(`fire${f}`, flame(f), 0, true);

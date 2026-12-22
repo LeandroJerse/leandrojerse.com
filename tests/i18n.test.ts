@@ -19,7 +19,7 @@ import { buildLlmsTxt } from "../src/lib/llms";
 import { buildCommands } from "../src/lib/commands";
 import repos from "../src/data/repos.json";
 
-const DIALOGS: DialogKey[] = ["tree", "ufu", "noise", "forge", "temple", "tower", "chest", "sign"];
+const DIALOGS: DialogKey[] = ["tree", "ufu", "noise", "forge", "temple", "tower", "chest", "sign", "library"];
 const SKIP = new Set(["slug", "id", "href", "stack", "kind", "size", "badge", "family", "action", "toolReturn", "acao_sugerida"]);
 /** Proper names and symbols that read the same in the three languages. */
 const SAME = new Set([
