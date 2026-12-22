@@ -123,7 +123,12 @@
 .hud-btn kbd { font-family: var(--font-display); white-space: nowrap; }
 .hud-switch { display: inline-flex; border: 2px solid color-mix(in srgb, var(--color-dialog-ink) 70%, transparent); }
 .hud-switch-opt { white-space: nowrap; min-height: 30px; padding: 0 .6rem; font-family: var(--font-display); font-size: 15px; color: var(--color-dialog-ink); }
-.hud-switch-opt[aria-pressed="true"] { background: var(--color-gold); color: #1C2433; }
+.opening-intro { position: relative; }
+@media (width < 40rem) { .opening-title { padding-right: 7.75rem; } }
+.opening-lang { position: absolute; top: 0; right: 1rem; background: var(--color-dialog); }
+.opening-lang .hud-switch-opt { min-height: 40px; min-width: 36px; justify-content: center; }
+a.hud-switch-opt { display: inline-flex; align-items: center; padding: 0 .45rem; }
+.hud-switch-opt[aria-current="true"], .hud-switch-opt[aria-pressed="true"] { background: var(--color-gold); color: #1C2433; }
 .pixel-dialog {
   background: var(--color-dialog); color: var(--color-dialog-ink);
   border: 3px solid var(--color-gold); box-shadow: 0 0 0 3px #1c1826, 0 18px 0 -8px rgba(20, 14, 10, .35);

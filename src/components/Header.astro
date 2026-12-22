@@ -1,36 +1,41 @@
 ---
 import DayNightSwitch from "./DayNightSwitch";
 import SoundToggle from "./SoundToggle";
+import LangSwitch from "./LangSwitch.astro";
 import { nav, profile } from "../data/profile";
+import { langOf, path, translator } from "../i18n";
+const lang = langOf(Astro.url);
+const t = translator(lang);
 ---
 <header class="hud sticky top-0 z-50">
   <div class="mx-auto flex h-14 max-w-[1280px] items-center gap-2 px-3 sm:gap-3 md:gap-4 md:px-6">
-    <a href="/" class="whitespace-nowrap font-display text-[17px] font-bold text-dialog-ink sm:text-[20px]">{profile.shortName}</a>
-    <span class="hud-life hidden sm:flex" aria-hidden="true" title="Luz da lanterna">
+    <a href={path(lang, "/")} class="whitespace-nowrap font-display text-[17px] font-bold text-dialog-ink sm:text-[20px]">{profile.shortName}</a>
+    <span class="hud-life hidden sm:flex" aria-hidden="true" title={t("Luz da lanterna")}>
       {[0, 1, 2].map((i) => (
         <svg class="cell" data-cell={i} data-state="full" width="13" height="18" viewBox="0 0 9 12" shape-rendering="crispEdges"><path fill="#1c1826" d="M4 0h1v1h1v1h1v1h1v1h1v4H8v1H7v1H6v1H5v1H4v-1H3v-1H2V9H1V8H0V4h1V3h1V2h1V1h1z"/><path class="cl" d="M4 2h1v9H4v-1H3V9H2V8H1V4h1V3h2z"/><path class="cr" d="M5 3h1v1h1v1h1v3H7v1H6v1H5z"/></svg>
       ))}
     </span>
-    <span class="spark-count hidden lg:inline-flex" title="Centelhas coletadas no mundo">
+    <span class="spark-count hidden xl:inline-flex" title={t("Centelhas coletadas no mundo")}>
       <svg width="15" height="15" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="#e0a53c" d="M3 0h1v7H3zM0 3h7v1H0z"/><path fill="#ffe08a" d="M2 2h3v3H2z"/><path fill="#fff8d8" d="M3 3h1v1H3z"/></svg>
-      <span class="sr-only">Centelhas: </span><span data-spark-count>0</span>
+      <span class="sr-only">{t("Centelhas:")} </span><span data-spark-count>0</span>
     </span>
-    <nav aria-label="Principal" class="ml-auto hidden items-center gap-4 text-[15px] lg:flex">
-      {nav.map((n) => <a class="hud-link" href={n.href}>{n.label}</a>)}
+    <nav aria-label={t("Principal")} class="ml-auto hidden items-center gap-4 text-[15px] xl:flex">
+      {nav.map((n) => <a class="hud-link" href={path(lang, n.href)}>{t(n.label)}</a>)}
     </nav>
-    <div class="ml-auto flex items-center gap-2 lg:ml-0">
+    <div class="ml-auto flex items-center gap-2 xl:ml-0">
     <button type="button" data-open-palette class="hud-btn">
-        <span>Buscar</span><kbd data-shortcut class="hidden sm:inline">Ctrl K</kbd>
+        <span>{t("Buscar")}</span><kbd data-shortcut class="hidden sm:inline">Ctrl K</kbd>
       </button>
-      <div class="hidden lg:block"><DayNightSwitch client:load /></div>
-      <div class="hidden lg:block"><SoundToggle client:load /></div>
-      <details class="relative lg:hidden">
-        <summary class="hud-btn cursor-pointer list-none">Menu</summary>
+      <div class="hidden sm:block"><LangSwitch /></div>
+      <div class="hidden xl:block"><DayNightSwitch client:load lang={lang} /></div>
+      <div class="hidden xl:block"><SoundToggle client:load lang={lang} /></div>
+      <details class="relative xl:hidden">
+        <summary class="hud-btn cursor-pointer list-none">{t("Menu")}</summary>
         <div class="pixel-dialog absolute right-0 mt-2 w-60 p-3">
-          <nav aria-label="Principal (menu)" class="flex flex-col gap-2 text-[16px]">
-            {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+          <nav aria-label={t("Principal (menu)")} class="flex flex-col gap-2 text-[16px]">
+            {nav.map((n) => <a href={path(lang, n.href)}>{t(n.label)}</a>)}
           </nav>
-          <div class="mt-3 flex flex-col items-start gap-2"><DayNightSwitch client:idle /><SoundToggle client:idle /></div>
+          <div class="mt-3 flex flex-col items-start gap-2"><LangSwitch /><DayNightSwitch client:idle lang={lang} /><SoundToggle client:idle lang={lang} /></div>
         </div>
       </details>
     </div>

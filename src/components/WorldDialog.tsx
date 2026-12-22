@@ -4,10 +4,13 @@ import { copyText } from "../lib/clipboard";
 import { playBlip } from "../lib/sound";
 import { profile } from "../data/profile";
 
-interface Props { dialogKey: string | null; entry: WorldEntry | null; reduced: boolean; onClose: () => void; onAction: (a: WorldActionKind) => void }
+import { translator, type Lang } from "../i18n";
+
+interface Props { lang: Lang; dialogKey: string | null; entry: WorldEntry | null; reduced: boolean; onClose: () => void; onAction: (a: WorldActionKind) => void }
 
 /** Classic dialog box: typewriter text (skippable), real links and buttons, native <dialog> focus handling. */
-export default function WorldDialog({ dialogKey, entry, reduced, onClose, onAction }: Props) {
+export default function WorldDialog({ lang, dialogKey, entry, reduced, onClose, onAction }: Props) {
+  const t = translator(lang);
   const ref = useRef<HTMLDialogElement>(null);
   const [shown, setShown] = useState(0);
   const [notice, setNotice] = useState("");
@@ -50,16 +53,16 @@ export default function WorldDialog({ dialogKey, entry, reduced, onClose, onActi
           </p>
           <div className={`mt-4 flex flex-wrap gap-2 ${done ? "" : "invisible"}`}>
             {entry.actions.map((a) => a.action === "copy-email" ? (
-              <button key={a.label} type="button" className="pixel-btn" onClick={async () => { const r = await copyText(profile.email); setNotice(r === "copied" ? "E-mail copiado." : `Copie: ${profile.email}`); }}>{a.label}</button>
+              <button key={a.label} type="button" className="pixel-btn" onClick={async () => { const r = await copyText(profile.email); setNotice(r === "copied" ? t("E-mail copiado.") : t("Copie: {email}", { email: profile.email })); }}>{a.label}</button>
             ) : a.action ? (
               <button key={a.label} type="button" className="pixel-btn" onClick={() => onAction(a.action!)}>{a.label}</button>
             ) : (
               <a key={a.label} className="pixel-btn" href={a.href} {...(a.download ? { download: "" } : {})} {...(a.external ? { target: "_blank", rel: "noopener" } : {})} onClick={() => { if (a.href?.startsWith("#")) onClose(); }}>{a.label}</a>
             ))}
-            {!entry.actions.some((a) => a.action === "close") && <button type="button" className="pixel-btn pixel-btn-quiet" onClick={onClose}>Fechar</button>}
+            {!entry.actions.some((a) => a.action === "close") && <button type="button" className="pixel-btn pixel-btn-quiet" onClick={onClose}>{t("Fechar")}</button>}
           </div>
           <p role="status" className="mt-2 min-h-[1.4em] font-mono text-[13px] text-gold">{notice}</p>
-          {!done && <p className="mt-1 text-[13px] opacity-80">Clique ou aperte Espaço para mostrar tudo.</p>}
+          {!done && <p className="mt-1 text-[13px] opacity-80">{t("Clique ou aperte Espaço para mostrar tudo.")}</p>}
         </div>
       )}
     </dialog>

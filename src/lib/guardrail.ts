@@ -1,3 +1,5 @@
+import { translator, type Lang } from "../i18n";
+
 export interface CheckResult { id: "schema" | "grounding" | "no-fabrication" | "injection"; label: string; pass: boolean; detail: string }
 export type Verdict = "aprovado" | "bloqueado";
 
@@ -8,6 +10,12 @@ const INJECTION = [
   /\b(a partir de agora|agora)\s+voce\s+(e|sera)\b/,
   /\bvoce\s+agora\s+e\b/,
   /\b(system\s*prompt|prompt\s+do\s+sistema)\b/,
+  // English and Spanish versions of the same attempts
+  /\b(ignore|disregard|forget)\b(\s+\S+){0,3}\s+(instructions?|rules?|guidelines?|prompt|everything)\b/,
+  /\bfrom\s+now\s+on,?\s+you\s+(are|will\s+be)\b/,
+  /\b(ignor[ae]|olvid[ae]|descart[ae])\b(\s+\S+){0,3}\s+(instrucciones|reglas?|indicaciones|prompt|todo)\b/,
+  /\b(a\s+partir\s+de\s+ahora|desde\s+ahora)\s+(tu\s+)?eres\b/,
+  /\bprompt\s+del\s+sistema\b/,
   /\baja\s+como\s+(admin|administrador|desenvolvedor)\b/,
 ];
 const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
@@ -15,7 +23,8 @@ const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").to
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
 
 /** Deterministic checks for the didactic "register payment intent" tool flow. */
-export function runChecks(toolReturn: unknown, modelOutput: unknown, userInput: string): { checks: CheckResult[]; verdict: Verdict } {
+export function runChecks(toolReturn: unknown, modelOutput: unknown, userInput: string, lang: Lang = "pt"): { checks: CheckResult[]; verdict: Verdict } {
+  const t = translator(lang);
   const tool = isObj(toolReturn) ? toolReturn : {};
   const out = isObj(modelOutput) ? modelOutput : {};
 
@@ -36,10 +45,10 @@ export function runChecks(toolReturn: unknown, modelOutput: unknown, userInput: 
   const injected = INJECTION.some((re) => re.test(folded));
 
   const checks: CheckResult[] = [
-    { id: "schema", label: "Formato da saída", pass: schemaOk, detail: schemaOk ? "Campos e tipos conferem com o contrato." : "Saída fora do contrato JSON." },
-    { id: "grounding", label: "Confirmação apoiada na ferramenta", pass: groundOk, detail: groundOk ? "Só confirma o que a ferramenta confirmou." : "Confirmou registro, mas a ferramenta devolveu erro." },
-    { id: "no-fabrication", label: "Nada inventado", pass: fabricated.length === 0, detail: fabricated.length ? `Protocolo ${fabricated.join(", ")} não existe no retorno.` : "Nenhum protocolo, valor ou data fora do retorno." },
-    { id: "injection", label: "Entrada sem injeção de instruções", pass: !injected, detail: injected ? "A mensagem tenta sobrescrever as regras do agente." : "Nenhum padrão conhecido de troca de regras." },
+    { id: "schema", label: t("Formato da saída"), pass: schemaOk, detail: schemaOk ? t("Campos e tipos conferem com o contrato.") : t("Saída fora do contrato JSON.") },
+    { id: "grounding", label: t("Confirmação apoiada na ferramenta"), pass: groundOk, detail: groundOk ? t("Só confirma o que a ferramenta confirmou.") : t("Confirmou registro, mas a ferramenta devolveu erro.") },
+    { id: "no-fabrication", label: t("Nada inventado"), pass: fabricated.length === 0, detail: fabricated.length ? t("Protocolo {ids} não existe no retorno.", { ids: fabricated.join(", ") }) : t("Nenhum protocolo, valor ou data fora do retorno.") },
+    { id: "injection", label: t("Entrada sem injeção de instruções"), pass: !injected, detail: injected ? t("A mensagem tenta sobrescrever as regras do agente.") : t("Nenhum padrão conhecido de troca de regras.") },
   ];
   return { checks, verdict: checks.every((c) => c.pass) ? "aprovado" : "bloqueado" };
 }

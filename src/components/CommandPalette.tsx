@@ -3,13 +3,15 @@ import { buildCommands, filterCommands, type Command, type CommandCtx } from "..
 import { copyText } from "../lib/clipboard";
 import { applyTheme } from "../lib/theme";
 import { emit, on } from "../lib/bus";
+import { translator, type Lang } from "../i18n";
 
 /** Routes that exist in this build; extend as pages ship (e.g. "arquivo" in Fase 3). */
 const ROUTES = new Set<string>(["arquivo"]);
 
 const EMAIL = "leandrojerse@gmail.com";
 
-export default function CommandPalette() {
+export default function CommandPalette({ lang }: { lang: Lang }) {
+  const t = translator(lang);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -22,9 +24,9 @@ export default function CommandPalette() {
 
   const show = (from?: HTMLElement | null) => {
     setAll(buildCommands({
-      hasTarget: (t) => Boolean(document.getElementById(t)) || ROUTES.has(t),
+      hasTarget: (id) => Boolean(document.getElementById(id)) || ROUTES.has(id),
       hasTerminal: Boolean(document.querySelector("[data-terminal]")),
-    }));
+    }, lang));
     opener.current = from ?? (document.activeElement as HTMLElement | null);
     setQuery(""); setActive(0); setNotice(null); setOpen(true);
     emit("palette", true); // the world dialog steps aside
@@ -62,10 +64,10 @@ export default function CommandPalette() {
       if (target) { target.setAttribute("tabindex", "-1"); target.focus({ preventScroll: true }); }
     },
     download: (href) => { close(); const a = document.createElement("a"); a.href = href; a.download = ""; a.click(); },
-    setTheme: (t) => { applyTheme(t); close(); },
+    setTheme: (theme) => { applyTheme(theme); close(); },
     openTerminal: () => { close(); emit("open-terminal", undefined); },
     copyEmail: () => {
-      void copyText(EMAIL).then((r) => setNotice(r === "copied" ? "E-mail copiado." : `Copie: ${EMAIL}`));
+      void copyText(EMAIL).then((r) => setNotice(r === "copied" ? t("E-mail copiado.") : t("Copie: {email}", { email: EMAIL })));
     },
   };
 
@@ -82,7 +84,7 @@ export default function CommandPalette() {
   return (
     <dialog
       ref={dialogRef}
-      aria-label="Paleta de comandos"
+      aria-label={t("Paleta de comandos")}
       onCancel={(e) => { e.preventDefault(); close(); }}
       onClick={(e) => e.target === dialogRef.current && close()}
       className="m-auto mt-[12vh] w-[min(560px,calc(100vw-2rem))] rounded-[var(--radius-block)] border border-muted/40 bg-surface p-0 text-ink backdrop:bg-bg/70"
@@ -93,15 +95,15 @@ export default function CommandPalette() {
         aria-expanded={results.length > 0}
         aria-controls="palette-list"
         aria-activedescendant={results[active] ? `cmd-${results[active].id}` : undefined}
-        aria-label="Buscar comando"
-        placeholder="Buscar projeto, seção ou ação"
+        aria-label={t("Buscar comando")}
+        placeholder={t("Buscar projeto, seção ou ação")}
         value={query}
         onChange={(e) => { setQuery(e.target.value); setActive(0); }}
         onKeyDown={onInputKey}
         className="w-full border-b border-muted/30 bg-transparent px-4 py-3.5 text-[17px] outline-none placeholder:text-muted"
       />
-      {results.length === 0 && <p role="status" className="px-5 pt-3 text-muted">Nada encontrado. Tente "projeto", "tema" ou "e-mail".</p>}
-      <ul id="palette-list" role="listbox" aria-label="Comandos" className="max-h-[50vh] overflow-y-auto p-2 empty:hidden">
+      {results.length === 0 && <p role="status" className="px-5 pt-3 text-muted">{t("Nada encontrado. Tente \"projeto\", \"tema\" ou \"e-mail\".")}</p>}
+      <ul id="palette-list" role="listbox" aria-label={t("Comandos")} className="max-h-[50vh] overflow-y-auto p-2 empty:hidden">
         {results.map((c, i) => (
           <li
             key={c.id}
@@ -113,12 +115,12 @@ export default function CommandPalette() {
             className="flex cursor-pointer items-center justify-between rounded-[var(--radius-control)] px-3 py-2 aria-selected:bg-signal aria-selected:text-bg"
           >
             <span>{c.label}</span>
-            <span className="font-mono text-[11px] opacity-70">{c.group}</span>
+            <span className="font-mono text-[11px] opacity-70">{t(c.group)}</span>
           </li>
         ))}
       </ul>
       <p role="status" aria-live="polite" className="select-all px-4 pb-3 font-mono text-[13px] text-signal empty:hidden">{notice ?? ""}</p>
-      <p className="border-t border-muted/25 px-4 py-2 font-mono text-[12px] text-muted"><kbd>↑</kbd> <kbd>↓</kbd> navegar · <kbd>Enter</kbd> abrir · <kbd>Esc</kbd> fechar</p>
+      <p className="border-t border-muted/25 px-4 py-2 font-mono text-[12px] text-muted"><kbd>↑</kbd> <kbd>↓</kbd> {t("navegar")} · <kbd>Enter</kbd> {t("abrir")} · <kbd>Esc</kbd> {t("fechar")}</p>
     </dialog>
   );
 }

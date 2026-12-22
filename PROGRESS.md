@@ -106,3 +106,8 @@ Direção aprovada pelo Leandro (DESIGN.md §10).
 - [x] Jogo em tela cheia no toque, "toque para andar" com rota, controles maiores, paisagem, botão voltar.
 - [x] Capítulos, projetos, duelo, TCC, inventário, experiência, oficina, galeria, contato, páginas de projeto e Arquivo redesenhados (DESIGN.md §11).
 - [ ] **⏸ Teste do Leandro em aparelho real.**
+
+## 2026-12-22 — Site, jogo e currículo em português, inglês e espanhol
+- Rotas estáticas `/`, `/en/` e `/es/` a partir de um único arquivo por página (`src/pages/[...lang]`), com `hreflang`, endereço canônico e seletor PT/EN/ES. Sem redirecionamento automático.
+- Textos em `src/i18n` (interface, jogo, currículo, repositórios). A frase em português é a chave; `tests/i18n.test.ts` falha se faltar tradução ou se um número mudar entre idiomas.
+- PDFs gerados por `bun run cv` a partir de `tools/cv/content.ts`. Corrigidos em relação ao anterior: LinkedIn atual, nove sistemas no TCC e inglês B1 (confirmado em 2026-12-08).

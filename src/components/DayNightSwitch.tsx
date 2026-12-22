@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { THEME_EVENT, applyTheme, currentTheme, type Theme } from "../lib/theme";
 import { playBlip } from "../lib/sound";
+import { translator, type Lang } from "../i18n";
 
-const OPTIONS: [Theme, string, string][] = [["day", "Dia", "☀"], ["night", "Noite", "☾"]];
+const OPTIONS = [["day", "Dia", "☀"], ["night", "Noite", "☾"]] as const;
 
 /** Two-position Day/Night switch for the HUD. */
-export default function DayNightSwitch() {
+export default function DayNightSwitch({ lang }: { lang: Lang }) {
+  const tr = translator(lang);
   const [theme, setTheme] = useState<Theme | null>(null);
   useEffect(() => {
     setTheme(currentTheme());
@@ -14,7 +16,7 @@ export default function DayNightSwitch() {
     return () => removeEventListener(THEME_EVENT, h);
   }, []);
   return (
-    <div role="group" aria-label="Tema" className="hud-switch">
+    <div role="group" aria-label={tr("Tema")} className="hud-switch">
       {OPTIONS.map(([t, label, glyph]) => (
         <button
           key={t}
@@ -23,7 +25,7 @@ export default function DayNightSwitch() {
           onClick={() => { playBlip(); applyTheme(t); }}
           className="hud-switch-opt"
         >
-          <span aria-hidden="true">{glyph}</span> {label}
+          <span aria-hidden="true">{glyph}</span> {tr(label)}
         </button>
       ))}
     </div>

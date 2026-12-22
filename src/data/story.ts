@@ -1,3 +1,5 @@
+import { localize, pick, type Lang } from "../i18n";
+import { worldText } from "../i18n/world";
 import { WORLD, type WorldEntry } from "./world";
 import { profile } from "./profile";
 import type { LocationId } from "../lib/world/map";
@@ -9,7 +11,14 @@ export type DialogKey = LocationId;
  * Dialog copy for "A Crônica do Engenheiro". Facts come from readings.ts, projects.ts and profile.ts:
  * best F1 0,72 is Faster R-CNN (YOLO11s 0,7185); Leandro co-founded StylAI (confirmed 2026-12-19).
  */
-export function storyEntry(key: DialogKey, s: Story): WorldEntry {
+export function storyEntry(key: DialogKey, s: Story, lang: Lang = "pt"): WorldEntry {
+  const entry = localize(worldText, lang, sourceEntry(key));
+  const complete = (key === "temple" || key === "tower") && isExplorer(s);
+  return complete ? { ...entry, text: `${entry.text} ${pick(worldText, lang, "Explorador completo: você ativou os dois altares!")}` } : entry;
+}
+
+/** The Portuguese source of a dialog. */
+export function sourceEntry(key: DialogKey): WorldEntry {
   switch (key) {
     case "tree":
       return {
@@ -30,13 +39,13 @@ export function storyEntry(key: DialogKey, s: Story): WorldEntry {
     case "temple":
       return {
         title: "Sala 4 — O Altar da Visão",
-        text: `Aqui a pesquisa encontra a precisão: no TCC na UFU, 9 sistemas de visão computacional foram comparados no VISEM-Tracking. O melhor F1 foi 0,72, com Faster R-CNN; o YOLO11s chegou a 0,7185.${isExplorer(s) ? " Explorador completo: você ativou os dois altares!" : ""}`,
+        text: "Aqui a pesquisa encontra a precisão: no TCC na UFU, 9 sistemas de visão computacional foram comparados no VISEM-Tracking. O melhor F1 foi 0,72, com Faster R-CNN; o YOLO11s chegou a 0,7185.",
         actions: WORLD.temple.actions,
       };
     case "tower":
       return {
         title: "Sala 4 — O Altar das Estrelas",
-        text: `Nos hackathons, o ritmo acelera: menção honrosa no NASA Space Apps 2025 com o FINSTREAM, líder técnico do Gaiapus no Space Apps 2026 e 4º e 9º lugar no Biochallenge 2025, fase Sudeste.${isExplorer(s) ? " Explorador completo: você ativou os dois altares!" : ""}`,
+        text: "Nos hackathons, o ritmo acelera: menção honrosa no NASA Space Apps 2025 com o FINSTREAM, líder técnico do Gaiapus no Space Apps 2026 e 4º e 9º lugar no Biochallenge 2025, fase Sudeste.",
         actions: WORLD.tower.actions,
       };
     case "chest":
