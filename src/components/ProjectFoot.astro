@@ -1,0 +1,16 @@
+---
+import type { Project } from "../data/projects";
+import { langOf, localize, path, translator } from "../i18n";
+import { content } from "../i18n/content";
+/** What closes a project entry: its technologies as archive labels, and the ways in. */
+interface Props { project: Project; compact?: boolean; primary?: boolean }
+const { project, compact = false, primary = false } = Astro.props;
+const lang = langOf(Astro.url);
+const t = translator(lang);
+const p = localize(content, lang, project);
+---
+{!compact && <ul class="entry-stack" role="list" aria-label={t("Tecnologias")}>{p.stack.map((s) => <li>{s}</li>)}</ul>}
+<p class="entry-links">
+  <a class={primary ? "mural-btn" : "case-link"} href={path(lang, `/projetos/${p.slug}`)} aria-label={t("Ler o case: {title}", { title: p.title })}>{t("Ler o case")}</a>
+  {p.links.slice(0, 2).map((l) => <a class="case-link case-link-quiet" href={l.href} target="_blank" rel="noopener">{l.label}</a>)}
+</p>

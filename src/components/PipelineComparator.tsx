@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { LazyMotion, MotionConfig, domAnimation, m } from "motion/react";
 import { tccSystems } from "../data/tcc";
 import { playClick } from "../lib/sound";
@@ -10,7 +10,7 @@ const MODES = [["f1Pipeline", "F1 do pipeline"], ["f1Raw", "F1 bruto"]] as const
 
 type Mode = "f1Raw" | "f1Pipeline";
 
-export default function PipelineComparator({ lang }: { lang: Lang }) {
+export default function PipelineComparator({ lang, children }: { lang: Lang; children?: ReactNode }) {
   const t = translator(lang);
   const [mode, setMode] = useState<Mode>("f1Pipeline");
   const [playing, setPlaying] = useState(false);
@@ -27,6 +27,7 @@ export default function PipelineComparator({ lang }: { lang: Lang }) {
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user">
         <div className="grid items-start gap-6 lg:grid-cols-2">
+          <div>
           <figure>
             <div className="relative">
               <video ref={video} className="block aspect-[1280/516] w-full bg-dialog" src="/media/tcc-deteccao-yolo.mp4" poster="/media/tcc-deteccao-yolo-poster.webp" muted loop playsInline preload="none" aria-label={t("Detecções do YOLO11s em vídeo do VISEM-Tracking: anotações à esquerda, predições à direita")} onEnded={() => setPlaying(false)} />
@@ -34,6 +35,8 @@ export default function PipelineComparator({ lang }: { lang: Lang }) {
             </div>
             <figcaption className="mt-2 text-[14px] text-muted">{t("YOLO11s em ação: referência à esquerda, predição à direita.")}</figcaption>
           </figure>
+          {children}
+          </div>
           <div>
             <div role="radiogroup" aria-label={t("Métrica")} onKeyDown={(e) => radioGroupKeyDown(e, MODES.findIndex(([k]) => k === mode), MODES.length, (i) => { playClick(); setMode(MODES[i]![0]); })} className="tabs tabs-small">
               {MODES.map(([k, label]) => (
