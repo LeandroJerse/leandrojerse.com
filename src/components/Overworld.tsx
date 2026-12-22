@@ -41,6 +41,7 @@ export default function Overworld() {
   const [secret, setSecret] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [opening, setOpening] = useState(false);
   const room = story.room;
   // The finger that owns the D-pad and the direction it holds; `held` only paints the pressed button.
   const padPointer = useRef<number | null>(null);
@@ -100,13 +101,22 @@ export default function Overworld() {
   useEffect(() => {
     if (!expanded) return;
     document.documentElement.classList.add("game-expanded");
+    // The phone's back button, or any link followed from a dialog, leaves the game instead of the page.
+    window.history.pushState({ game: true }, "");
+    const back = () => setExpanded(false);
+    window.addEventListener("popstate", back);
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector("dialog[open]")) setExpanded(false); };
     window.addEventListener("keydown", esc);
-    return () => { document.documentElement.classList.remove("game-expanded"); window.removeEventListener("keydown", esc); };
+    return () => { document.documentElement.classList.remove("game-expanded"); window.removeEventListener("keydown", esc); window.removeEventListener("popstate", back); };
   }, [expanded]);
 
   const openPlace = useCallback((id: LocationId, from: HTMLElement | null) => { returnFocus.current = from; game.current?.open(id); }, []);
   const close = useCallback(() => { setOpen(null); window.setTimeout(() => returnFocus.current?.focus({ preventScroll: true }), 0); }, []);
+  // Answer the tap first, then pay for painting the full-screen world in the next frame.
+  const play = () => {
+    setOpening(true);
+    requestAnimationFrame(() => window.setTimeout(() => { setOpening(false); setExpanded(true); canvas.current?.focus({ preventScroll: true }); }, 0));
+  };
   const jump = (to: RoomId) => { game.current?.jump(to); canvas.current?.focus({ preventScroll: true }); };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -197,9 +207,16 @@ export default function Overworld() {
             })}
           </div>
           {banner && <div key={banner.key} className="room-banner" role="status"><strong>{banner.title}</strong><span>{banner.sub}</span></div>}
-          <button type="button" className="world-expand" aria-pressed={expanded} onClick={() => setExpanded((v) => !v)}>{expanded ? "Sair" : "Expandir"}</button>
+          <button type="button" className="world-expand" aria-pressed={expanded} onClick={() => setExpanded((v) => !v)}>Expandir</button>
+          {!expanded && <button type="button" className="world-play" disabled={!ready} aria-label="Jogar em tela cheia" onClick={play}><span className="pixel-btn">{!ready ? "Carregando…" : opening ? "Abrindo…" : "Jogar"}</span></button>}
         </div>
       </div>
+      {expanded && (
+        <div className="game-bar">
+          <p><strong>{ROOMS[room].name}</strong><span>{objective(story)}</span></p>
+          <button type="button" className="hud-btn" onClick={() => setExpanded(false)}>Sair</button>
+        </div>
+      )}
 
       <div className="touch-pad" role="group" aria-label="Controles de toque" onContextMenu={(e) => e.preventDefault()}>
         <div
@@ -221,9 +238,10 @@ export default function Overworld() {
             ><span aria-hidden="true" /></button>
           ))}
         </div>
-        <div className="flex items-end gap-3">
+        <p className="touch-help">Toque no chão para andar até lá, ou use o direcional.</p>
+        <div className="pad-actions">
           <button type="button" className="dpad-btn dpad-b" onPointerDown={(e) => { e.preventDefault(); game.current?.strike(); }} onClick={(e) => { if (e.detail === 0) game.current?.strike(); }}>Golpe</button>
-          <button type="button" className="dpad-btn dpad-a mb-6" onPointerUp={onReadPointer} onClick={(e) => read(e.currentTarget)}>Ler</button>
+          <button type="button" className="dpad-btn dpad-a" onPointerUp={onReadPointer} onClick={(e) => read(e.currentTarget)}>Ler</button>
         </div>
       </div>
 
@@ -231,7 +249,6 @@ export default function Overworld() {
         {failed ? <button className="mural-btn" onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>Tentar carregar o jogo novamente</button> : "Carregando o jogo…"}
       </div>}
       <div className="world-foot">
-        <p className="touch-help text-center text-sm">Segure e deslize no direcional ou toque no chão para dar um passo.</p>
         <p className="quest-tracker" aria-live="polite"><span className="quest-label">Missão</span> <span>{objective(story)}</span></p>
         <nav aria-label="Salas da jornada" className="room-map">
           <ol>
