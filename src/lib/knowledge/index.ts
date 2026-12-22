@@ -2,9 +2,10 @@ import repos from "../../data/repos.json";
 import type { Lang } from "../../i18n";
 import { repoText } from "../../i18n/repos";
 import { evidence, type Evidence, type EvidenceId } from "./evidence";
+import { MAX_QUESTION } from "./limits";
 import { skills, type Skill } from "./skills";
 
-export { evidence, skills, type Evidence, type EvidenceId, type Skill };
+export { MAX_QUESTION, evidence, skills, type Evidence, type EvidenceId, type Skill };
 
 /** How far public evidence supports a skill. There is no score: the reader sees the proof. */
 export type Level = "direct" | "partial" | "related" | "none";
@@ -64,7 +65,6 @@ export function matchJob(text: string, lang: Lang): Match {
 
 /* ---------- questions ---------- */
 
-export const MAX_QUESTION = 300;
 export type Topic =
   | "greeting" | "thanks" | "owl" | "who" | "location" | "private" | "availability" | "projects" | "skills" | "years" | "awards" | "why" | "site" | "resume"
   | "contact" | "languages" | "education" | "work" | "cost" | "skill" | "search" | "none";

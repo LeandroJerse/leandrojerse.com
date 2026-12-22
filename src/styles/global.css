@@ -598,6 +598,10 @@ textarea.ledger-input { resize: vertical; line-height: 1.5; }
 .owl-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; padding: .2rem 1rem 1rem; }
 .owl-form input { min-height: 48px; min-width: 0; padding: .5rem .75rem; font-size: 17px; color: #1C2433; background: #F2E8D5; border: 2px solid var(--color-gold); }
 .owl-form input::placeholder { color: #5d5346; opacity: 1; }
+.owl-notice { grid-column: 1 / -1; font-size: 13px; line-height: 1.35; color: color-mix(in srgb, var(--color-dialog-ink) 75%, transparent); }
+.owl-note { margin: .4rem 0 0 calc(64px + .8rem); font-size: 14px; color: color-mix(in srgb, var(--color-dialog-ink) 75%, transparent); }
+.owl-sources summary { width: fit-content; min-height: 32px; font-size: 15px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.owl-hints button:disabled, .owl-form button:disabled { opacity: .55; }
 .owl-dialog { max-height: calc(100dvh - 1.5rem); overflow: hidden; }
 .owl-dialog-body { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); height: min(38rem, 100dvh - 1.5rem - 6px); }
 .owl-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem 1rem; border-bottom: 2px solid var(--color-gold); }
@@ -622,6 +626,7 @@ textarea.ledger-input { resize: vertical; line-height: 1.5; }
 @media (max-height: 480px) {
   .owl-dialog-foot, .owl-dialog .owl-chat:has(.owl-turn) .owl-hints { display: none; }
   .owl-dialog-head { padding: .3rem 1rem; }
+  .owl-dialog .owl-notice { display: none; }
   .owl-form { padding-block: .5rem; }
 }
 .world-wait { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; }
@@ -666,3 +671,4 @@ textarea.ledger-input { resize: vertical; line-height: 1.5; }
   .job-level dl > div { break-inside: avoid; }
   .job-level h3, .job-level h3 + p { break-after: avoid; }
 }
+@media (pointer: coarse) { .controls-mouse { display: none; } }

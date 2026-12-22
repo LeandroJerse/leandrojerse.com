@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
-import { MAX_QUESTION, ask, strengths, type Answer, type Finding } from "../lib/knowledge";
+import { MAX_QUESTION, ask, evidence, strengths, type Answer, type Finding } from "../lib/knowledge";
 import { skillLabel } from "../lib/knowledge/labels";
 import { languages } from "../data/experience";
 import { profile } from "../data/profile";
@@ -33,9 +33,9 @@ function aboutSkills(list: readonly Finding[], lang: Lang, t: Translate): string
 }
 
 const SAID: Record<Exclude<Answer["topic"], "skill" | "search">, Message> = {
-  greeting: "Olá! Eu guardo os registros de Leandro. Pergunte sobre projetos, experiência ou habilidades, ou toque em uma sugestão.",
+  greeting: "Olá! Sou a versão em IA do Leandro, em forma de coruja. Pergunte o que quiser sobre meus projetos, minha experiência ou meu jeito de trabalhar.",
   thanks: "Por nada! Se quiser, pergunte outra coisa.",
-  owl: "Sou uma coruja-relógio, não um modelo de IA. Sigo regras escritas em código: reconheço o assunto da pergunta e mostro os registros públicos sobre ele. Por isso não invento, mas também não converso sobre tudo.",
+  owl: "Sou a versão em IA do Leandro, em forma de coruja. Um modelo de linguagem responde com base nos registros públicos do site; quando ele não está disponível, sigo regras escritas em código.",
   who: "Leandro Jersé é AI Engineer na Finza e estuda Ciência da Computação na UFU. Constrói agentes de IA que rodam em produção, com custo e qualidade medidos, e pesquisa visão computacional.",
   location: "Leandro mora em Uberlândia, Minas Gerais, Brasil.",
   private: "Isso não está nos registros públicos. O melhor é perguntar direto a Leandro.",
@@ -79,12 +79,57 @@ function Reply({ answer: a, lang }: { answer: Answer; lang: Lang }) {
   );
 }
 
-/** A conversation with the owl. Everything happens in the browser: nothing is sent or kept. */
+/** The model's answer: its words, and the records it leaned on. */
+function AiReply({ reply, lang }: { reply: AiAnswer; lang: Lang }) {
+  const t = translator(lang), all = evidence(lang);
+  const proofs = reply.sources.flatMap((id) => all.find((e) => e.id === id) ?? []);
+  return (
+    <div className="owl-said">
+      <span className="owl" data-pose={proofs.length ? "evidencia" : "repouso"} aria-hidden="true" />
+      <div className="owl-words">
+        <span className="sr-only">{t("Coruja:")}</span>
+        <p>{reply.text}</p>
+        {proofs.length > 0 && (
+          <details className="owl-sources">
+            <summary>{t("Fontes")} ({proofs.length})</summary>
+            <ul className="proofs">{proofs.map((p) => <li key={p.id}><Proof lang={lang} proof={p} /></li>)}</ul>
+          </details>
+        )}
+      </div>
+    </div>
+  );
+}
+
+interface AiAnswer { text: string; sources: string[] }
+interface Said { q: string; ai?: AiAnswer; rules?: Answer }
+
+async function askModel(question: string, lang: Lang, turns: readonly Said[]): Promise<AiAnswer | null> {
+  try {
+    const history = turns.flatMap((s) => (s.ai ? [{ q: s.q, a: s.ai.text }] : [])).slice(-4);
+    const res = await fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question, lang, history }), signal: timeout(15_000) });
+    if (!res.ok) return null;
+    const r = (await res.json()) as Partial<AiAnswer>;
+    return typeof r.text === "string" && Array.isArray(r.sources) ? { text: r.text, sources: r.sources } : null;
+  } catch { return null; }
+}
+/** AbortSignal.timeout is missing in older iPhones. */
+function timeout(ms: number): AbortSignal { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; }
+
+/** A conversation with Leandro's AI version. When the model cannot answer, the rules do, in the browser. */
 export default function OwlChat({ lang }: { lang: Lang }) {
   const t = translator(lang), log = useRef<HTMLDivElement>(null);
   const [text, setText] = useState("");
-  const [turns, setTurns] = useState<{ q: string; a: Answer }[]>([]);
-  const say = (q: string) => { const clean = q.trim(); if (!clean) return; setTurns((all) => [...all, { q: clean, a: ask(clean, lang) }].slice(-30)); setText(""); };
+  const [turns, setTurns] = useState<Said[]>([]);
+  const [waiting, setWaiting] = useState(false);
+  const say = async (q: string) => {
+    const clean = q.trim();
+    if (!clean || waiting) return;
+    setText(""); setWaiting(true);
+    setTurns((all) => [...all, { q: clean }].slice(-30));
+    const ai = await askModel(clean, lang, turns);
+    setTurns((all) => [...all.slice(0, -1), ai ? { q: clean, ai } : { q: clean, rules: ask(clean, lang) }]);
+    setWaiting(false);
+  };
   // show the new question at the top of the view, so long answers are read from the start
   useEffect(() => { const box = log.current, last = box?.querySelector<HTMLElement>(".owl-turn:last-child"); if (box && last && turns.length) box.scrollTop = last.offsetTop - box.offsetTop - 8; }, [turns]);
 
@@ -92,19 +137,22 @@ export default function OwlChat({ lang }: { lang: Lang }) {
     <section className="owl-chat" aria-label={t("Conversa com a coruja")}>
       <div ref={log} className="owl-log" role="log" tabIndex={0} aria-label={t("Conversa com a coruja")}>
         <Reply lang={lang} answer={{ topic: "greeting", findings: [], proof: [] }} />
-        {turns.map(({ q, a }, i) => (
+        {turns.map(({ q, ai, rules }, i) => (
           <div key={i} className="owl-turn flex flex-col gap-4">
             <p className="owl-asked"><span className="sr-only">{t("Você:")} </span>{q}</p>
-            <Reply lang={lang} answer={a} />
+            {ai ? <AiReply lang={lang} reply={ai} />
+              : rules ? <div><Reply lang={lang} answer={rules} /><p className="owl-note">{t("A IA não respondeu agora; esta resposta veio das regras do site.")}</p></div>
+              : <div className="owl-said"><span className="owl" data-pose="consulta" aria-hidden="true" /><p className="owl-words">{t("Consultando os registros…")}</p></div>}
           </div>
         ))}
       </div>
       <div className="owl-hints" role="group" aria-label={t("Perguntas de exemplo")}>
-        {HINTS.map((h) => <button key={h} type="button" onClick={() => say(t(h))}>{t(h)}</button>)}
+        {HINTS.map((h) => <button key={h} type="button" disabled={waiting} onClick={() => void say(t(h))}>{t(h)}</button>)}
       </div>
-      <form className="owl-form" onSubmit={(e: SubmitEvent<HTMLFormElement>) => { e.preventDefault(); say(text); }}>
+      <form className="owl-form" onSubmit={(e: SubmitEvent<HTMLFormElement>) => { e.preventDefault(); void say(text); }}>
         <input type="text" enterKeyHint="send" autoComplete="off" maxLength={MAX_QUESTION} aria-label={t("Sua pergunta")} placeholder={t("Escreva sua pergunta")} value={text} onChange={(e) => setText(e.target.value)} />
-        <button type="submit" className="pixel-btn">{t("Perguntar")}</button>
+        <button type="submit" className="pixel-btn" disabled={waiting}>{t("Perguntar")}</button>
+        <p className="owl-notice">{t("Respostas por IA, que pode errar. A pergunta vai para um modelo de linguagem e este site não a guarda.")}</p>
       </form>
     </section>
   );

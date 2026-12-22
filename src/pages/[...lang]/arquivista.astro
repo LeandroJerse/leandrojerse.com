@@ -20,9 +20,9 @@ const t = translator(lang);
     <details class="ledger-how max-w-[52rem]">
       <summary>{t("Ver como funciona")}</summary>
       <ol>
-        <li>{t("A coruja não é um modelo de IA. São regras escritas em código, que rodam no seu navegador; a pergunta não é enviada.")}</li>
-        <li>{t("Ela reconhece o assunto em português, inglês ou espanhol. Se a pergunta cita uma competência, o nível vem das evidências ligadas a ela.")}</li>
-        <li>{t("Só entram os {n} registros públicos do site e os repositórios de estudo. Sem registro, a resposta é que não há evidência.", { n: evidence(lang).length })}</li>
+        <li>{t("A pergunta vai para um modelo de linguagem (Claude Haiku 5.5), junto com os {n} registros públicos do site e o meu jeito de falar.", { n: evidence(lang).length })}</li>
+        <li>{t("Antes de aparecer, o código confere a resposta: número ou link que não está nos registros descarta o texto.")}</li>
+        <li>{t("Se o modelo não responde ou é reprovado, entram regras escritas em código, no seu navegador, com as mesmas fontes.")}</li>
       </ol>
       <p>{t("Os mesmos dados, para programas:")} {["/api/evidence.json", "/api/skills.json", "/resume.json", "/llms-full.txt"].map((f, i) => <>{i > 0 && ", "}<a class="inv-link" href={path(lang, f)}>{f.split("/").pop()}</a></>)}</p>
     </details>
