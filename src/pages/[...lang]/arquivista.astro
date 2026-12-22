@@ -20,7 +20,7 @@ const t = translator(lang);
     <details class="ledger-how max-w-[52rem]">
       <summary>{t("Ver como funciona")}</summary>
       <ol>
-        <li>{t("A pergunta vai para um modelo de linguagem (Claude Haiku 5.5), junto com os {n} registros públicos do site e o meu jeito de falar.", { n: evidence(lang).length })}</li>
+        <li>{t("A pergunta vai para um modelo de linguagem externo, junto com os {n} registros públicos do site e o meu jeito de falar.", { n: evidence(lang).length })}</li>
         <li>{t("Antes de aparecer, o código confere a resposta: número ou link que não está nos registros descarta o texto.")}</li>
         <li>{t("Se o modelo não responde ou é reprovado, entram regras escritas em código, no seu navegador, com as mesmas fontes.")}</li>
       </ol>

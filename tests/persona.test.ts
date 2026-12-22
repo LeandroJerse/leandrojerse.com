@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { answer, parseAsked } from "../src/lib/persona/answer";
+import { answer, parseAsked, provider, refusal } from "../src/lib/persona/answer";
 import { checkReply } from "../src/lib/persona/check";
 import { languageOf } from "../src/lib/persona/language";
 import { createLimit } from "../src/lib/persona/limit";
@@ -31,13 +31,14 @@ describe("the request", () => {
     const h = Array.from({ length: 9 }, (_, i) => ({ q: `q${i}`, a: "a" }));
     expect(parseAsked({ question: " oi ", lang: "pt", history: [...h, { q: 1 }] })).toEqual({ question: "oi", lang: "pt", history: h.slice(-4) });
   });
+  const by = provider({}, "t")!;
   const asked = { question: "oi", lang: "pt" as const, history: [] };
   const fake = (body: unknown, status = 200) => vi.fn(async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
   it("returns the checked answer, and a reason when there is none", async () => {
     const say = (o: unknown) => ({ choices: [{ message: { content: JSON.stringify(o) } }], usage: { prompt_tokens: 10, completion_tokens: 5 } });
-    expect(await answer(asked, "t", fake(say({ text: "Olá!", sources: [] })))).toEqual({ ok: true, reply: { text: "Olá!", sources: [] }, tokens: { input: 10, output: 5 } });
-    expect(await answer(asked, "t", fake(say({ text: "Tenho 40 anos.", sources: [] })))).toEqual({ ok: false, reason: "rejected" });
-    expect(await answer(asked, "t", fake({ error: { type: "insufficient_funds", message: "secret" } }, 402))).toEqual({ ok: false, reason: "gateway", status: 402, type: "insufficient_funds" });
+    expect(await answer(asked, by, fake(say({ text: "Olá!", sources: [] })))).toEqual({ ok: true, reply: { text: "Olá!", sources: [] }, tokens: { input: 10, output: 5 } });
+    expect(await answer(asked, by, fake(say({ text: "Tenho 40 anos.", sources: [] })))).toEqual({ ok: false, reason: "rejected" });
+    expect(await answer(asked, by, fake({ error: { type: "insufficient_funds", message: "secret" } }, 402))).toEqual({ ok: false, reason: "gateway", status: 402, type: "insufficient_funds" });
   });
 });
 
@@ -53,4 +54,15 @@ it("the question's language is decided by code, whatever the page's language", (
 it("the brake counts by visitor and lets go after the window", () => {
   const ok = createLimit(2, 100);
   expect([ok("a", 0), ok("a", 1), ok("a", 2), ok("b", 3), ok("a", 101)]).toEqual([true, true, false, true, true]);
+});
+it("Google answers when its key is set, the Gateway otherwise, and nobody without either", () => {
+  expect(provider({ GEMINI_API_KEY: " k " }, "oidc")).toMatchObject({ token: "k", model: "gemini-3.5-flash-lite" });
+  expect(provider({ GEMINI_API_KEY: "k", GEMINI_MODEL: "gemini-2.5-flash-lite" }, null)?.model).toBe("gemini-2.5-flash-lite");
+  expect(provider({}, "oidc")).toMatchObject({ token: "oidc", model: "anthropic/claude-haiku-5.5" });
+  expect(provider({}, null)).toBeNull();
+});
+it("names the kind of refusal of either provider, never its message", () => {
+  expect(refusal([{ error: { code: 429, status: "RESOURCE_EXHAUSTED", message: "secret" } }])).toBe("RESOURCE_EXHAUSTED");
+  expect(refusal({ error: { type: "customer_verification_required" } })).toBe("customer_verification_required");
+  expect(refusal(null)).toBeUndefined();
 });

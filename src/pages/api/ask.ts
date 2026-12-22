@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { answer, parseAsked } from "../../lib/persona/answer";
+import { answer, parseAsked, provider } from "../../lib/persona/answer";
 import { createLimit } from "../../lib/persona/limit";
 
 // The only page of the site that runs on a server; everything else is a file.
@@ -18,12 +18,12 @@ export const POST: APIRoute = async ({ request }) => {
   const asked = parseAsked(body);
   if (!asked) return json({ error: "question" }, 400);
 
-  const token = process.env["AI_GATEWAY_API_KEY"] || request.headers.get("x-vercel-oidc-token") || process.env["VERCEL_OIDC_TOKEN"];
-  if (!token) return json({ error: "unavailable" }, 503);
+  const by = provider(process.env, request.headers.get("x-vercel-oidc-token"));
+  if (!by) return json({ error: "unavailable" }, 503);
   if (!perVisitor(request.headers.get("x-real-ip") ?? "unknown") || !everyone("all")) return json({ error: "limit" }, 429);
 
-  const started = Date.now(), out = await answer(asked, token);
+  const started = Date.now(), out = await answer(asked, by);
   // figures only: neither the question nor the answer is ever written down
-  console.log(JSON.stringify({ at: "ask", lang: asked.lang, ms: Date.now() - started, ...(out.ok ? { ok: true, ...out.tokens } : { ok: false, reason: out.reason, status: out.status, type: out.type }) }));
+  console.log(JSON.stringify({ at: "ask", model: by.model, lang: asked.lang, ms: Date.now() - started, ...(out.ok ? { ok: true, ...out.tokens } : { ok: false, reason: out.reason, status: out.status, type: out.type }) }));
   return out.ok ? json(out.reply) : json({ error: out.reason, status: out.status, type: out.type }, 502);
 };
