@@ -122,6 +122,25 @@ export default function Overworld({ lang }: { lang: Lang }) {
   const retry = () => { setFailed(false); setAttempt((n) => n + 1); };
   const jump = (to: RoomId) => { game.current?.jump(to); canvas.current?.focus({ preventScroll: true }); };
 
+  // The keys work as soon as the map is on screen, without clicking it first. Arrows, Space and Enter stay with the page until the map has focus.
+  useEffect(() => {
+    if (!ready) return;
+    const wake = (e: KeyboardEvent) => {
+      const cv = canvas.current, at = document.activeElement, a = keyToAction(e.key, e);
+      if (!cv || !a || e.defaultPrevented || e.repeat || at === cv || open || palette.current || document.querySelector("dialog[open]")) return;
+      if (at instanceof HTMLElement && (at.isContentEditable || at.closest("input, textarea, select, [role=radiogroup], [role=log]"))) return;
+      const letter = e.key.length === 1 && e.key !== " ";
+      if (!letter && !(expanded && (a !== "interact" || at === document.body))) return;
+      const r = cv.getBoundingClientRect(), seen = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+      if (seen < r.height * 0.5) return;
+      e.preventDefault();
+      cv.focus({ preventScroll: true });
+      if (a === "interact") { returnFocus.current = cv; game.current?.interact(); } else if (a === "attack") game.current?.strike(); else game.current?.hold(a);
+    };
+    window.addEventListener("keydown", wake);
+    return () => window.removeEventListener("keydown", wake);
+  }, [ready, open, expanded]);
+
   const onKeyDown = (e: React.KeyboardEvent) => {
     const a = keyToAction(e.key, e);
     if (!a || open) return;
@@ -242,7 +261,7 @@ export default function Overworld({ lang }: { lang: Lang }) {
             ><span aria-hidden="true" /></button>
           ))}
         </div>
-        <p className="touch-help">{t("Toque ou arraste no mapa para andar, ou use o direcional.")}</p>
+        <p className="touch-help">{t("Toque no mapa para andar e no inimigo para atacar, ou use o direcional.")}</p>
         <div className="pad-actions">
           <button type="button" className="dpad-btn dpad-b" onPointerDown={(e) => { e.preventDefault(); game.current?.strike(); }} onClick={(e) => { if (e.detail === 0) game.current?.strike(); }}>{t("Golpe")}</button>
           <button type="button" className="dpad-btn dpad-a" onPointerUp={onReadPointer} onClick={(e) => read(e.currentTarget)}>{t("Ler")}</button>
@@ -270,6 +289,7 @@ export default function Overworld({ lang }: { lang: Lang }) {
           <li><kbd>WASD</kbd> {t("ou")} <kbd aria-label={t("setas")}>↑↓←→</kbd> {t("andar")}</li>
           <li><kbd>{t("Espaço")}</kbd> {t("interagir")}</li>
           <li><kbd>X</kbd> {t("espada")}</li>
+          <li className="controls-mouse"><kbd>{t("Clique")}</kbd> {t("andar ou atacar")}</li>
         </ul>
         {secret && <p role="status" className="secret-toast"><strong>{t("Segredo encontrado: 5 centelhas!")}</strong> {t("Toda a arte deste mundo foi escrita em código, pixel a pixel. Sua espada agora brilha em ouro.")}</p>}
       </div>

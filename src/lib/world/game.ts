@@ -8,7 +8,7 @@ import { createLife, damage, heal, type Life } from "./combat";
 import { createMonsters, hitMonster, type Monster } from "./monsters";
 import { occupiedBy, tickMonsters } from "./simulation";
 import { createSchedule } from "./schedule";
-import { STEP_MS, canStep, createMotion, currentDir, pressKey, releaseAll, releaseKey, renderPos, snap, startSlide, type Motion } from "./motion";
+import { STEP_MS, canStep, createMotion, crossDir, currentDir, pressKey, releaseAll, releaseKey, renderPos, snap, startSlide, stepTime, type Motion } from "./motion";
 import { SLIMES_TO_CLEAR, createStory, gatesOpen, loadStory, objective, reduce, restoration, saveStory, type Story, type StoryEvent } from "./story";
 import { loadRoom, type Assets, type PaintedRoom } from "./render/assets";
 import { SWING_MS, type HeroView } from "./render/hero";
@@ -27,6 +27,8 @@ const MONSTER_SLIDE_MS = 240;
 const RESPAWN_MS = 12000;
 const TRANSITION_MS = 340;
 const HIT_STOP_MS = 45;
+/** Pause between the blows of a hero sent by a click. */
+const CHASE_MS = 330;
 const SECRET_SPARKS = 5;
 /** The output canvas doubles the 480x288 room. */
 export const OUT_SCALE = 2;
@@ -61,7 +63,9 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host, la
   let pending: Dir | null = null;
   // Steps left of a tap-to-walk route, and the tile it leads to.
   let route: Dir[] = [], goalTile: Point | null = null;
-  const halt = () => { pending = null; route = []; goalTile = null; };
+  /** The creature a click sent the hero after. */
+  let prey: number | null = null;
+  const halt = () => { pending = null; route = []; goalTile = null; prey = null; };
   let life: Life = createLife();
   let fields = new Map<RoomId, Field>();
   let creatures = new Map<RoomId, Monster[]>();
@@ -146,16 +150,53 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host, la
     if (total >= SECRET_SPARKS && secretAt === null) { secretAt = cheerAt = now; host.secret(true); schedule.after(250, playFanfare); }
   }
 
+  const ahead = (d: Dir): Point => ({ x: hero.x + DELTA[d].x, y: hero.y + DELTA[d].y });
+  const free = (p: Point) => p.x >= 0 && p.y >= 0 && p.x < MAP_W && p.y < MAP_H && !blockedIn(field())(p.x, p.y) && !creatureAt(p.x, p.y);
+
+  /** One step of the held keys: two axes walk diagonally, and a wall on one of them lets the hero slide along the other. */
+  function walk(now: number) {
+    const dir = currentDir(motion), side = crossDir(motion);
+    if (!dir) return;
+    if (!side) { move(dir); return; }
+    const a = ahead(dir), b = ahead(side), corner = { x: a.x + DELTA[side].x, y: a.y + DELTA[side].y };
+    if (free(a) && free(b) && free(corner)) {
+      const at = stepTime(motion, now);
+      hero = { ...corner, dir: hero.dir === side ? side : dir, frame: hero.frame === 0 ? 1 : 0 };
+      motion = { ...startSlide(motion, corner, at, Math.round(STEP_MS * Math.SQRT2)), lastStepAt: at };
+      playStep(); collect();
+      return;
+    }
+    move(!free(a) && !exitThrough(a) && free(b) ? side : dir);
+  }
+
   function move(dir: Dir) {
-    const now = performance.now(), ahead = { x: hero.x + DELTA[dir].x, y: hero.y + DELTA[dir].y };
-    motion = { ...motion, lastStepAt: now };
+    const now = performance.now(), at = stepTime(motion, now), ahead = { x: hero.x + DELTA[dir].x, y: hero.y + DELTA[dir].y };
+    motion = { ...motion, lastStepAt: at };
     const side = exitThrough(ahead);
     if (side) { hero = { ...hero, dir }; enter(activeRoom().exits[side]!, entryPoint(side, hero), side); return; }
     if (creatureAt(ahead.x, ahead.y)) { hero = { ...hero, dir }; hurt(BACK[dir]); return; }
     const n = step(hero, dir, blockedIn(field()));
     const moved = n.x !== hero.x || n.y !== hero.y;
     hero = n;
-    if (moved) { motion = startSlide(motion, n, now); playStep(); collect(); }
+    if (moved) { motion = startSlide(motion, n, at); playStep(); collect(); }
+  }
+
+  /** Walk up to the clicked creature and strike until it falls. The way is found again at every step, because it moves. */
+  function chase(now: number) {
+    const m = here().find((c) => c.id === prey && c.alive);
+    if (!m) { halt(); return; }
+    goalTile = { x: m.x, y: m.y };
+    const next = (Object.keys(DELTA) as Dir[]).find((d) => { const p = ahead(d); return p.x === m.x && p.y === m.y; });
+    if (next) {
+      hero = { ...hero, dir: next };
+      if (!attack || now - attack.at >= CHASE_MS) strike();
+      return;
+    }
+    const solid = blockedIn(field()), target = m.id;
+    const way = pathTo(hero, m, (x, y) => solid(x, y) || !!creatureAt(x, y))[0];
+    if (!way) { halt(); return; }
+    move(way);
+    prey = target;
   }
 
   function strike() {
@@ -242,8 +283,12 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host, la
 
   function simulate(now: number) {
     if (paused || changing(now) || now < freezeUntil) return;
-    const want = currentDir(motion) ?? pending ?? route[0];
-    if (want && canStep(motion, now)) {
+    // a tap shorter than one step still counts; a key still down is read with the others
+    const tapped = pending && !motion.keys.includes(pending) ? pending : null;
+    const want = tapped ?? currentDir(motion) ?? route[0];
+    if (!want && prey !== null && canStep(motion, now)) chase(now);
+    else if (want && canStep(motion, now) && !tapped && currentDir(motion)) { pending = null; walk(now); }
+    else if (want && canStep(motion, now)) {
       const { x, y } = hero, walking = route.length > 0;
       const threat = walking && creatureAt(x + DELTA[want].x, y + DELTA[want].y);
       if (threat) halt(); // a creature stepped into the way: stop instead of walking into it
@@ -293,7 +338,7 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host, la
     const f = field(), calm = reduced();
     painted.get(id)?.draw(fctx, {
       t: now, night, reduced: calm, deeds: deeds(id), whole: restoration(story, id) === 2, hero: view, cut: f.cut, drops: f.drops, bursts, pops, puffs,
-      creatures: here().map((m) => { const s = slides.get(m.id), p = !s || calm ? m : renderPos(s, now, MONSTER_SLIDE_MS); return { id: m.id, boss: !!m.boss, alive: m.alive, flash: now < m.flashUntil, x: p.x, y: p.y, homeX: m.home.x, homeY: m.home.y }; }),
+      creatures: here().map((m) => { const s = slides.get(m.id), p = !s || calm ? m : renderPos(s, now); return { id: m.id, boss: !!m.boss, alive: m.alive, flash: now < m.flashUntil, x: p.x, y: p.y, homeX: m.home.x, homeY: m.home.y }; }),
       highlight: hot ?? interactTarget(hero), done: doneHere(), gateOpen: gateOpen(), gateAt, locked: lockedSides(), chestAt: story.chestOpen ? chestAt ?? 0 : null,
     });
   }
@@ -301,7 +346,7 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host, la
   function render(now: number) {
     const calm = reduced(), pos = calm ? hero : renderPos(motion, now), night = document.documentElement.dataset["theme"] === "night";
     const view: HeroView = {
-      x: pos.x * T, y: pos.y * T, dir: hero.dir, moving: now - motion.at < STEP_MS || (currentDir(motion) !== null && !paused),
+      x: pos.x * T, y: pos.y * T, dir: hero.dir, moving: now - motion.at < motion.ms || (currentDir(motion) !== null && !paused),
       attackAt: attack?.at ?? null, hurtAt, cheerAt, ghost: now < life.invUntil, golden: secretAt !== null,
       power: ROOM_IDS.filter((r) => restoration(story, r) > 0).length,
     };
@@ -349,14 +394,22 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host, la
     const now = performance.now();
     halt();
     if (paused || changing(now)) return;
-    if (canStep(motion, now) && now >= freezeUntil) move(d);
+    if (canStep(motion, now) && now >= freezeUntil) { if (motion.keys.includes(d)) walk(now); else move(d); }
     else pending = d;
+  }
+  /** Where the pointer is, in tiles with fractions. */
+  const under = (clientX: number, clientY: number): Point => { const r = cv.getBoundingClientRect(); return { x: (cam + (clientX - r.left) * viewW / r.width) / T, y: (clientY - r.top) * ROOM_H / r.height / T }; };
+  /** The creature drawn under the pointer; a finger, less exact than a mouse, gets a wider reach. */
+  function creatureUnder(p: Point, reach = 1): Monster | undefined {
+    const now = performance.now();
+    const far = (m: Monster) => { const s = slides.get(m.id), at = s ? renderPos(s, now) : m; return Math.max(Math.abs(p.x - at.x - 0.5), Math.abs(p.y - at.y - 0.3)); };
+    return here().filter((m) => m.alive && far(m) < reach).sort((a, b) => far(a) - far(b))[0];
   }
   /** Walk to the tile under the finger; on a border tile with an open way out, keep going into the next room. */
   function walkTo(clientX: number, clientY: number) {
     if (paused || changing(performance.now()) || currentDir(motion)) return;
-    const rect = cv.getBoundingClientRect();
-    const goal = { x: Math.floor((cam + (clientX - rect.left) * viewW / rect.width) / T), y: Math.floor((clientY - rect.top) * ROOM_H / rect.height / T) };
+    const p = under(clientX, clientY), goal = { x: Math.floor(p.x), y: Math.floor(p.y) };
+    prey = null;
     const solid = blockedIn(field());
     pending = null;
     route = pathTo(hero, goal, (x, y) => solid(x, y) || !!creatureAt(x, y));
@@ -369,14 +422,25 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host, la
   }
   // A tap walks there; a finger that stays down or drags keeps leading the way.
   let finger: { id: number; x: number; y: number; at: number } | null = null;
+  const hunt = (e: PointerEvent): boolean => {
+    const target = paused || changing(performance.now()) || currentDir(motion) ? undefined : creatureUnder(under(e.clientX, e.clientY), e.pointerType === "mouse" ? 1 : 1.5);
+    if (!target) return false;
+    halt();
+    prey = target.id;
+    return true;
+  };
   const lead = (e: PointerEvent) => { finger = { id: e.pointerId, x: e.clientX, y: e.clientY, at: performance.now() }; walkTo(e.clientX, e.clientY); };
   const onDown = (e: PointerEvent) => {
     // on the page a finger scrolls; it only leads in full screen, where the canvas takes every touch
     if (finger || e.button !== 0 || (e.pointerType !== "mouse" && getComputedStyle(cv).touchAction !== "none")) return;
+    if (hunt(e)) return; // the finger chose a creature: it does not lead the way
     lead(e);
     try { cv.setPointerCapture(e.pointerId); } catch { /* the finger is already gone */ }
   };
-  const onMove = (e: PointerEvent) => { if (finger?.id === e.pointerId && performance.now() - finger.at > 90) lead(e); };
+  const onMove = (e: PointerEvent) => {
+    if (!finger && e.pointerType === "mouse") cv.style.cursor = !paused && creatureUnder(under(e.clientX, e.clientY)) ? "crosshair" : "";
+    if (finger?.id === e.pointerId && performance.now() - finger.at > 90) lead(e);
+  };
   const onUp = (e: PointerEvent) => { if (finger?.id === e.pointerId) finger = null; };
   cv.addEventListener("pointerdown", onDown); cv.addEventListener("pointermove", onMove);
   for (const end of ["pointerup", "pointercancel", "lostpointercapture"] as const) cv.addEventListener(end, onUp);
