@@ -32,7 +32,7 @@ export const projects: Project[] = [
       "Custo mensal de cerca de US$ 9.000 para US$ 900 (−90%) entre julho e agosto de 2026, otimizando janela de contexto e fallbacks.",
       "762 atendimentos com mensagens em setembro de 2026 (mede volume, não conversão).",
       "Falha omitida ao registrar intenção de pagamento corrigida e validada em reteste controlado.",
-      "Caso corporativo: sem código nem demo públicos. O playground desta página é uma simulação didática.",
+      "Caso corporativo: sem código nem demo públicos. O playground da página inicial é uma simulação didática.",
     ],
     links: [],
   },

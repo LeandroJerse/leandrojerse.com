@@ -90,3 +90,9 @@ export const readings: Reading[] = [
     },
   },
 ];
+
+/** The "cost" reading drawn to scale. Both values are approximate, as stated in its evidence. */
+export const costDrop = [
+  { when: "Antes", usd: 9000, label: "cerca de US$ 9.000" },
+  { when: "Depois", usd: 900, label: "cerca de US$ 900" },
+] as const;

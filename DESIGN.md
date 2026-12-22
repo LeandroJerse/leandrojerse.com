@@ -248,3 +248,13 @@ Substitui, onde houver conflito, as seções 5, 6, 8 e 9. Revoga a regra "nenhum
 **Arquitetura.** `game.ts` tem regras, relógio e loop, sem React; `Overworld.tsx` só monta a interface. Todo temporizador passa por `schedule.ts` e é cancelado ao trocar de sala, reiniciar ou desmontar.
 
 **Primeira dobra.** Nome, especialidade, três números e os dois botões são HTML estático ao lado (≥1280 px) ou acima do mundo. No celular, mapa e controles cabem na mesma tela.
+
+## 11. Toque e códice (2026-12-22)
+
+Substitui, onde houver conflito, as seções 7 e 10.
+
+**Jogar no celular.** Na página, o mundo é uma imagem viva com um botão "Jogar": rolar nunca disputa o dedo com o jogo. O jogo abre em tela cheia, com barra de missão, mapa e controles sempre visíveis. Tocar no chão traça a rota até lá (`lib/world/path.ts`); na borda aberta, segue para a sala vizinha. O direcional tem um único dono por dedo e aceita deslizar. O botão voltar do aparelho e qualquer link de diálogo saem do jogo, não do site.
+
+**O códice.** Cada capítulo abre com uma faixa da sala correspondente já restaurada (`src/assets/scenes`, dia e noite; só a do tema atual é baixada) e o título em um estandarte. O conteúdo fica no tecido, separado por fios. Moldura só para o que se opera (duelo, terminal, inventário) e para a leitura de custo, desenhada em escala. O contato encerra no Cume. Medalhões, brasões e chips foram removidos.
+
+**Tipos.** Cinzel em títulos e números, Atkinson no texto (mínimo de 14 px, salvo rótulos do mapa e legendas da primeira dobra), Pixelify nos botões do jogo, Martian Mono só em código e terminal.

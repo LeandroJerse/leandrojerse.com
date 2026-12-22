@@ -100,3 +100,9 @@ Direção aprovada pelo Leandro (DESIGN.md §10).
 - [x] Validação do build em 2026-12-21: 154 testes, 0 erros de tipos; 375, 390, 768, 1440 e 1920 px sem rolagem horizontal; LCP 0,9–1,2 s desktop e 2,2–2,3 s em celular simulado; CLS até 0,03; INP até 104 ms (laboratório, não usuários reais).
 - [x] Currículo: a `main` já publica o PDF revisado, com teste de integridade (branch atualizada por fast-forward).
 - [ ] Biblioteca do Conhecimento e case do Arquivista: proposta em avaliação; nada implementado.
+
+## 2026-12-22 — Jogo no celular e redesenho do restante do site
+- [x] Problema relatado: não dava para jogar no celular. Causas: controles abaixo da dobra, página rolando no lugar do jogo, página mais larga que a tela em 320 px.
+- [x] Jogo em tela cheia no toque, "toque para andar" com rota, controles maiores, paisagem, botão voltar.
+- [x] Capítulos, projetos, duelo, TCC, inventário, experiência, oficina, galeria, contato, páginas de projeto e Arquivo redesenhados (DESIGN.md §11).
+- [ ] **⏸ Teste do Leandro em aparelho real.**

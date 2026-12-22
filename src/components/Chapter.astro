@@ -1,16 +1,14 @@
 ---
-import Emblem from "./Emblem.astro";
-/** One chapter of the mural: emblem medallion, crimson pennant title, then its content. */
-interface Props { id: string; numeral: string; title: string; emblem: "scroll" | "anvil" | "shield" | "eye" | "book" | "seal" }
-const { id, numeral, title, emblem } = Astro.props;
+import Scene from "./Scene.astro";
+/** One chapter: a painted strip of the matching room, its title on a pennant, then the content on open cloth. */
+interface Props { id: string; numeral: string; title: string; scene?: "clearing" | "forest" | "forge" | "temple"; focus?: string }
+const { id, numeral, title, scene, focus } = Astro.props;
 ---
 <section id={id} aria-labelledby={`${id}-title`} class="chapter">
-  <header class="chapter-head">
-    <span class="chapter-emblem"><Emblem kind={emblem} /></span>
-    <div class="chapter-banner">
-      <span class="chapter-numeral">{numeral}</span>
-      <h2 id={`${id}-title`} class="chapter-title">{title}</h2>
-    </div>
+  {scene && <Scene room={scene} focus={focus} />}
+  <header class="chapter-banner">
+    <span class="chapter-numeral">{numeral}</span>
+    <h2 id={`${id}-title`} class="chapter-title">{title}</h2>
   </header>
   <slot />
 </section>
