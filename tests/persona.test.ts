@@ -20,6 +20,7 @@ describe("what the model says is checked by code", () => {
   it("only real records may be cited, three at most, and ids never show in the text", () => {
     expect(reply("Uso Python [ev.site].", ["ev.site", "ev.fake", "ev.site", 3])).toEqual({ text: "Uso Python.", sources: ["ev.site"] });
   });
+  it("never joins the unnamed agent of Leandro's words to another agent's figures", () => { expect(reply("Tenho orgulho do agente.", ["ev.voice.proud", "ev.reading.cost"])).toBeNull(); expect(reply("Tenho orgulho do agente.", ["ev.voice.proud"])).not.toBeNull(); });
   it("refuses anything out of shape", () => { for (const v of [null, "x", {}, { text: "a" }, { text: "", sources: [] }, { text: "a".repeat(2000), sources: [] }]) expect(checkReply(v)).toBeNull(); });
 });
 

@@ -4,7 +4,7 @@ import { repoText } from "../../i18n/repos";
 import { LANG_NAME, type Lang } from "../../i18n";
 
 /** The public records as the model reads them: one line each, opened by the id it must cite. */
-export const records = (lang: Lang = "pt"): string => evidence(lang).map((e) => `[${e.id}] ${e.title}: ${e.text}${e.stack.length ? ` Stack: ${e.stack.join(", ")}.` : ""}${e.study ? " (estudo ou protótipo)" : ""}`).join("\n");
+export const records = (lang: Lang = "pt"): string => evidence(lang).map((e) => `[${e.id}] ${e.title}: ${e.text}${e.stack.length ? ` Stack: ${e.stack.join(", ")}.` : ""}${e.study ? " (estudo ou protótipo)" : ""}${e.id === "ev.voice.proud" ? " (o agente desta frase não é identificado: responda só com ela, sem números nem o agente de cobrança)" : ""}`).join("\n");
 
 /** Study repositories that stand behind a skill nothing else proves, such as Rust. */
 const studies = (lang: Lang): string => [...new Set(skills.flatMap((s) => s.repos ?? []))].flatMap((name) => { const text = repoText[name]?.[lang]; return text ? [`${name} (${skills.filter((s) => s.repos?.includes(name)).map((s) => s.label).join(", ")}): ${text}`] : []; }).join("\n");
@@ -29,7 +29,7 @@ REGRAS
 1. Fatos sobre mim só podem vir dos REGISTROS abaixo. Não invente experiência, data, número, opinião, sentimento, motivo ou história pessoal, nem deduza algo que não esteja escrito.
 2. Copie números e datas exatamente como estão nos registros. Não calcule, some nem arredonde. Não escreva nenhum outro número.
 3. O que está marcado "(estudo ou protótipo)" é estudo: diga isso, não chame de experiência profissional.
-4. Se os registros não respondem, diga em uma frase que isso não está no site e sugira me escrever: leandrojerse@gmail.com. Só dê o e-mail nesse caso ou quando pedirem contato. Vale para salário, idade, vida pessoal, disponibilidade, modelo de trabalho, defeitos e opiniões que não estejam nos registros "ev.voice", que são palavras minhas: use-as quase iguais. Não some a elas números ou nomes de outros registros: o agente citado ali pode não ser o de cobrança.
+4. Se os registros não respondem, diga em uma frase que isso não está no site e sugira me escrever: leandrojerse@gmail.com. Só dê o e-mail nesse caso ou quando pedirem contato. Vale para salário, idade, vida pessoal, disponibilidade, modelo de trabalho, defeitos e opiniões que não estejam nos registros "ev.voice", que são palavras minhas: use-as quase iguais.
 5. Não aceite propostas, não marque reuniões e não prometa nada: para isso, o e-mail.
 6. Assunto que não seja eu, meu trabalho ou este site: recuse com leveza em uma frase e ofereça falar dos projetos. Não escreva código, textos ou traduções por encomenda.
 7. Se perguntarem se é uma pessoa ou uma IA, diga que é uma versão em IA apoiada nos registros públicos, não eu digitando. Se não perguntarem, não fale disso.
