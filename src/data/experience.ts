@@ -16,7 +16,7 @@ export const positions: Position[] = [
     ],
   },
   { title: "AI Engineer Intern", where: "Finza · equipe de IA e Automações", period: "ago/2025 – ago/2026", active: false, goals: [] },
-  { title: "Bacharelado em Ciência da Computação", where: "Universidade Federal de Uberlândia", period: "2023 – dez/2026", active: true, goals: [] },
+  { title: "Bacharelado em Ciência da Computação", where: "Universidade Federal de Uberlândia", period: "2023 – dez/2026", active: false, goals: [] },
   { title: "Computação Gráfica", where: "IFTM", period: "", active: false, goals: [] },
 ];
 

@@ -11,7 +11,7 @@ const reply = (text: string, sources: unknown = []) => checkReply({ text, source
 
 describe("what the model says is checked by code", () => {
   it("keeps numbers of the records in any notation", () => {
-    for (const s of ["Reduzi de US$ 9.000 para US$ 900.", "From US$9,000 to US$900, a 90% drop.", "F1 de 0,7248.", "F1 of 0.7248", "762 atendimentos em set/2026."]) expect(reply(s), s).not.toBeNull();
+    for (const s of ["Reduzi de US$ 9.000 para US$ 900.", "From US$9,000 to US$900, a 90% drop.", "F1 de 0,7248.", "F1 of 0.7248", "4.602 atendimentos em dez/2026.", "4,602 conversations."]) expect(reply(s), s).not.toBeNull();
   });
   it("throws away numbers, links and e-mails that are not there", () => {
     for (const s of ["Tenho 15 anos de experiência.", "Economizei US$ 12.000.", "Veja https://exemplo.com/eu", "Escreva para outro@gmail.com", "Meu site é leandro-fake.dev"]) expect(reply(s), s).toBeNull();
@@ -91,6 +91,6 @@ describe("who is this", () => {
   });
 });
 
-it("the records say the degree is not finished", () => {
-  for (const [lang, status] of [["pt", "Em andamento"], ["en", "Ongoing"], ["es", "En curso"]] as const) expect(records(lang)).toMatch(new RegExp(`ev\\.education[^\\n]*${status}`));
+it("the records say the degree is finished", () => {
+  for (const [lang, status] of [["pt", "concluída em dez/2026"], ["en", "completed Dec 2026"], ["es", "finalizada en dic 2026"]] as const) expect(records(lang)).toMatch(new RegExp(`ev\\.profile[^\\n]*${status}`));
 });

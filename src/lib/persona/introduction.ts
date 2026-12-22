@@ -3,9 +3,9 @@ import type { Lang } from "../../i18n";
 import type { Reply } from "./check";
 
 const TEXT: Record<Lang, string> = {
-  pt: "Sou a versão em IA de Leandro Jersé, AI Engineer na Finza e estudante de Ciência da Computação na UFU. Construo agentes LLM em produção: em um deles, de cobrança, reduzi o custo mensal de cerca de US$ 9.000 para US$ 900.",
-  en: "I'm the AI version of Leandro Jersé, an AI Engineer at Finza and a Computer Science student at UFU, in Brazil. I build LLM agents in production: on one of them, for debt collection, I cut the monthly cost from about US$9,000 to US$900.",
-  es: "Soy la versión en IA de Leandro Jersé, AI Engineer en Finza y estudiante de Ciencias de la Computación en la UFU, en Brasil. Construyo agentes LLM en producción: en uno de ellos, de cobranza, reduje el costo mensual de cerca de US$ 9.000 a US$ 900.",
+  pt: "Sou a versão em IA de Leandro Jersé, AI Engineer na Finza, com graduação em Ciência da Computação pela UFU. Construo agentes LLM em produção: em um deles, de cobrança, reduzi o custo mensal de cerca de US$ 9.000 para US$ 900.",
+  en: "I'm the AI version of Leandro Jersé, an AI Engineer at Finza with a Computer Science degree from UFU, in Brazil. I build LLM agents in production: on one of them, for debt collection, I cut the monthly cost from about US$9,000 to US$900.",
+  es: "Soy la versión en IA de Leandro Jersé, AI Engineer en Finza, con grado en Ciencias de la Computación por la UFU, en Brasil. Construyo agentes LLM en producción: en uno de ellos, de cobranza, reduje el costo mensual de cerca de US$ 9.000 a US$ 900.",
 };
 
 /** Whole questions only, without accents or punctuation, so "quem é você no projeto X" still goes to the model. */

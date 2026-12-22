@@ -133,3 +133,4 @@ Direção aprovada pelo Leandro (DESIGN.md §10).
 - **Voz de Leandro:** três respostas próprias em `ev.voice.*`.
 - **Coruja, uso e custo (22/12/2026):** só páginas do próprio site perguntam; 8 perguntas por 10 min e 25 por dia por IP, 200 por dia no total, por instância; perguntas sugeridas reaproveitam a resposta. O teto firme fica fora do código: regra de limite no Firewall da Vercel e teto mensal no Google AI Studio.
 - **Refino visual abaixo do jogo (22/12/2026):** tipografia em três vozes, tapeçaria, cartões, inventário em prateleiras, rodapé, `theme-color` e alvos de toque. Detalhes em `DESIGN.md` §11.
+- **Números e formação (22/12/2026):** 4.602 atendimentos únicos de 1 a 22/12, contados no Langfuse de produção e liberados pela empresa segundo Leandro, substituem os 762 de set/2026. A graduação na UFU está concluída (confirmado por Leandro).

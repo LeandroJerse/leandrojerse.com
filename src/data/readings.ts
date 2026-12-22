@@ -26,15 +26,15 @@ export const readings: Reading[] = [
   },
   {
     id: "volume",
-    value: "762",
-    label: "atendimentos com mensagens",
-    window: "set/2026",
+    value: "4.602",
+    label: "atendimentos",
+    window: "1 a 22/dez/2026",
     size: "md",
     kind: "production",
     detail: {
       problem: "Cobrança por mensagem exigia atendimento humano em cada contato.",
-      architecture: "Agente LLM em Python com ferramentas de pagamento, RAG e checks determinísticos de saída.",
-      evidence: "762 atendimentos conduzidos em setembro de 2026. O número mede volume, não conversão.",
+      architecture: "Agente LLM em Python que identifica o cliente, consulta cobranças, gera pagamentos, lê áudio, imagens e documentos e passa a conversa a uma pessoa com um resumo.",
+      evidence: "4.602 atendimentos conduzidos entre 1 e 22 de dezembro de 2026. O número mede volume, não conversão.",
     },
   },
   {

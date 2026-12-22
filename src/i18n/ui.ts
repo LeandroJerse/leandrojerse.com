@@ -30,7 +30,7 @@ export const ui = {
 
   // opening
   "Engenheiro de IA": ["AI Engineer", "Ingeniero de IA"],
-  "Construo agentes de IA que rodam em produção, com custo e qualidade medidos, e pesquiso visão computacional na UFU.": ["I build AI agents that run in production, with measured cost and quality, and I research computer vision at UFU, a Brazilian federal university.", "Construyo agentes de IA que funcionan en producción, con coste y calidad medidos, e investigo visión por computador en la UFU, una universidad federal de Brasil."],
+  "Construo agentes de IA que rodam em produção, com custo e qualidade medidos, e pesquisei visão computacional na UFU.": ["I build AI agents that run in production, with measured cost and quality, and I researched computer vision at UFU, a Brazilian federal university.", "Construyo agentes de IA que funcionan en producción, con coste y calidad medidos, e investigué visión por computador en la UFU, una universidad federal de Brasil."],
   "custo mensal": ["monthly cost", "coste mensual"],
   "atendimentos": ["conversations", "conversaciones"],
   "sistemas avaliados": ["systems evaluated", "sistemas evaluados"],
@@ -41,7 +41,7 @@ export const ui = {
   // tapestry
   "Olá, viajante": ["Hello, traveller", "Hola, viajero"],
   "Sou {name}, AI Engineer na Finza. Faço agentes LLM, RAG e integrações para cobrança e pagamentos, com custo, tokens e qualidade medidos.": ["I'm {name}, AI Engineer at Finza. I build LLM agents, RAG and integrations for debt collection and payments, with measured cost, tokens and quality.", "Soy {name}, AI Engineer en Finza. Desarrollo agentes LLM, RAG e integraciones para cobranza y pagos, con coste, tokens y calidad medidos."],
-  "Também pesquiso visão computacional na UFU. Esta é a lenda até aqui, contada em capítulos.": ["I also research computer vision at UFU. This is the legend so far, told in chapters.", "También investigo visión por computador en la UFU. Esta es la leyenda hasta ahora, contada en capítulos."],
+  "Também pesquisei visão computacional na UFU. Esta é a lenda até aqui, contada em capítulos.": ["I also researched computer vision at UFU. This is the legend so far, told in chapters.", "También investigué visión por computador en la UFU. Esta es la leyenda hasta ahora, contada en capítulos."],
   "Capítulos": ["Chapters", "Capítulos"],
   "Capítulo I": ["Chapter I", "Capítulo I"],
   "Capítulo II": ["Chapter II", "Capítulo II"],
@@ -62,7 +62,7 @@ export const ui = {
   "A Galeria": ["The Gallery", "La Galería"],
   "Conquistas": ["Honours", "Logros"],
   "Medido em produção, {window}.": ["Measured in production, {window}.", "Medido en producción, {window}."],
-  "{label} em {window}. O número mede volume, não conversão.": ["{label} in {window}. The number measures volume, not conversion.", "{label} en {window}. La cifra mide volumen, no conversión."],
+  "{label}, {window}. O número mede volume, não conversão.": ["{label}, {window}. The number measures volume, not conversion.", "{label}, {window}. La cifra mide volumen, no conversión."],
   "Tem uma vaga ou projeto em mente?": ["Have a role or a project in mind?", "¿Tienes una vacante o un proyecto en mente?"],
   "Estou aberto a conversas sobre agentes em produção, RAG, avaliação de LLMs e pesquisa aplicada.": ["I'm open to conversations about agents in production, RAG, LLM evaluation and applied research.", "Estoy abierto a conversar sobre agentes en producción, RAG, evaluación de LLM e investigación aplicada."],
 
@@ -388,7 +388,7 @@ export const ui = {
   "Já usou RAG?": ["Any experience with RAG?", "¿Tiene experiencia con RAG?"],
   "Como entro em contato?": ["How do I get in contact?", "¿Cómo contacto con Leandro?"],
   "Por nada! Se quiser, pergunte outra coisa.": ["You're welcome! Ask something else if you like.", "¡De nada! Si quieres, pregunta otra cosa."],
-  "Leandro Jersé é AI Engineer na Finza e estuda Ciência da Computação na UFU. Constrói agentes de IA que rodam em produção, com custo e qualidade medidos, e pesquisa visão computacional.": ["Leandro Jersé is an AI Engineer at Finza and studies Computer Science at UFU, a federal university in Brazil. The work: AI agents that run in production, with measured cost and quality, and research in computer vision.", "Leandro Jersé es AI Engineer en Finza y estudia Ciencias de la Computación en la UFU, una universidad federal de Brasil. Construye agentes de IA que funcionan en producción, con coste y calidad medidos, e investiga visión por computador."],
+  "Leandro Jersé é AI Engineer na Finza com graduação em Ciência da Computação pela UFU. Constrói agentes de IA que rodam em produção, com custo e qualidade medidos, e pesquisou visão computacional no TCC.": ["Leandro Jersé is an AI Engineer at Finza with a Computer Science degree from UFU, a federal university in Brazil. The work: AI agents that run in production, with measured cost and quality, and research in computer vision.", "Leandro Jersé es AI Engineer en Finza con grado en Ciencias de la Computación por la UFU, una universidad federal de Brasil. Construye agentes de IA que funcionan en producción, con coste y calidad medidos, e investigó visión por computador en el TFG."],
   "Leandro mora em Uberlândia, Minas Gerais, Brasil.": ["Leandro lives in Uberlândia, Minas Gerais, Brazil.", "Leandro vive en Uberlândia, Minas Gerais, Brasil."],
   "Isso não está nos registros públicos. O melhor é perguntar direto a Leandro.": ["That is not in the public records. It is best to ask Leandro directly.", "Eso no está en los registros públicos. Lo mejor es preguntarle directamente a Leandro."],
   "Leandro está aberto a conversas sobre agentes em produção, RAG, avaliação de LLMs e pesquisa aplicada. O formato de trabalho e a data de início não estão no site: vale perguntar direto.": ["Leandro is open to conversations about agents in production, RAG, LLM evaluation and applied research. Work arrangement and start date are not on the site, so ask directly.", "Leandro está abierto a conversaciones sobre agentes en producción, RAG, evaluación de LLM e investigación aplicada. La modalidad de trabajo y la fecha de inicio no están en el sitio: conviene preguntar directamente."],
@@ -401,7 +401,7 @@ export const ui = {
   "O currículo em PDF está aqui embaixo.": ["The résumé in PDF is right below.", "El currículum en PDF está aquí abajo."],
   "O caminho mais direto é o e-mail: {email}. Também há o LinkedIn e o GitHub.": ["Email is the most direct way: {email}. LinkedIn and GitHub work too.", "La vía más directa es el correo: {email}. También están LinkedIn y GitHub."],
   "Idiomas declarados: {list}.": ["Stated languages: {list}.", "Idiomas declarados: {list}."],
-  "A graduação em Ciência da Computação na UFU termina em dez/2026. O site não registra pós-graduação.": ["The Computer Science degree at UFU ends in Dec 2026. The site shows no postgraduate degree.", "La carrera de Ciencias de la Computación en la UFU termina en dic/2026. El sitio no registra posgrado."],
+  "A graduação em Ciência da Computação na UFU foi concluída em dez/2026. O site não registra pós-graduação.": ["The Computer Science degree at UFU was completed in Dec 2026. The site shows no postgraduate degree.", "La carrera de Ciencias de la Computación en la UFU finalizó en dic/2026. El sitio no registra posgrado."],
   "Hoje Leandro é AI Engineer na equipe de IA e Automações da Finza, que atende Finza e Blips.": ["Today Leandro is an AI Engineer in Finza's AI and Automation team, which serves Finza and Blips.", "Hoy Leandro es AI Engineer en el equipo de IA y Automatización de Finza, que atiende a Finza y Blips."],
   "O custo mensal de um agente caiu 90%, de cerca de US$ 9.000 para US$ 900, com ajustes na janela de contexto e nos fallbacks.": ["The monthly cost of one agent dropped 90%, from about US$ 9,000 to US$ 900, by tuning the context window and the fallbacks.", "El coste mensual de un agente bajó un 90 %, de unos US$ 9.000 a US$ 900, ajustando la ventana de contexto y los fallbacks."],
   "Não encontrei registro público sobre isso, e prefiro admitir a inventar. Tente perguntar sobre projetos, experiência ou uma tecnologia.": ["I found no public record about that, and I would rather say so than make it up. Try asking about projects, experience or a technology.", "No encontré ningún registro público sobre eso, y prefiero admitirlo antes que inventar. Prueba a preguntar por proyectos, experiencia o una tecnología."],

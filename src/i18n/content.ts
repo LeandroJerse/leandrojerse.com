@@ -3,7 +3,7 @@ import type { Dictionary } from "./index";
 /** Résumé content (profile, projects, readings, experience): Portuguese source -> [English, Spanish]. */
 export const content = {
   // profile
-  "Ciência da Computação · UFU · conclusão em dez/2026": ["Computer Science · UFU · graduating Dec 2026", "Ciencias de la Computación · UFU · finalización en dic 2026"],
+  "Ciência da Computação · UFU · concluída em dez/2026": ["Computer Science · UFU · completed Dec 2026", "Ciencias de la Computación · UFU · finalizada en dic 2026"],
   "Uberlândia-MG": ["Uberlândia, Brazil", "Uberlândia, Brasil"],
 
   // link labels
@@ -29,11 +29,12 @@ export const content = {
   // agente-cobranca
   "Agente de cobrança em produção": ["Debt collection agent in production", "Agente de cobranza en producción"],
   "AI Engineer na equipe de IA e Automações (Finza e Blips)": ["AI Engineer on the AI and Automation team (Finza and Blips)", "AI Engineer en el equipo de IA y Automatización (Finza y Blips)"],
-  "Agente LLM que conduz cobranças por mensagem, com custo medido e checks determinísticos antes de responder.": ["LLM agent that handles debt collection over messaging, with measured cost and deterministic checks before it replies.", "Agente LLM que gestiona cobranzas por mensajería, con coste medido y verificaciones deterministas antes de responder."],
+  "Agente LLM que atende clientes por mensagem: identifica quem fala, consulta cobranças, gera pagamentos e passa a uma pessoa quando precisa.": ["LLM agent that serves customers over messaging: it identifies who is talking, looks up bills, generates payments and hands over to a person when needed.", "Agente LLM que atiende a clientes por mensajería: identifica quién habla, consulta cobros, genera pagos y pasa a una persona cuando hace falta."],
   "Cobrança por mensagem dependia de atendimento humano em cada contato, e o primeiro agente custava cerca de US$ 9.000 por mês.": ["Collection over messaging needed a human on every contact, and the first agent cost about US$9,000 a month.", "La cobranza por mensajería dependía de atención humana en cada contacto, y el primer agente costaba cerca de US$ 9.000 al mes."],
   "Agente em Python com ferramentas MCP de pagamento (controle de concorrência e recuperação de falhas), RAG com chunking semântico e busca vetorial por contato, rastreamento de tokens e custo com LiteLLM e Langfuse, e avaliação de prompts com golden sets, LLM-as-a-judge e checks determinísticos.": ["Python agent with MCP payment tools (concurrency control and failure recovery), RAG with semantic chunking and per-contact vector search, token and cost tracking with LiteLLM and Langfuse, and prompt evaluation with golden sets, LLM-as-a-judge and deterministic checks.", "Agente en Python con herramientas MCP de pago (control de concurrencia y recuperación de fallos), RAG con chunking semántico y búsqueda vectorial por contacto, seguimiento de tokens y coste con LiteLLM y Langfuse, y evaluación de prompts con golden sets, LLM-as-a-judge y verificaciones deterministas."],
   "Custo mensal de cerca de US$ 9.000 para US$ 900 (−90%) entre julho e agosto de 2026, otimizando janela de contexto e fallbacks.": ["Monthly cost down from about US$9,000 to US$900 (−90%) between July and August 2026, by optimizing the context window and fallbacks.", "Coste mensual de cerca de US$ 9.000 a US$ 900 (−90 %) entre julio y agosto de 2026, optimizando la ventana de contexto y los fallbacks."],
-  "762 atendimentos com mensagens em setembro de 2026 (mede volume, não conversão).": ["762 conversations with messages in September 2026 (measures volume, not conversion).", "762 conversaciones con mensajes en septiembre de 2026 (mide volumen, no conversión)."],
+  "4.602 atendimentos entre 1 e 22 de dezembro de 2026 (mede volume, não conversão).": ["4,602 conversations between December 1 and 22, 2026 (measures volume, not conversion).", "4.602 conversaciones entre el 1 y el 22 de diciembre de 2026 (mide volumen, no conversión)."],
+  "Também lê áudio, imagens e documentos, entrega a conversa a uma pessoa com um resumo e responde a chamadas de outros agentes.": ["It also reads audio, images and documents, hands the conversation to a person with a summary, and answers calls from other agents.", "También lee audio, imágenes y documentos, entrega la conversación a una persona con un resumen y responde a llamadas de otros agentes."],
   "Falha omitida ao registrar intenção de pagamento corrigida e validada em reteste controlado.": ["Fixed a failure the agent did not report when recording a payment intent, and validated the fix in a controlled retest.", "Corregido un fallo que el agente omitía al registrar la intención de pago, y validado en una nueva prueba controlada."],
   "Caso corporativo: sem código nem demo públicos. O playground da página inicial é uma simulação didática.": ["Corporate case: no public code or demo. The playground on the home page is a teaching simulation.", "Caso corporativo: sin código ni demo públicos. El playground de la página de inicio es una simulación didáctica."],
 
@@ -113,11 +114,12 @@ export const content = {
   "O agente em produção custava cerca de US$ 9.000 por mês.": ["The production agent cost about US$9,000 a month.", "El agente en producción costaba cerca de US$ 9.000 al mes."],
   "Reduzi a janela de contexto enviada a cada chamada e reorganizei os fallbacks entre modelos.": ["I reduced the context window sent on each call and reorganized the fallbacks between models.", "Reduje la ventana de contexto enviada en cada llamada y reorganicé los fallbacks entre modelos."],
   "Custo mensal caiu para cerca de US$ 900, medido entre julho e agosto de 2026.": ["Monthly cost fell to about US$900, measured between July and August 2026.", "El coste mensual bajó a cerca de US$ 900, medido entre julio y agosto de 2026."],
-  "atendimentos com mensagens": ["conversations with messages", "conversaciones con mensajes"],
-  "set/2026": ["Sep 2026", "sep 2026"],
+  "atendimentos": ["conversations", "conversaciones"],
+  "1 a 22/dez/2026": ["Dec 1–22, 2026", "1 al 22 dic 2026"],
+  "4.602": ["4,602", "4.602"],
   "Cobrança por mensagem exigia atendimento humano em cada contato.": ["Collection over messaging required a human on every contact.", "La cobranza por mensajería exigía atención humana en cada contacto."],
-  "Agente LLM em Python com ferramentas de pagamento, RAG e checks determinísticos de saída.": ["Python LLM agent with payment tools, RAG and deterministic output checks.", "Agente LLM en Python con herramientas de pago, RAG y verificaciones deterministas de salida."],
-  "762 atendimentos conduzidos em setembro de 2026. O número mede volume, não conversão.": ["762 conversations handled in September 2026. The number measures volume, not conversion.", "762 conversaciones atendidas en septiembre de 2026. La cifra mide volumen, no conversión."],
+  "Agente LLM em Python que identifica o cliente, consulta cobranças, gera pagamentos, lê áudio, imagens e documentos e passa a conversa a uma pessoa com um resumo.": ["Python LLM agent that identifies the customer, looks up bills, generates payments, reads audio, images and documents, and hands the conversation to a person with a summary.", "Agente LLM en Python que identifica al cliente, consulta cobros, genera pagos, lee audio, imágenes y documentos y pasa la conversación a una persona con un resumen."],
+  "4.602 atendimentos conduzidos entre 1 e 22 de dezembro de 2026. O número mede volume, não conversão.": ["4,602 conversations handled between December 1 and 22, 2026. The number measures volume, not conversion.", "4.602 conversaciones atendidas entre el 1 y el 22 de diciembre de 2026. La cifra mide volumen, no conversión."],
   "F1 0,72": ["F1 0.72", "F1 0,72"],
   "melhor detecção entre 9 sistemas": ["best detection among 9 systems", "mejor detección entre 9 sistemas"],
   "TCC · UFU · 2026": ["Thesis · UFU · 2026", "TFG · UFU · 2026"],

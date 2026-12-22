@@ -29,7 +29,7 @@ export function sourceEntry(key: DialogKey): WorldEntry {
     case "forge":
       return {
         title: "Sala 3 — A Forja em Chamas",
-        text: "O caos foi domado com engenharia: um agente de cobrança roda em produção com guardrails determinísticos, derrubando o custo mensal em −90% (≈ US$ 9.000 → US$ 900, jul–ago/2026) e sustentando 762 atendimentos em set/2026. As chamas se acalmam e o portal norte se abre.",
+        text: "O caos foi domado com engenharia: um agente de cobrança roda em produção com guardrails determinísticos, derrubando o custo mensal em −90% (≈ US$ 9.000 → US$ 900, jul–ago/2026) e sustentando 4.602 atendimentos de 1 a 22/dez/2026. As chamas se acalmam e o portal norte se abre.",
         actions: [
           { label: "Ver o Escudo de Validação", action: "goto-shield" },
           { label: "Ler o case", href: "/projetos/agente-cobranca" },
