@@ -32,8 +32,7 @@ export default function MiniTerminal() {
     input.current?.focus({ preventScroll: true });
   }), []);
 
-  const submit = () => {
-    const cmd = value;
+  const submit = (cmd = value) => {
     setValue("");
     if (!cmd.trim()) return;
     history.current.unshift(cmd);
@@ -68,20 +67,20 @@ export default function MiniTerminal() {
   };
 
   return (
-    <div ref={root} data-terminal className="flex h-full min-h-[22rem] flex-col rounded-[var(--radius-block)] border border-muted/30 bg-bg font-mono text-[13px]" onClick={() => input.current?.focus()}>
-      <div className="flex items-center gap-2 border-b border-muted/25 px-3 py-2 text-[12px] text-muted">
-        <span aria-hidden="true" className="led led-on" /> leandro.py
-        <span className="ml-auto">tente: guardrail c · tema terminal · abrir gaiapus</span>
-      </div>
-      <div ref={screen} className="flex-1 overflow-y-auto px-3 py-2" role="log" aria-live="polite" aria-label="Saída do terminal">
+    <div ref={root} data-terminal className="terminal" onClick={() => input.current?.focus()}>
+      <p className="terminal-head">leandro.py</p>
+      <div ref={screen} className="terminal-screen" role="log" aria-live="polite" aria-label="Saída do terminal">
         {lines.map((l, i) => (
-          <p key={i} className={`whitespace-pre-wrap break-words ${l.kind === "in" ? "text-signal" : ""}`}>{l.kind === "in" ? `> ${l.text}` : l.text}</p>
+          <p key={i} className={`whitespace-pre-wrap break-words ${l.kind === "in" ? "terminal-in" : ""}`}>{l.kind === "in" ? `> ${l.text}` : l.text}</p>
         ))}
       </div>
-      <label className="flex items-center gap-2 border-t border-muted/25 px-3 py-2">
-        <span className="text-signal" aria-hidden="true">&gt;</span>
+      <div className="terminal-try">
+        {["help", "whoami", "projetos", "guardrail c"].map((c) => <button key={c} type="button" onClick={(e) => { e.stopPropagation(); submit(c); }}>{c}</button>)}
+      </div>
+      <label className="terminal-prompt">
+        <span aria-hidden="true">&gt;</span>
         <span className="sr-only">Comando</span>
-        <input ref={input} value={value} onChange={(e) => setValue(e.target.value)} onKeyDown={onKey} autoComplete="off" autoCapitalize="off" spellCheck={false} className="w-full bg-transparent outline-none placeholder:text-muted placeholder:opacity-100" placeholder="help" />
+        <input ref={input} value={value} onChange={(e) => setValue(e.target.value)} onKeyDown={onKey} autoComplete="off" autoCapitalize="off" spellCheck={false} className="w-full bg-transparent outline-none" placeholder="digite um comando" />
       </label>
     </div>
   );

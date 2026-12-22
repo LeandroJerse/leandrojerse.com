@@ -15,6 +15,16 @@ import poster from "../assets/world/poster.webp?url";
 const LIFT: Partial<Record<LocationId, number>> = { ufu: 0.6, noise: 0.7, forge: 0.3, temple: 0.3, tower: 0.3 };
 const PAD: readonly (readonly [Dir, string, string])[] = [["up", "Andar para cima", "col-start-2 row-start-1"], ["left", "Andar para a esquerda", "col-start-1 row-start-2"], ["right", "Andar para a direita", "col-start-3 row-start-2"], ["down", "Andar para baixo", "col-start-2 row-start-3"]];
 
+/** Direction under a finger on the D-pad. The centre and the diagonals keep `current`, so a resting thumb never flickers. */
+function padDirection(r: DOMRect, x: number, y: number, current: Dir | null): Dir | null {
+  const dx = (x - r.left) / r.width - 0.5, dy = (y - r.top) / r.height - 0.5;
+  const ax = Math.abs(dx), ay = Math.abs(dy);
+  if (Math.max(ax, ay) < 0.1) return current;
+  const wasHorizontal = current === "left" || current === "right";
+  const horizontal = current === null ? ax >= ay : wasHorizontal ? ax * 1.2 >= ay : ax > ay * 1.2;
+  return horizontal ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down";
+}
+
 /** The playable world's shell: canvas, real buttons over every place, touch controls, mission and room map. */
 export default function Overworld() {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -23,13 +33,29 @@ export default function Overworld() {
   const game = useRef<Game | null>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [story, setStory] = useState<Story>(createStory);
   const [open, setOpen] = useState<DialogKey | null>(null);
   const [banner, setBanner] = useState<Banner | null>(null);
   const [secret, setSecret] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [opening, setOpening] = useState(false);
   const room = story.room;
+  // The finger that owns the D-pad and the direction it holds; `held` only paints the pressed button.
+  const padPointer = useRef<number | null>(null);
+  const padDir = useRef<Dir | null>(null);
+  const [held, setHeld] = useState<Dir | null>(null);
+  const steer = useCallback((d: Dir | null) => {
+    const was = padDir.current;
+    if (d === was) return;
+    padDir.current = d;
+    if (was) game.current?.release(was);
+    if (d) game.current?.hold(d);
+    setHeld(d);
+  }, []);
+  const dropPad = useCallback(() => { padPointer.current = null; steer(null); }, [steer]);
 
   useEffect(() => {
     const cv = canvas.current, el = stage.current;
@@ -44,20 +70,29 @@ export default function Overworld() {
       game.current = g;
       ro = new ResizeObserver(([e]) => { const { width, height } = e!.contentRect; if (height) g.resize(width / (height / 288)); });
       ro.observe(el);
+      if (padDir.current) g.hold(padDir.current); // a finger already down when the art finished loading
       setReady(true);
-    }).catch(() => { /* the poster, the place list and the whole page below keep working without the game */ });
+    }).catch(() => { if (live) setFailed(true); });
     return () => { live = false; ro?.disconnect(); game.current?.destroy(); game.current = null; };
-  }, []);
+  }, [attempt]);
 
   useEffect(() => {
     const mq = matchMedia("(prefers-reduced-motion: reduce)"), set = () => setReduced(mq.matches);
     set(); mq.addEventListener("change", set);
     return () => mq.removeEventListener("change", set);
   }, []);
+  // Whatever interrupts the game also lets go of the D-pad: walking again takes a new press.
+  useEffect(() => { dropPad(); }, [open, expanded, dropPad]);
+  useEffect(() => {
+    const hidden = () => { if (document.hidden) dropPad(); };
+    window.addEventListener("blur", dropPad);
+    document.addEventListener("visibilitychange", hidden);
+    return () => { window.removeEventListener("blur", dropPad); document.removeEventListener("visibilitychange", hidden); };
+  }, [dropPad]);
   // One dialog at a time: the command palette closes this one and holds the game still.
   const palette = useRef(false);
   useEffect(() => { game.current?.pause(open !== null || palette.current); }, [open]);
-  useEffect(() => on("palette", (shown) => { palette.current = shown; if (shown) setOpen(null); game.current?.pause(shown); }), []);
+  useEffect(() => on("palette", (shown) => { palette.current = shown; if (shown) { setOpen(null); dropPad(); } game.current?.pause(shown); }), [dropPad]);
   useEffect(() => {
     if (!banner) return;
     const id = window.setTimeout(() => setBanner(null), 3000);
@@ -66,13 +101,22 @@ export default function Overworld() {
   useEffect(() => {
     if (!expanded) return;
     document.documentElement.classList.add("game-expanded");
+    // The phone's back button, or any link followed from a dialog, leaves the game instead of the page.
+    window.history.pushState({ game: true }, "");
+    const back = () => setExpanded(false);
+    window.addEventListener("popstate", back);
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector("dialog[open]")) setExpanded(false); };
     window.addEventListener("keydown", esc);
-    return () => { document.documentElement.classList.remove("game-expanded"); window.removeEventListener("keydown", esc); };
+    return () => { document.documentElement.classList.remove("game-expanded"); window.removeEventListener("keydown", esc); window.removeEventListener("popstate", back); };
   }, [expanded]);
 
   const openPlace = useCallback((id: LocationId, from: HTMLElement | null) => { returnFocus.current = from; game.current?.open(id); }, []);
   const close = useCallback(() => { setOpen(null); window.setTimeout(() => returnFocus.current?.focus({ preventScroll: true }), 0); }, []);
+  // Answer the tap first, then pay for painting the full-screen world in the next frame.
+  const play = () => {
+    setOpening(true);
+    requestAnimationFrame(() => window.setTimeout(() => { setOpening(false); setExpanded(true); canvas.current?.focus({ preventScroll: true }); }, 0));
+  };
   const jump = (to: RoomId) => { game.current?.jump(to); canvas.current?.focus({ preventScroll: true }); };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -85,6 +129,27 @@ export default function Overworld() {
     else game.current?.hold(a);
   };
   const onKeyUp = (e: React.KeyboardEvent) => { const a = keyToAction(e.key); if (a && a !== "interact" && a !== "attack") game.current?.release(a); };
+
+  // Losing keyboard focus drops the keys, never a direction a finger is still holding.
+  const onCanvasBlur = () => { game.current?.releaseAll(); if (padDir.current) game.current?.hold(padDir.current); };
+
+  const onPadDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    padPointer.current = e.pointerId;
+    steer(padDirection(e.currentTarget.getBoundingClientRect(), e.clientX, e.clientY, null));
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* the finger is already gone; touch captures implicitly anyway */ }
+  };
+  const onPadMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerId === padPointer.current) steer(padDirection(e.currentTarget.getBoundingClientRect(), e.clientX, e.clientY, padDir.current));
+  };
+  const onPadEnd = (e: React.PointerEvent<HTMLDivElement>) => { if (e.pointerId === padPointer.current) dropPad(); };
+
+  const read = (from: HTMLElement) => { returnFocus.current = from; game.current?.interact(); };
+  // Secondary fingers don't synthesize a click. Primary pointers and keyboard use native click.
+  const onReadPointer = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (!e.isPrimary && e.currentTarget.contains(document.elementFromPoint(e.clientX, e.clientY))) read(e.currentTarget);
+  };
 
   const onAction = (a: WorldActionKind) => {
     if (a === "goto-shield") {
@@ -117,7 +182,7 @@ export default function Overworld() {
             aria-describedby="overworld-help"
             onKeyDown={onKeyDown}
             onKeyUp={onKeyUp}
-            onBlur={() => game.current?.releaseAll()}
+            onBlur={onCanvasBlur}
             className="world-canvas"
           />
           <div ref={layer} className="world-layer">
@@ -142,33 +207,47 @@ export default function Overworld() {
             })}
           </div>
           {banner && <div key={banner.key} className="room-banner" role="status"><strong>{banner.title}</strong><span>{banner.sub}</span></div>}
-          <button type="button" className="world-expand" aria-pressed={expanded} onClick={() => setExpanded((v) => !v)}>{expanded ? "Sair" : "Expandir"}</button>
+          <button type="button" className="world-expand" aria-pressed={expanded} onClick={() => setExpanded((v) => !v)}>Expandir</button>
+          {!expanded && <button type="button" className="world-play" disabled={!ready} aria-label="Jogar em tela cheia" onClick={play}><span className="pixel-btn">{!ready ? "Carregando…" : opening ? "Abrindo…" : "Jogar"}</span></button>}
         </div>
       </div>
+      {expanded && (
+        <div className="game-bar">
+          <p><strong>{ROOMS[room].name}</strong><span>{objective(story)}</span></p>
+          <button type="button" className="hud-btn" onClick={() => setExpanded(false)}>Sair</button>
+        </div>
+      )}
 
-      <div className="touch-pad" role="group" aria-label="Controles de toque">
-        <div className="grid grid-cols-3 grid-rows-3 gap-1">
+      <div className="touch-pad" role="group" aria-label="Controles de toque" onContextMenu={(e) => e.preventDefault()}>
+        <div
+          className="dpad grid grid-cols-3 grid-rows-3 gap-1"
+          onPointerDown={onPadDown}
+          onPointerMove={onPadMove}
+          onPointerUp={onPadEnd}
+          onPointerCancel={(e) => { if (e.pointerId === padPointer.current) { dropPad(); game.current?.releaseAll(); } }}
+          onLostPointerCapture={(e) => { if (e.target === e.currentTarget) onPadEnd(e); }}
+        >
           {PAD.map(([d, label, pos]) => (
             <button
               key={d}
               type="button"
               aria-label={label}
+              data-held={held === d ? "" : undefined}
               className={`dpad-btn dpad-${d} ${pos}`}
-              onPointerDown={(e) => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); game.current?.hold(d); }}
-              onPointerUp={() => game.current?.release(d)}
-              onPointerCancel={() => game.current?.release(d)}
-              onLostPointerCapture={() => game.current?.release(d)}
-              onContextMenu={(e) => e.preventDefault()}
-              onClick={(e) => { if (e.detail === 0) { game.current?.hold(d); window.setTimeout(() => game.current?.release(d), 60); } }}
+              onClick={(e) => { if (e.detail === 0) { game.current?.hold(d); window.setTimeout(() => { if (padDir.current !== d) game.current?.release(d); }, 60); } }}
             ><span aria-hidden="true" /></button>
           ))}
         </div>
-        <div className="flex items-end gap-3">
+        <p className="touch-help">Toque no chão para andar até lá, ou use o direcional.</p>
+        <div className="pad-actions">
           <button type="button" className="dpad-btn dpad-b" onPointerDown={(e) => { e.preventDefault(); game.current?.strike(); }} onClick={(e) => { if (e.detail === 0) game.current?.strike(); }}>Golpe</button>
-          <button type="button" className="dpad-btn dpad-a mb-6" onClick={(e) => { returnFocus.current = e.currentTarget; game.current?.interact(); }}>Ler</button>
+          <button type="button" className="dpad-btn dpad-a" onPointerUp={onReadPointer} onClick={(e) => read(e.currentTarget)}>Ler</button>
         </div>
       </div>
 
+      {!ready && <div role="status" className="text-center p-2">
+        {failed ? <button className="mural-btn" onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>Tentar carregar o jogo novamente</button> : "Carregando o jogo…"}
+      </div>}
       <div className="world-foot">
         <p className="quest-tracker" aria-live="polite"><span className="quest-label">Missão</span> <span>{objective(story)}</span></p>
         <nav aria-label="Salas da jornada" className="room-map">

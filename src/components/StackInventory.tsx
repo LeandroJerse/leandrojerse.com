@@ -2,44 +2,41 @@ import { useState } from "react";
 import type { StackItem } from "../data/stack";
 import { playBlip } from "../lib/sound";
 
-/** Engineering inventory: each tech is a slot; selecting it shows where it was used. */
+/** Engineering inventory: what runs in production first; selecting a technology shows where it was used. */
 export default function StackInventory({ items }: { items: StackItem[] }) {
   const [sel, setSel] = useState(items[0]?.name ?? "");
   const item = items.find((i) => i.name === sel) ?? items[0];
+  const groups = [
+    { title: "Em produção", list: items.filter((i) => i.production) },
+    { title: "Em projetos, pesquisa e estudos", list: items.filter((i) => !i.production) },
+  ];
 
   return (
-    <div className="mural-panel p-4 md:p-6">
-      <ul className="inv-grid" aria-label="Tecnologias">
-        {items.map((i) => (
-          <li key={i.name}>
-            <button
-              type="button"
-              aria-pressed={i.name === sel}
-              aria-controls="inv-detail"
-              onClick={() => { playBlip(); setSel(i.name); }}
-              className="inv-slot"
-            >
-              {i.production && <span className="inv-gem" title="Usado em produção" aria-hidden="true" />}
-              <span>{i.name}</span>
-              <span className="inv-count" aria-label={`${i.usedIn.length} projetos`}>×{i.usedIn.length}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
+    <div className="inventory">
       {item && (
-        <div id="inv-detail" aria-live="polite" className="inv-detail mt-5">
-          <p className="panel-title">{item.name}</p>
-          <p className="mt-1 text-[15px]">Usado em:</p>
-          <ul className="mt-2 grid gap-1.5">
-            {item.usedIn.map((u) => (
-              <li key={u.slug}>
-                <a className="inv-link" href={`/projetos/${u.slug}`}>{u.title}</a>
-                {u.production && <span className="ml-2 font-[family-name:var(--font-epic)] text-[13px] text-signal">em produção</span>}
-              </li>
-            ))}
+        <div id="inv-detail" aria-live="polite" className="inv-detail">
+          <p className="inv-name">{item.name}</p>
+          <p>{item.usedIn.length === 1 ? "Usado em um projeto:" : `Usado em ${item.usedIn.length} projetos:`}</p>
+          <ul>
+            {item.usedIn.map((u) => <li key={u.slug}><a className="inv-link" href={`/projetos/${u.slug}`}>{u.title}</a></li>)}
           </ul>
         </div>
       )}
+      <div className="inv-groups">
+        <p>Escolha uma tecnologia para ver onde ela foi usada.</p>
+        {groups.map((g) => (
+          <section key={g.title} aria-label={g.title}>
+            <h3>{g.title}</h3>
+            <ul>
+              {g.list.map((i) => (
+                <li key={i.name}>
+                  <button type="button" aria-pressed={i.name === sel} aria-controls="inv-detail" onClick={() => { playBlip(); setSel(i.name); }} className="inv-tag">{i.name}</button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
     </div>
   );
 }

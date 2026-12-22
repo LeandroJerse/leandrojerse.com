@@ -13,6 +13,7 @@ import { SLIMES_TO_CLEAR, createStory, gatesOpen, loadStory, objective, reduce, 
 import { loadRoom, type Assets, type PaintedRoom } from "./render/assets";
 import { SWING_MS, type HeroView } from "./render/hero";
 import { ROOM_H, ROOM_W, T, WAVE_MS, type Burst, type Pop } from "./render/common";
+import { pathTo } from "./path";
 import { createClearing } from "./render/clearing";
 import { createRoom, type Deed, type RoomRenderer } from "./render/room";
 import { SPECS } from "./render/specs";
@@ -54,6 +55,11 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host) {
   let story: Story = loadStory();
   let hero: Hero = createHero();
   let motion: Motion = createMotion(hero);
+  // Keep only the most recent tap while the previous tile is still animating.
+  let pending: Dir | null = null;
+  // Steps left of a tap-to-walk route, and the tile it leads to.
+  let route: Dir[] = [], goalTile: Point | null = null;
+  const halt = () => { pending = null; route = []; goalTile = null; };
   let life: Life = createLife();
   let fields = new Map<RoomId, Field>();
   let creatures = new Map<RoomId, Monster[]>();
@@ -88,7 +94,7 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host) {
   /** The room's painting, fetched on first need. */
   async function ready(id: RoomId): Promise<void> { if (id === 1 || painted.has(id)) return; const sheet = await loadRoom(id); if (!painted.has(id)) painted.set(id, createRoom(id, sheet, assets, SPECS[id])); }
   function tell(e: StoryEvent) { const next = reduce(story, e); if (next !== story) commit(next); }
-  function place(at: Point) { hero = createHero(at); motion = snap(releaseAll(motion), hero); }
+  function place(at: Point) { halt(); hero = createHero(at); motion = snap(releaseAll(motion), hero); }
 
   function enter(to: RoomId, at: Point, side: Side | null) {
     const now = performance.now();
@@ -103,6 +109,7 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host) {
     schedule.clear(); // nothing planned in the old room may happen in the new one
     shot2d.drawImage(full, 0, 0);
     setActiveRoom(to);
+    halt();
     hero = { ...hero, x: at.x, y: at.y };
     motion = snap(motion, hero);
     slides = new Map(); bursts = []; pops = []; puffs = []; attack = null; waveAt = null; gateAt = null; deedAt = new Map();
@@ -211,7 +218,7 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host) {
       deedAt.set("chest", now + wait);
       if (!reduced()) wait += 4200; // the sky answers before anybody speaks
     }
-    motion = releaseAll(motion);
+    drop();
     if (wait) schedule.after(wait, () => host.dialog(id)); else host.dialog(id);
   }
 
@@ -233,8 +240,18 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host) {
 
   function simulate(now: number) {
     if (paused || changing(now) || now < freezeUntil) return;
-    const want = currentDir(motion);
-    if (want && canStep(motion, now)) move(want);
+    const want = currentDir(motion) ?? pending ?? route[0];
+    if (want && canStep(motion, now)) {
+      const { x, y } = hero, walking = route.length > 0;
+      const threat = walking && creatureAt(x + DELTA[want].x, y + DELTA[want].y);
+      if (threat) halt(); // a creature stepped into the way: stop instead of walking into it
+      else {
+        pending = null;
+        if (walking) route = route.slice(1);
+        move(want);
+        if (walking && ((hero.x === x && hero.y === y) || !route.length)) halt();
+      }
+    }
     // move() may have changed the room: everything below reads the active room again
     if (changing(now) || now - lastTick < MONSTER_MS) return;
     lastTick = now;
@@ -294,6 +311,11 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host) {
         highlight: hot ?? interactTarget(hero), gifts: { animals: restoration(story, 2) === 2, lanterns: story.forgeLit },
       });
     } else drawRoom(current, now, view, night);
+    if (goalTile && !transition) {
+      const x = goalTile.x * T + 3, y = goalTile.y * T + 3, d = calm || now % 500 < 250 ? 0 : 1;
+      fctx.fillStyle = "#ffe08a";
+      for (const [cx, cy] of [[x + d, y + d], [x + 17 - d, y + d], [x + d, y + 17 - d], [x + 17 - d, y + 17 - d]] as const) fctx.fillRect(cx - 1, cy - 1, 3, 3);
+    }
     full2d.drawImage(frame, 0, 0, full.width, full.height);
 
     const target = Math.round(Math.max(0, Math.min(ROOM_W - viewW, view.x + 12 - viewW / 2)));
@@ -320,7 +342,30 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host) {
     raf = requestAnimationFrame(loop);
   }
 
-  const drop = () => { motion = releaseAll(motion); };
+  const drop = () => { halt(); motion = releaseAll(motion); };
+  function requestStep(d: Dir) {
+    const now = performance.now();
+    halt();
+    if (paused || changing(now)) return;
+    if (canStep(motion, now) && now >= freezeUntil) move(d);
+    else pending = d;
+  }
+  /** Walk to the tile under the finger; on a border tile with an open way out, keep going into the next room. */
+  function tapFloor(e: MouseEvent) {
+    if (!e.detail || paused || changing(performance.now()) || currentDir(motion)) return;
+    const rect = cv.getBoundingClientRect();
+    const goal = { x: Math.floor((cam + (e.clientX - rect.left) * viewW / rect.width) / T), y: Math.floor((e.clientY - rect.top) * ROOM_H / rect.height / T) };
+    const solid = blockedIn(field());
+    pending = null;
+    route = pathTo(hero, goal, (x, y) => solid(x, y) || !!creatureAt(x, y));
+    const end = route.reduce((p, d) => ({ x: p.x + DELTA[d].x, y: p.y + DELTA[d].y }), { x: hero.x, y: hero.y });
+    if (end.x === goal.x && end.y === goal.y) {
+      const out = (Object.keys(DELTA) as Dir[]).find((d) => exitThrough({ x: end.x + DELTA[d].x, y: end.y + DELTA[d].y }));
+      if (out) route.push(out);
+    }
+    goalTile = route.length ? end : null;
+  }
+  cv.addEventListener("click", tapFloor);
   const io = new IntersectionObserver(([e]) => { visible = !!e?.isIntersecting; if (visible) loop(); else drop(); });
   if (story.room !== 1 && !painted.has(story.room)) { const saved = story.room; story = { ...story, room: 1 }; void ready(saved).then(() => { if (!dead && room() === 1) enter(saved, ROOMS[saved].spawn, null); }, () => undefined); }
   setActiveRoom(story.room); setOpenGates(gatesOpen(story)); place(ROOMS[story.room].spawn);
@@ -335,7 +380,7 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host) {
 
   return {
     /** Hold a direction: the first press answers at once, the loop takes over from there. */
-    hold(d: Dir) { if (paused) return; const now = performance.now(); motion = pressKey(motion, d); if (!changing(now) && canStep(motion, now)) move(d); },
+    hold(d: Dir) { if (paused) return; motion = pressKey(motion, d); requestStep(d); },
     release(d: Dir) { motion = releaseKey(motion, d); },
     releaseAll: drop,
     strike,
@@ -347,7 +392,7 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host) {
     pause(on: boolean) { paused = on; if (on) drop(); },
     /** Visible width in room pixels; the canvas keeps whole pixels and the camera follows the hero. */
     resize(w: number) { viewW = Math.max(200, Math.min(ROOM_W, Math.round(w))); cv.width = viewW * OUT_SCALE; cv.height = ROOM_H * OUT_SCALE; cam = -1; if (!raf || !visible) render(performance.now()); },
-    destroy() { dead = true; clearTimeout(warmTimer); cancelAnimationFrame(raf); schedule.clear(); io.disconnect(); document.removeEventListener("visibilitychange", loop); window.removeEventListener("blur", drop); },
+    destroy() { dead = true; cv.removeEventListener("click", tapFloor); clearTimeout(warmTimer); cancelAnimationFrame(raf); schedule.clear(); io.disconnect(); document.removeEventListener("visibilitychange", loop); window.removeEventListener("blur", drop); },
   };
 }
 export type Game = ReturnType<typeof createGame>;

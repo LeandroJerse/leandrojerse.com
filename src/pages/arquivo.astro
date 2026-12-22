@@ -9,8 +9,8 @@ import type { Repo } from "../lib/archive";
 <Base title="Arquivo de repositórios — Leandro Jersé" description="Todos os repositórios públicos de Leandro Jersé, com busca e filtros.">
   <Header />
   <main id="conteudo" class="mx-auto max-w-[1280px] px-4 py-12 md:px-6">
-    <h1 class="text-[42px]" style="font-stretch: 90%">Arquivo</h1>
-    <p class="mt-2 max-w-[60ch] text-muted">Todos os repositórios públicos do GitHub, de estudos a pesquisa. Os destaques estão na <a class="case-link mt-0" href="/#projetos">página inicial</a>.</p>
+    <h1 class="text-[clamp(34px,6vw,54px)] text-crimson">Arquivo</h1>
+    <p class="mt-2 max-w-[60ch] text-muted">Todos os repositórios públicos do GitHub, de estudos a pesquisa. Os destaques estão na <a class="inv-link" href="/#projetos">página inicial</a>.</p>
     <div class="mt-6"><ArchiveBrowser client:load repos={repos as Repo[]} /></div>
   </main>
   <CommandPalette client:load />
