@@ -17,7 +17,7 @@ const READING_PAGE: Record<string, string> = {
 /** Every public fact of the site as a citable item. Ids do not depend on the language. */
 export function evidence(lang: Lang): Evidence[] {
   const t = translator(lang);
-  const me = localize(content, lang, { education: profile.education as string });
+  const me = localize(content, lang, { education: profile.education as string, city: profile.city as string });
   const at = (href: string) => path(lang, href);
   const out: Evidence[] = localize(content, lang, readings).map((r) => ({ id: `ev.reading.${r.id}`, title: `${r.value} · ${r.label}`, text: `${r.detail.evidence} (${r.window})`, href: at(READING_PAGE[r.id]!), stack: [], study: false }));
   for (const p of localize(content, lang, projects)) {
@@ -34,6 +34,7 @@ export function evidence(lang: Lang): Evidence[] {
   cv[lang].skills.list.forEach(([title, text], i) => out.push({ id: `ev.resume.${i}`, title: `${t("Currículo")} · ${title}`, text, href: at(profile.links.cv), stack: [], study: i === 1 }));
   out.push({ id: "ev.languages", title: t("Idiomas"), text: `${localize(content, lang, languages).join(", ")}.`, href: at("/#experiencia"), stack: [], study: false });
   out.push({ id: "ev.contact", title: t("Contato"), text: `${profile.email} · LinkedIn: ${profile.links.linkedin}`, href: at("/#contato"), stack: [], study: false });
-  out.push({ id: "ev.profile", title: profile.name, text: `${profile.role}. ${me.education}.`, href: at("/#sobre"), stack: [], study: false });
+  out.push({ id: "ev.profile", title: profile.name, text: `${profile.role}. ${me.education}. ${me.city}.`, href: at("/#sobre"), stack: [], study: false });
+  out.push({ id: "ev.site", title: "leandrojerse.com", text: t("Este site é um jogo em pixel art com cinco salas, feito com Astro, React e Tailwind. Toda a arte foi escrita em código."), href: at("/"), stack: [], study: false });
   return out;
 }

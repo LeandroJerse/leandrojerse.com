@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import type { WorldActionKind, WorldEntry } from "../data/world";
 import { copyText } from "../lib/clipboard";
 import { playBlip } from "../lib/sound";
 import { profile } from "../data/profile";
 
 import { translator, type Lang } from "../i18n";
+
+const OwlChat = lazy(() => import("./OwlChat"));
 
 interface Props { lang: Lang; dialogKey: string | null; entry: WorldEntry | null; reduced: boolean; onClose: () => void; onAction: (a: WorldActionKind) => void }
 
@@ -14,7 +16,8 @@ export default function WorldDialog({ lang, dialogKey, entry, reduced, onClose, 
   const ref = useRef<HTMLDialogElement>(null);
   const [shown, setShown] = useState(0);
   const [notice, setNotice] = useState("");
-  const full = entry?.text.length ?? 0;
+  const chat = dialogKey === "library";
+  const full = chat ? 0 : entry?.text.length ?? 0;
 
   useEffect(() => {
     const d = ref.current;
@@ -41,9 +44,19 @@ export default function WorldDialog({ lang, dialogKey, entry, reduced, onClose, 
       onCancel={(e) => { e.preventDefault(); onClose(); }}
       onClick={(e) => { if (e.target === ref.current) onClose(); }}
       onKeyDown={(e) => { if (!done && (e.key === " " || e.key === "Enter")) { e.preventDefault(); skip(); } }}
-      className="pixel-dialog m-auto mb-6 w-[min(640px,calc(100vw-1.5rem))] p-0 backdrop:bg-black/40 md:mb-auto"
+      className={`pixel-dialog m-auto w-[min(640px,calc(100vw-1.5rem))] p-0 backdrop:bg-black/40 md:mb-auto ${chat ? "owl-dialog" : "mb-6"}`}
     >
-      {entry && (
+      {entry && chat && (
+        <div className="owl-dialog-body">
+          <div className="owl-dialog-head">
+            <h2 id="world-dialog-title">{entry.title}</h2>
+            <button type="button" className="pixel-btn pixel-btn-quiet" onClick={onClose}>{t("Fechar")}</button>
+          </div>
+          <Suspense fallback={<p role="status" className="p-4">{t("Carregando…")}</p>}><OwlChat lang={lang} /></Suspense>
+          <p className="owl-dialog-foot">{entry.actions.map((a) => <a key={a.label} href={a.href}>{a.label}</a>)}</p>
+        </div>
+      )}
+      {entry && !chat && (
         <div className="p-5 md:p-6" onClick={() => { if (!done) skip(); }}>
           <h2 id="world-dialog-title" className="text-[22px] text-gold md:text-[28px]">{entry.title}</h2>
           <p className="mt-3 min-h-[5.2em] text-[17px] leading-relaxed md:text-[18px]" aria-live="off">

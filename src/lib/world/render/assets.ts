@@ -24,7 +24,8 @@ const urls = import.meta.glob<string>("../../../assets/world/*.png", { query: "?
 async function image(name: string): Promise<HTMLImageElement> {
   const img = new Image();
   img.src = urls[`../../../assets/world/${name}.png`]!;
-  await img.decode();
+  // decode() may reject on phones short of memory even when the picture is fine: a loaded picture is enough
+  await img.decode().catch(() => (img.complete && img.naturalWidth ? undefined : new Promise<void>((ok, fail) => { img.onload = () => ok(); img.onerror = () => fail(new Error(name)); if (img.complete) (img.naturalWidth ? ok : fail)(); })));
   return img;
 }
 const pair = async (a: string, b: string): Promise<Pair> => [await image(a), await image(b)];

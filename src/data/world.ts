@@ -15,7 +15,7 @@ export const WORLD: Record<"ufu" | "noise" | "sign" | "library", WorldEntry> & R
     title: "Biblioteca do Conhecimento",
     text: "O Arquivista guarda cada registro público desta jornada. Faça uma pergunta: ele responde com a evidência ao lado ou admite que não encontrou.",
     actions: [
-      { label: "Perguntar ao Arquivista", href: "/arquivista" },
+      { label: "Abrir em página inteira", href: "/arquivista" },
       { label: "Cruzar com uma vaga", href: "/recrutador" },
     ],
   },

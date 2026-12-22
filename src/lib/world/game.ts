@@ -353,10 +353,10 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host, la
     else pending = d;
   }
   /** Walk to the tile under the finger; on a border tile with an open way out, keep going into the next room. */
-  function tapFloor(e: MouseEvent) {
-    if (!e.detail || paused || changing(performance.now()) || currentDir(motion)) return;
+  function walkTo(clientX: number, clientY: number) {
+    if (paused || changing(performance.now()) || currentDir(motion)) return;
     const rect = cv.getBoundingClientRect();
-    const goal = { x: Math.floor((cam + (e.clientX - rect.left) * viewW / rect.width) / T), y: Math.floor((e.clientY - rect.top) * ROOM_H / rect.height / T) };
+    const goal = { x: Math.floor((cam + (clientX - rect.left) * viewW / rect.width) / T), y: Math.floor((clientY - rect.top) * ROOM_H / rect.height / T) };
     const solid = blockedIn(field());
     pending = null;
     route = pathTo(hero, goal, (x, y) => solid(x, y) || !!creatureAt(x, y));
@@ -367,7 +367,19 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host, la
     }
     goalTile = route.length ? end : null;
   }
-  cv.addEventListener("click", tapFloor);
+  // A tap walks there; a finger that stays down or drags keeps leading the way.
+  let finger: { id: number; x: number; y: number; at: number } | null = null;
+  const lead = (e: PointerEvent) => { finger = { id: e.pointerId, x: e.clientX, y: e.clientY, at: performance.now() }; walkTo(e.clientX, e.clientY); };
+  const onDown = (e: PointerEvent) => {
+    // on the page a finger scrolls; it only leads in full screen, where the canvas takes every touch
+    if (finger || e.button !== 0 || (e.pointerType !== "mouse" && getComputedStyle(cv).touchAction !== "none")) return;
+    lead(e);
+    try { cv.setPointerCapture(e.pointerId); } catch { /* the finger is already gone */ }
+  };
+  const onMove = (e: PointerEvent) => { if (finger?.id === e.pointerId && performance.now() - finger.at > 90) lead(e); };
+  const onUp = (e: PointerEvent) => { if (finger?.id === e.pointerId) finger = null; };
+  cv.addEventListener("pointerdown", onDown); cv.addEventListener("pointermove", onMove);
+  for (const end of ["pointerup", "pointercancel", "lostpointercapture"] as const) cv.addEventListener(end, onUp);
   const io = new IntersectionObserver(([e]) => { visible = !!e?.isIntersecting; if (visible) loop(); else drop(); });
   if (story.room !== 1 && !painted.has(story.room)) { const saved = story.room; story = { ...story, room: 1 }; void ready(saved).then(() => { if (!dead && room() === 1) enter(saved, ROOMS[saved].spawn, null); }, () => undefined); }
   setActiveRoom(story.room); setOpenGates(gatesOpen(story)); place(ROOMS[story.room].spawn);
@@ -394,7 +406,7 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host, la
     pause(on: boolean) { paused = on; if (on) drop(); },
     /** Visible width in room pixels; the canvas keeps whole pixels and the camera follows the hero. */
     resize(w: number) { viewW = Math.max(200, Math.min(ROOM_W, Math.round(w))); cv.width = viewW * OUT_SCALE; cv.height = ROOM_H * OUT_SCALE; cam = -1; if (!raf || !visible) render(performance.now()); },
-    destroy() { dead = true; cv.removeEventListener("click", tapFloor); clearTimeout(warmTimer); cancelAnimationFrame(raf); schedule.clear(); io.disconnect(); document.removeEventListener("visibilitychange", loop); window.removeEventListener("blur", drop); },
+    destroy() { dead = true; cv.removeEventListener("pointerdown", onDown); cv.removeEventListener("pointermove", onMove); for (const end of ["pointerup", "pointercancel", "lostpointercapture"] as const) cv.removeEventListener(end, onUp); clearTimeout(warmTimer); cancelAnimationFrame(raf); schedule.clear(); io.disconnect(); document.removeEventListener("visibilitychange", loop); window.removeEventListener("blur", drop); },
   };
 }
 export type Game = ReturnType<typeof createGame>;

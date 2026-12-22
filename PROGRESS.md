@@ -118,3 +118,8 @@ Direção aprovada pelo Leandro (DESIGN.md §10).
 - **`/recrutador`**: compara a vaga com as evidências no navegador, sem nota, sem salvar o texto; tem folha de impressão.
 - **`/arquivista`** e tronco-biblioteca na Clareira: respostas por regras, sem modelo de IA. A pose da coruja indica o resultado real.
 - **Não feito:** MCP (depende do plano da Vercel); respostas com IA e case vivo (dependem de Supabase pessoal, provedor e teto mensal).
+
+## 2026-12-22 — Celular e conversa com a coruja
+- **Celular:** "Jogar" responde antes de a arte carregar (o toque é guardado até o script chegar) e o erro de carga pode ser repetido em tela cheia; arrastar ou segurar o dedo conduz o herói. Conferido em WebKit e Chromium emulados, em pé e deitado; falta aparelho real.
+- **Coruja:** virou conversa (`OwlChat`), aberta no diálogo do jogo, em `/arquivista` e por um botão na abertura. Continua sem modelo de IA. As regras cobrem 21 assuntos, com casos de teste nas três línguas.
+- Sem lookbehind nas expressões da base: o Safari anterior ao 16.4 não as lê.
