@@ -12,9 +12,9 @@ function containsRestrictedName(text: string): boolean {
 
 /** After `bun run cv`, read the three PDFs before updating these hashes. */
 it.each([
-  ["curriculo-leandro-marques", "ebe136a86b2a0c9ae4ecd9a22dee9bb1e867100b52e68633c9285a86f47b222d"],
-  ["resume-leandro-marques-en", "adc2ffdf9623defc75a69694bd193406117d113c2c38387e60429e8abad1cde1"],
-  ["curriculum-leandro-marques-es", "849f59138e0e5acc6c789b33e07589adb0b1143213773052d124221f90dd6ed8"],
+  ["curriculo-leandro-marques", "7912305374471ce1b2eff4a0fe8c86cc49f9ba8dbe5042d01b37ca1c356988bc"],
+  ["resume-leandro-marques-en", "8e43c9c826b277d911712df63341aac7ba09a5da1c1d4b554c3967035986beb8"],
+  ["curriculum-leandro-marques-es", "c7ea7597b8c68524ff4b25434ba3d3c96834cfab0a9b97f9346a68e627f017d1"],
 ])("ships only the reviewed public resume: %s", (name, hash) => {
   expect(digest(readFileSync(`public/media/${name}.pdf`))).toBe(hash);
 });

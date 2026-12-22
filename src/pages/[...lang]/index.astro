@@ -47,7 +47,7 @@ const contents = [
         <div>
           <h2 id="prologo-title">{t("Olá, viajante")}</h2>
           <p class="prologue-lead">{t("Sou {name}, AI Engineer na Finza. Faço agentes LLM, RAG e integrações para cobrança e pagamentos, com custo, tokens e qualidade medidos.", { name: profile.name })}</p>
-          <p class="mt-3 max-w-[56ch]">{t("Também pesquiso visão computacional na UFU. Esta é a lenda até aqui, contada em capítulos.")}</p>
+          <p class="mt-3 max-w-[56ch]">{t("Também pesquisei visão computacional na UFU. Esta é a lenda até aqui, contada em capítulos.")}</p>
         </div>
         <nav aria-label={t("Capítulos")} class="contents-nav">
           <p class="contents-label">{t("Nesta crônica")}</p>
@@ -71,7 +71,7 @@ const contents = [
               ))}
             </dl>
             <p class="cost-note">{t("Medido em produção, {window}.", { window: cost.window })} {cost.detail.architecture}</p>
-            <p class="cost-volume"><strong>{volume.value}</strong> <span>{t("{label} em {window}. O número mede volume, não conversão.", { label: volume.label, window: volume.window })}</span></p>
+            <p class="cost-volume"><strong>{volume.value}</strong> <span>{t("{label}, {window}. O número mede volume, não conversão.", { label: volume.label, window: volume.window })}</span></p>
           </figure>
         </div>
         <div class="entry-pair">

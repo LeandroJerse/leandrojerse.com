@@ -28,7 +28,7 @@ export function evidence(lang: Lang): Evidence[] {
   }
   localize(content, lang, positions).forEach((p, i) => {
     const title = [p.title, p.period].filter(Boolean).join(" · "), school = i >= 2;
-    out.push({ id: `ev.${school ? "education" : "position"}.${i}`, title, text: school && p.active ? `${p.where}. ${t("Em andamento")}.` : p.where, href: at("/#experiencia"), stack: [], study: false });
+    out.push({ id: `ev.${school ? "education" : "position"}.${i}`, title, text: p.where, href: at("/#experiencia"), stack: [], study: false });
     p.goals.forEach((g, k) => out.push({ id: `ev.work.${k}`, title: p.where, text: g, href: at("/#experiencia"), stack: [], study: false }));
   });
   cv[lang].skills.list.forEach(([title, text], i) => out.push({ id: `ev.resume.${i}`, title: `${t("Currículo")} · ${title}`, text, href: at(profile.links.cv), stack: [], study: i === 1 }));

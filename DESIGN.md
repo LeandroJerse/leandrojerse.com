@@ -97,7 +97,7 @@ O caminho de pedra liga os 4 locais a partir do centro. O mapa cabe inteiro na t
 ### Os 4 locais
 | Local | Diálogo (resumo) | Ações |
 |---|---|---|
-| **Forja dos Agentes** | "Aqui o agente de cobrança roda em produção: −90% no custo mensal (≈ US$ 9.000 → US$ 900, jul–ago/2026) e 762 atendimentos com mensagens em set/2026." | Ler o case · Testar o Escudo de Validação |
+| **Forja dos Agentes** | "Aqui o agente de cobrança roda em produção: −90% no custo mensal (≈ US$ 9.000 → US$ 900, jul–ago/2026) e 4.602 atendimentos de 1 a 22/dez/2026." | Ler o case · Testar o Escudo de Validação |
 | **Templo da Visão** | "TCC na UFU: 9 sistemas de detecção comparados no VISEM-Tracking. Melhor F1: 0,72." | Ver o vídeo do YOLO11s · Abrir o comparador |
 | **Torre das Estrelas** | "Menção honrosa no NASA Space Apps 2025 (FINSTREAM). Líder técnico do Gaiapus no Space Apps 2026. 4º e 9º lugar no Biochallenge 2025." | Ver os projetos |
 | **Baú do Currículo** + **Placa de Contato** | Baú: animação curta de abrir + "Você obteve o Currículo!" e o download. Placa: e-mail, LinkedIn, GitHub. | Baixar PDF · Copiar e-mail |
@@ -187,7 +187,7 @@ Abaixo do mapa, a página vira um mural tecido que conta a lenda em capítulos. 
 - **Tipografia:** Cinzel (títulos de capítulo, botões-selo, medalhões), Atkinson Hyperlegible Next (corpo), Martian Mono (JSON do escudo), Pixelify Sans só no HUD e no mapa.
 - **Estrutura:** faixas laterais tecidas (losangos dourados em SVG) a partir de 900 px; cada capítulo = brasão circular + estandarte carmesim.
   - Prólogo — Olá, viajante (`#prologo`)
-  - Capítulo I — A Forja dos Agentes (`#projetos`, medalhões −90% e 762)
+  - Capítulo I — A Forja dos Agentes (`#projetos`, medalhões −90% e 4.602)
   - Capítulo II — O Escudo de Validação (`#escudo` › `#playground`, duelo contra Alucinação e Injeção de Prompt)
   - Capítulo III — O Templo da Visão e as Conquistas (`#evidencias`, medalhões TCC/NASA/Biochallenge/Gaiapus, comparador dos 9 sistemas)
   - Capítulo IV — O Inventário do Herói e as Crônicas (`#inventario`, `#experiencia`)

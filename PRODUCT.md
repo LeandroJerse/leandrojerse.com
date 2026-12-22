@@ -24,13 +24,13 @@ A tese do site é a mesma da spec: **a interface é a prova**. Quem visita não 
 ## 4. Identidade e voz
 - Nome no site: **Leandro Marques Gontijo Jersé** (nome completo no hero e rodapé); marca curta no header: **Leandro Jersé**. *(Proposta minha — corrija se preferir outra forma curta.)*
 - Cargo atual: **AI Engineer · Finza** (desde ago/2026; antes AI Engineer Intern, ago/2025–ago/2026). Confirmado por Leandro.
-- Formação: Ciência da Computação, UFU, 2023 – dez/2026.
+- Formação: Ciência da Computação, UFU, 2023 – dez/2026 (concluída).
 - Local do widget: **Uberlândia-MG**, fuso America/Sao_Paulo.
 - Voz: português direto, voz ativa, primeira pessoa, sem jargão de marketing. Nada de "apaixonado por tecnologia".
 
 ## 5. Regra de confidencialidade (decidida por Leandro em 2026-12-18)
 **Métricas sim, nomes não.**
-- Pode: "−90% no custo mensal de um agente de cobrança (≈ US$ 9.000 → US$ 900, jul–ago/2026)", "762 atendimentos com mensagens em set/2026" (mede volume, não conversão), stack, tipo de problema.
+- Pode: "−90% no custo mensal de um agente de cobrança (≈ US$ 9.000 → US$ 900, jul–ago/2026)", "4.602 atendimentos de 1 a 22/dez/2026" (Langfuse, produção, protocolos únicos; conferido em 22/12/2026) (mede volume, não conversão), stack, tipo de problema.
 - Não pode: nomes de agentes ([interno], Fátima), nomes de sistemas internos ([interno], [interno], [interno] etc.), clientes, prompts de produção, telas reais.
 - Empresa pode ser citada no cargo (Finza; atuação em Finza e Blips) — já é pública no LinkedIn/CV.
 
@@ -38,7 +38,7 @@ A tese do site é a mesma da spec: **a interface é a prova**. Quem visita não 
 ### Projetos em destaque (5)
 | Projeto | Badge | Prova pública |
 |---|---|---|
-| Agente de cobrança em produção (Finza/Blips, genérico) | Em produção | Métricas (−90%, 762) + exemplo didático; sem código público |
+| Agente de cobrança em produção (Finza/Blips, genérico) | Em produção | Métricas (−90%, 4.602) + exemplo didático; sem código público |
 | TCC — detecção e rastreamento em VISEM-Tracking (UFU) | Pesquisa / TCC | Repo `visem-sperm-tracking`, apresentação ao vivo, PDF da defesa, vídeo MP4 |
 | Gaiapus — NASA Space Apps 2026 (líder técnico, time de 5) | Hackathon | Apresentação ao vivo + slides PDF |
 | Sports Nutrition Agent Harness | Open source | Repo público |

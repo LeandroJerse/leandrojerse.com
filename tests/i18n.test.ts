@@ -24,7 +24,7 @@ const SKIP = new Set(["slug", "id", "href", "stack", "kind", "size", "badge", "f
 /** Proper names and symbols that read the same in the three languages. */
 const SAME = new Set([
   "Gaiapus · NASA Space Apps 2026", "Sports Nutrition Agent Harness", "StylAI", "stylai.shop", "FINSTREAM · NASA Space Apps 2025", "FinStream", "FinStream_Nasa",
-  "MQTTProject", "Comando Facility", "Demo", "2025", "2026", "2025 – 2026", "−90%", "762", "Gaiapus", "NASA Space Apps · FINSTREAM",
+  "MQTTProject", "Comando Facility", "Demo", "2025", "2026", "2025 – 2026", "−90%", "Gaiapus", "NASA Space Apps · FINSTREAM",
   "YOLO11s", "Faster R-CNN", "SSDLite-MobileNetV3", "AI Engineer", "AI Engineer Intern", "IFTM", "", "LinkedIn", "GitHub", "FINSTREAM",
 ]);
 function strings(v: unknown, key = ""): string[] {

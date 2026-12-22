@@ -6,7 +6,7 @@ export const profile = {
   city: "Uberlândia-MG",
   timeZone: "America/Sao_Paulo",
   status: "construindo agentes em produção",
-  education: "Ciência da Computação · UFU · conclusão em dez/2026",
+  education: "Ciência da Computação · UFU · concluída em dez/2026",
   links: {
     github: "https://github.com/LeandroJerse",
     linkedin: "https://www.linkedin.com/in/leandro-jerse/",

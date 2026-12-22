@@ -2,7 +2,8 @@
 import Overworld from "./Overworld";
 import LangSwitch from "./LangSwitch.astro";
 import { profile } from "../data/profile";
-import { langOf, path, translator } from "../i18n";
+import { langOf, localize, path, translator } from "../i18n";
+import { content } from "../i18n/content";
 const lang = langOf(Astro.url);
 const t = translator(lang);
 ---
@@ -11,10 +12,10 @@ const t = translator(lang);
     <div class="opening-lang sm:hidden"><LangSwitch /></div>
     <h1 id="hero-title" class="opening-title">The Legend of Leandro</h1>
     <p class="opening-name"><strong>{profile.shortName}</strong> <span>{t("Engenheiro de IA")}</span></p>
-    <p class="opening-lead">{t("Construo agentes de IA que rodam em produção, com custo e qualidade medidos, e pesquiso visão computacional na UFU.")}</p>
+    <p class="opening-lead">{t("Construo agentes de IA que rodam em produção, com custo e qualidade medidos, e pesquisei visão computacional na UFU.")}</p>
     <dl class="opening-facts">
       <div><dt>{t("custo mensal")}</dt><dd>−90%</dd></div>
-      <div><dt>{t("atendimentos")}</dt><dd>762</dd></div>
+      <div><dt>{t("atendimentos")}</dt><dd>{localize(content, lang, "4.602")}</dd></div>
       <div><dt>{t("sistemas avaliados")}</dt><dd>9</dd></div>
     </dl>
     <div class="opening-actions">
