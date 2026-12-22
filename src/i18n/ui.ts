@@ -410,7 +410,7 @@ export const ui = {
   "A IA não respondeu agora; esta resposta veio das regras do site.": ["The AI did not answer this time; this reply came from the site's rules.", "La IA no respondió esta vez; esta respuesta vino de las reglas del sitio."],
   "Consultando os registros…": ["Looking through the records…", "Consultando los registros…"],
   "Respostas por IA, que pode errar. A pergunta vai para um modelo de linguagem e este site não a guarda.": ["AI answers, which can be wrong. Your question goes to a language model and this site does not keep it.", "Respuestas de IA, que puede equivocarse. La pregunta va a un modelo de lenguaje y este sitio no la guarda."],
-  "Toque no mapa para andar e no inimigo para atacar, ou use o direcional.": ["Tap the map to walk and an enemy to attack, or use the pad.", "Toca el mapa para andar y al enemigo para atacar, o usa el mando."],
+  "Toque no mapa para andar, no inimigo ou arbusto para atacar e nos lugares para ler.": ["Tap the map to walk, an enemy or bush to attack, and places to read.", "Toca el mapa para andar, un enemigo o arbusto para atacar y los lugares para leer."],
   "Clique": ["Click", "Clic"],
   "andar ou atacar": ["walk or attack", "andar o atacar"],
 

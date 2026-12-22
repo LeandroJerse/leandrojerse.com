@@ -129,3 +129,5 @@ Direção aprovada pelo Leandro (DESIGN.md §10).
 - **Avaliação:** `bun run owl` faz 26 perguntas ao mesmo prompt pelo CLI local. Pergunta e resposta nunca são gravadas; o log só tem tempo, tokens e estado.
 - **Movimento:** WASD funciona sem clicar antes no mapa, anda na diagonal, desliza em paredes e não tem mais intervalo entre passos.
 - **Clique ou toque no inimigo:** o herói vai até ele e ataca até derrotá-lo.
+- **Toque (iPhone):** as áreas de toque eram mais estreitas que o mapa em pé e ficavam deslocadas; agora têm a largura do desenho. Em tela cheia, os botões leem o toque direto da janela, por posição. Tocar em arbusto corta, tocar em lugar vai até ele e lê; "Golpe" e "Ler" procuram o alvo mais próximo.
+- **Voz de Leandro:** três respostas próprias em `ev.voice.*`.
