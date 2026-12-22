@@ -11,6 +11,6 @@ Para atualizar o currículo, remova nomes internos e revise o arquivo antes de a
 
 O DNS continua na GoDaddy. As páginas são arquivos estáticos; só `/api/ask` (a IA da coruja) roda como função. O adaptador da Vercel escreve tudo em `.vercel/output`.
 
-A função usa o AI Gateway com o OIDC do próprio projeto, sem chave no repositório. Sem crédito ou com o modelo fora do ar, a coruja responde pelas regras.
+Com `GEMINI_API_KEY` nas variáveis de ambiente da Vercel, a função usa o Gemini (`GEMINI_MODEL` troca o modelo; padrão `gemini-3.5-flash-lite`). Sem ela, usa o AI Gateway com o OIDC do projeto. Nenhuma chave fica no repositório, e trocar uma variável só vale no deploy seguinte. Sem crédito ou com o modelo fora do ar, a coruja responde pelas regras.
 
 A publicação ocorre após o push na main e o sucesso dos testes e do build. Alterações locais e commits sem push permanecem fora de produção.

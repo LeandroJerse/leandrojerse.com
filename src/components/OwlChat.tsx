@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { MAX_QUESTION, ask, evidence, strengths, type Answer, type Finding } from "../lib/knowledge";
+import { HINTS } from "../lib/knowledge/hints";
 import { skillLabel } from "../lib/knowledge/labels";
 import { languages } from "../data/experience";
 import { profile } from "../data/profile";
@@ -7,7 +8,6 @@ import { localize, path, translator, type Lang, type Message, type Translate } f
 import { content } from "../i18n/content";
 import Proof from "./Proof";
 
-const HINTS: Message[] = ["Quem é Leandro?", "Quais são os projetos?", "Quais são as habilidades?", "Por que contratar?", "Como o custo do agente caiu?", "Já usou RAG?", "Como entro em contato?"];
 type Pose = "repouso" | "evidencia" | "consulta" | "duvida";
 
 /** The owl's pose is the real state of the answer, never decoration. */
@@ -101,12 +101,13 @@ function AiReply({ reply, lang }: { reply: AiAnswer; lang: Lang }) {
 }
 
 interface AiAnswer { text: string; sources: string[] }
-interface Said { q: string; ai?: AiAnswer; rules?: Answer }
+interface Said { q: string; ai?: AiAnswer; rules?: Answer; limited?: boolean }
 
-async function askModel(question: string, lang: Lang, turns: readonly Said[]): Promise<AiAnswer | null> {
+async function askModel(question: string, lang: Lang, turns: readonly Said[]): Promise<AiAnswer | "limit" | null> {
   try {
     const history = turns.flatMap((s) => (s.ai ? [{ q: s.q, a: s.ai.text }] : [])).slice(-4);
     const res = await fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question, lang, history }), signal: timeout(15_000) });
+    if (res.status === 429) return "limit";
     if (!res.ok) return null;
     const r = (await res.json()) as Partial<AiAnswer>;
     return typeof r.text === "string" && Array.isArray(r.sources) ? { text: r.text, sources: r.sources } : null;
@@ -127,7 +128,7 @@ export default function OwlChat({ lang }: { lang: Lang }) {
     setText(""); setWaiting(true);
     setTurns((all) => [...all, { q: clean }].slice(-30));
     const ai = await askModel(clean, lang, turns);
-    setTurns((all) => [...all.slice(0, -1), ai ? { q: clean, ai } : { q: clean, rules: ask(clean, lang) }]);
+    setTurns((all) => [...all.slice(0, -1), ai && ai !== "limit" ? { q: clean, ai } : { q: clean, rules: ask(clean, lang), limited: ai === "limit" }]);
     setWaiting(false);
   };
   // show the new question at the top of the view, so long answers are read from the start
@@ -137,11 +138,11 @@ export default function OwlChat({ lang }: { lang: Lang }) {
     <section className="owl-chat" aria-label={t("Conversa com a coruja")}>
       <div ref={log} className="owl-log" role="log" tabIndex={0} aria-label={t("Conversa com a coruja")}>
         <Reply lang={lang} answer={{ topic: "greeting", findings: [], proof: [] }} />
-        {turns.map(({ q, ai, rules }, i) => (
+        {turns.map(({ q, ai, rules, limited }, i) => (
           <div key={i} className="owl-turn flex flex-col gap-4">
             <p className="owl-asked"><span className="sr-only">{t("Você:")} </span>{q}</p>
             {ai ? <AiReply lang={lang} reply={ai} />
-              : rules ? <div><Reply lang={lang} answer={rules} /><p className="owl-note">{t("A IA não respondeu agora; esta resposta veio das regras do site.")}</p></div>
+              : rules ? <div><Reply lang={lang} answer={rules} /><p className="owl-note">{t(limited ? "O limite de perguntas à IA foi atingido por enquanto; esta resposta veio das regras do site." : "A IA não respondeu agora; esta resposta veio das regras do site.")}</p></div>
               : <div className="owl-said"><span className="owl" data-pose="consulta" aria-hidden="true" /><p className="owl-words">{t("Consultando os registros…")}</p></div>}
           </div>
         ))}

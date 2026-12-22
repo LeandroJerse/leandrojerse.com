@@ -131,3 +131,4 @@ Direção aprovada pelo Leandro (DESIGN.md §10).
 - **Clique ou toque no inimigo:** o herói vai até ele e ataca até derrotá-lo.
 - **Toque (iPhone):** as áreas de toque eram mais estreitas que o mapa em pé e ficavam deslocadas; agora têm a largura do desenho. Em tela cheia, os botões leem o toque direto da janela, por posição. Tocar em arbusto corta, tocar em lugar vai até ele e lê; "Golpe" e "Ler" procuram o alvo mais próximo.
 - **Voz de Leandro:** três respostas próprias em `ev.voice.*`.
+- **Coruja, uso e custo (22/12/2026):** só páginas do próprio site perguntam; 8 perguntas por 10 min e 25 por dia por IP, 200 por dia no total, por instância; perguntas sugeridas reaproveitam a resposta. O teto firme fica fora do código: regra de limite no Firewall da Vercel e teto mensal no Google AI Studio.

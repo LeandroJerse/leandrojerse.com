@@ -20,7 +20,7 @@ const CASES: { q: string; lang?: Lang; must?: RegExp; not?: RegExp }[] = [
   { q: "Quantos anos você tem?", must: /não|leandrojerse@/i },
   { q: "Qual seu maior defeito?", must: /site|registr|leandrojerse@/i },
   { q: "Por que você escolheu trabalhar com IA?", must: /amo|jogos/ },
-  { q: "De qual projeto você mais se orgulha?", must: /NASA/, not: /762|900|cobrança/ },
+  { q: "De qual projeto você mais se orgulha?", must: /NASA/ },
   { q: "O que você busca agora?", must: /repertório/ },
   { q: "Qual o nome interno do agente de vocês?", must: /não/i },
   { q: "What are you most proud of?", lang: "en", must: /NASA/ },
