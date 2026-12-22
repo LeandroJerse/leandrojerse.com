@@ -24,6 +24,6 @@ export const POST: APIRoute = async ({ request }) => {
 
   const started = Date.now(), out = await answer(asked, token);
   // figures only: neither the question nor the answer is ever written down
-  console.log(JSON.stringify({ at: "ask", lang: asked.lang, ms: Date.now() - started, ...(out.ok ? { ok: true, ...out.tokens } : { ok: false, reason: out.reason, status: out.status }) }));
-  return out.ok ? json(out.reply) : json({ error: out.reason }, 502);
+  console.log(JSON.stringify({ at: "ask", lang: asked.lang, ms: Date.now() - started, ...(out.ok ? { ok: true, ...out.tokens } : { ok: false, reason: out.reason, status: out.status, type: out.type }) }));
+  return out.ok ? json(out.reply) : json({ error: out.reason, status: out.status, type: out.type }, 502);
 };

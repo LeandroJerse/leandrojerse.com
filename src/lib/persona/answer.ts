@@ -24,7 +24,7 @@ export function parseAsked(body: unknown): Asked | null {
   return { question: question.trim(), lang: languageOf(question, lang), history: turns.slice(-TURNS) };
 }
 
-export type Outcome = { ok: true; reply: Reply; tokens: { input: number; output: number } } | { ok: false; reason: "gateway" | "rejected" | "timeout"; status?: number };
+export type Outcome = { ok: true; reply: Reply; tokens: { input: number; output: number } } | { ok: false; reason: "gateway" | "rejected" | "timeout"; status?: number; type?: string };
 
 /** Asks again once when the checks refuse the first answer: a second try is cheap and usually passes. */
 export async function answer(asked: Asked, token: string, send: typeof fetch = fetch): Promise<Outcome> {
@@ -52,7 +52,11 @@ async function attempt(asked: Asked, token: string, send: typeof fetch, signal: 
         ],
       }),
     });
-    if (!res.ok) return { ok: false, reason: "gateway", status: res.status };
+    if (!res.ok) {
+      // the kind of refusal (credit, model, sign-in), never its message
+      const type = await res.json().then((b: { error?: { type?: unknown } }) => b.error?.type, () => undefined);
+      return { ok: false, reason: "gateway", status: res.status, ...(typeof type === "string" ? { type: type.slice(0, 60) } : {}) };
+    }
     const data = (await res.json()) as { choices?: { message?: { content?: string } }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } };
     let raw: unknown = null;
     try { raw = JSON.parse(data.choices?.[0]?.message?.content ?? "null"); } catch { /* rejected below */ }
