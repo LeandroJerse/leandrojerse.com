@@ -43,7 +43,7 @@ const contents = [
   <main id="conteudo">
     <Hero />
     <div class="tapestry">
-      <section id="prologo" aria-labelledby="prologo-title" class="prologue">
+      <section id="prologo" tabindex="-1" aria-labelledby="prologo-title" class="prologue">
         <div>
           <h2 id="prologo-title">{t("Olá, viajante")}</h2>
           <p class="prologue-lead">{t("Sou {name}, AI Engineer na Finza. Faço agentes LLM, RAG e integrações para cobrança e pagamentos, com custo, tokens e qualidade medidos.", { name: profile.name })}</p>

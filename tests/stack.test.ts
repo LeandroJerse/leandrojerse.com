@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { AREAS, stackInventory, toolName } from "../src/data/stack";
+import { AREAS, stackInventory } from "../src/data/stack";
 import { projects } from "../src/data/projects";
 
 describe("stack inventory", () => {
   const inv = stackInventory(projects);
   it("lists every technology used by any project, once", () => {
-    const all = new Set(projects.flatMap((p) => p.stack.map(toolName)));
+    const all = new Set(projects.flatMap((p) => p.stack));
     expect(inv.map((i) => i.name).sort()).toEqual([...all].sort());
   });
   it("links each item to the projects that use it", () => {
     for (const item of inv) {
       expect(item.usedIn.length).toBeGreaterThan(0);
-      for (const u of item.usedIn) expect(projects.find((p) => p.slug === u.slug)?.stack.map(toolName)).toContain(item.name);
+      for (const u of item.usedIn) expect(projects.find((p) => p.slug === u.slug)?.stack).toContain(item.name);
     }
   });
   it("keeps React once, with every project that uses any version of it", () => {
