@@ -90,3 +90,7 @@ describe("who is this", () => {
     for (const q of ["Quem é você no projeto Gaiapus?", "Quem é seu chefe?", "Quais são os projetos?", "Você é bom em Python?"]) expect(introduction(q, "pt"), q).toBeNull();
   });
 });
+
+it("the records say the degree is not finished", () => {
+  for (const [lang, status] of [["pt", "Em andamento"], ["en", "Ongoing"], ["es", "En curso"]] as const) expect(records(lang)).toMatch(new RegExp(`ev\\.education[^\\n]*${status}`));
+});
