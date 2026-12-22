@@ -27,10 +27,14 @@ function padDirection(r: DOMRect, x: number, y: number, current: Dir | null): Di
   return horizontal ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down";
 }
 
+/** Phones: the controls read the screen's touches directly. Elsewhere (pens, some laptops) pointer events do the work. */
+const touches = () => "ontouchstart" in window;
+
 /** The playable world's shell: canvas, real buttons over every place, touch controls, mission and room map. */
 export default function Overworld({ lang }: { lang: Lang }) {
   const t = translator(lang);
   const place = (name: string) => pick(worldText, lang, name);
+  const shell = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const layer = useRef<HTMLDivElement>(null);
@@ -71,7 +75,11 @@ export default function Overworld({ lang }: { lang: Lang }) {
         camera: (x) => { if (layer.current) layer.current.style.transform = `translateX(${(-x / (MAP_W * 24)) * 100}%)`; },
       }, lang);
       game.current = g;
-      ro = new ResizeObserver(([e]) => { const { width, height } = e!.contentRect; if (height) g.resize(width / (height / 288)); });
+      ro = new ResizeObserver(([e]) => { const { width, height } = e!.contentRect; if (!height) return;
+        // the tap areas must cover the drawing exactly: on a tall phone the room is wider than the screen
+        if (layer.current) layer.current.style.width = `${(height / 288) * MAP_W * 24}px`;
+        g.resize(width / (height / 288));
+      });
       ro.observe(el);
       if (padDir.current) g.hold(padDir.current); // a finger already down when the art finished loading
       setReady(true);
@@ -156,7 +164,7 @@ export default function Overworld({ lang }: { lang: Lang }) {
   const onCanvasBlur = () => { game.current?.releaseAll(); if (padDir.current) game.current?.hold(padDir.current); };
 
   const onPadDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || (e.pointerType === "touch" && touches())) return;
     e.preventDefault();
     padPointer.current = e.pointerId;
     steer(padDirection(e.currentTarget.getBoundingClientRect(), e.clientX, e.clientY, null));
@@ -170,8 +178,49 @@ export default function Overworld({ lang }: { lang: Lang }) {
   const read = (from: HTMLElement) => { returnFocus.current = from; game.current?.interact(); };
   // Secondary fingers don't synthesize a click. Primary pointers and keyboard use native click.
   const onReadPointer = (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (!e.isPrimary && e.currentTarget.contains(document.elementFromPoint(e.clientX, e.clientY))) read(e.currentTarget);
+    if (!(e.pointerType === "touch" && touches()) && !e.isPrimary && e.currentTarget.contains(document.elementFromPoint(e.clientX, e.clientY))) read(e.currentTarget);
   };
+
+  // Every control is found by where the finger is on the screen, from the window down, so nothing in between can swallow it.
+  useEffect(() => {
+    const root = shell.current;
+    if (!expanded || !root || !touches()) return;
+    type Press = { act: () => void; x: number; y: number };
+    const presses = new Map<number, Press>();
+    let pad: number | null = null;
+    const inside = (el: Element | null, x: number, y: number, grow = 0): el is Element => { if (!el) return false; const r = el.getBoundingClientRect(); return x >= r.left - grow && x <= r.right + grow && y >= r.top - grow && y <= r.bottom + grow; };
+    const get = (s: string) => root.querySelector(s);
+    const start = (e: TouchEvent) => {
+      if (document.querySelector("dialog[open]")) return;
+      let mine = false;
+      for (const { identifier: id, clientX: x, clientY: y } of e.changedTouches) {
+        const dpad = get(".dpad"), place = inside(stage.current, x, y) ? [...root.querySelectorAll<HTMLElement>("[data-place]")].find((p) => inside(p, x, y)) : undefined;
+        if (inside(get(".dpad-b"), x, y, 6)) game.current?.strike();
+        else if (inside(get(".dpad-a"), x, y, 6)) presses.set(id, { x, y, act: () => { returnFocus.current = null; game.current?.readNearest(); } });
+        else if (pad === null && inside(dpad, x, y, 10)) { pad = id; steer(padDirection(dpad.getBoundingClientRect(), x, y, null)); }
+        else if (place) presses.set(id, { x, y, act: () => { returnFocus.current = null; game.current?.tapPlace(place.dataset["place"] as LocationId, x, y); } });
+        else continue;
+        mine = true;
+      }
+      if (mine) e.preventDefault();
+    };
+    const moved = (e: TouchEvent) => {
+      const t = [...e.changedTouches].find((f) => f.identifier === pad), dpad = get(".dpad");
+      if (t && dpad) { e.preventDefault(); steer(padDirection(dpad.getBoundingClientRect(), t.clientX, t.clientY, padDir.current)); }
+    };
+    const end = (e: TouchEvent) => {
+      for (const t of e.changedTouches) {
+        if (t.identifier === pad) { pad = null; steer(null); }
+        const p = presses.get(t.identifier);
+        presses.delete(t.identifier);
+        if (p) { e.preventDefault(); if (e.type === "touchend" && Math.hypot(t.clientX - p.x, t.clientY - p.y) < 24) p.act(); }
+      }
+    };
+    const how = { capture: true, passive: false } as const;
+    window.addEventListener("touchstart", start, how); window.addEventListener("touchmove", moved, how);
+    window.addEventListener("touchend", end, how); window.addEventListener("touchcancel", end, how);
+    return () => { window.removeEventListener("touchstart", start, how); window.removeEventListener("touchmove", moved, how); window.removeEventListener("touchend", end, how); window.removeEventListener("touchcancel", end, how); };
+  }, [expanded, steer]);
 
   const onAction = (a: WorldActionKind) => {
     if (a === "goto-shield") {
@@ -185,7 +234,7 @@ export default function Overworld({ lang }: { lang: Lang }) {
 
   const state = (r: RoomId) => restoration(story, r);
   return (
-    <div className={`world ${expanded ? "world-expanded" : ""}`}>
+    <div ref={shell} className={`world ${expanded ? "world-expanded" : ""}`}>
       <nav aria-label={t("Locais do mapa")} className="sr-only">
         <ul>
           {ROOM_IDS.flatMap((r) => ROOMS[r].locations.map((l) => (
@@ -214,6 +263,7 @@ export default function Overworld({ lang }: { lang: Lang }) {
                 <button
                   key={l.id}
                   type="button"
+                  data-place={l.id}
                   aria-label={t("Abrir {place}", { place: place(l.name) })}
                   onClick={(e) => openPlace(l.id, e.currentTarget)}
                   onMouseEnter={() => game.current?.highlight(l.id)}
@@ -261,9 +311,9 @@ export default function Overworld({ lang }: { lang: Lang }) {
             ><span aria-hidden="true" /></button>
           ))}
         </div>
-        <p className="touch-help">{t("Toque no mapa para andar e no inimigo para atacar, ou use o direcional.")}</p>
+        <p className="touch-help">{t("Toque no mapa para andar, no inimigo ou arbusto para atacar e nos lugares para ler.")}</p>
         <div className="pad-actions">
-          <button type="button" className="dpad-btn dpad-b" onPointerDown={(e) => { e.preventDefault(); game.current?.strike(); }} onClick={(e) => { if (e.detail === 0) game.current?.strike(); }}>{t("Golpe")}</button>
+          <button type="button" className="dpad-btn dpad-b" onPointerDown={(e) => { if (e.pointerType === "touch" && touches()) return; e.preventDefault(); game.current?.strike(); }} onClick={(e) => { if (e.detail === 0) game.current?.strike(); }}>{t("Golpe")}</button>
           <button type="button" className="dpad-btn dpad-a" onPointerUp={onReadPointer} onClick={(e) => read(e.currentTarget)}>{t("Ler")}</button>
         </div>
       </div>

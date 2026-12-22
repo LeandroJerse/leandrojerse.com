@@ -89,6 +89,9 @@ const NAMED: readonly (readonly [string, RegExp])[] = [
 ];
 
 const TOPICS: readonly Rule[] = [
+  { topic: "search", re: word("(por ?que|why|por ?que) .*(escolh\\w+|chose|choose|eleg\\w+|elig\\w+|gosta|like|love|gusta)|motiva\\w+"), ids: ["ev.voice.why"] },
+  { topic: "search", re: word("orgulh\\w+|proud\\w*|orgullos\\w+|orgullo|favorit[oa]s?|favou?rite project"), ids: ["ev.voice.proud"] },
+  { topic: "search", re: word("(o que|que|what) .*(busca|buscas|procura|looking for)|objetivos?|goals?|metas?|proximos passos|next steps?"), ids: ["ev.voice.next"] },
   { topic: "private", re: word("idade|quantos anos (ele |o leandro |leandro )?tem|how old|age|cuantos anos tiene|edad|casad[oa]|married|solteir[oa]|namorad[oa]|filhos|salari\\w*|salary|sueldo|pretensao|remuneracao|compensation|ponto fraco|pontos fracos|fraquezas?|defeitos?|weakness(es)?|puntos? debil(es)?|debilidades"), next: "contact" },
   { topic: "availability", re: word("disponivel|disponibilidade|available|availability|disponible|disponibilidad|remot[oa]|remote|remotely|hibrido|hybrid|presencial|on-?site|relocat\\w+|mudar de cidade|open to|aberto a|abierto a|freela\\w*|pj|clt"), ids: ["ev.contact"], next: "contact" },
   { topic: "resume", re: word("curriculo|curriculum|cv|resume|hoja de vida"), next: "resume" },

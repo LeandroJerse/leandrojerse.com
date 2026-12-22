@@ -27,5 +27,8 @@ export function checkReply(raw: unknown): Reply | null {
   if (!clean || clean.length > MAX_REPLY) return null;
   if (numbers(clean).some((n) => !known.has(n))) return null;
   if ((clean.match(LINK) ?? []).some((l) => !facts.toLowerCase().includes(l.toLowerCase().replace(/[.,;:!?/]+$/, "")))) return null;
-  return { text: clean, sources: [...new Set(sources.filter((s): s is string => typeof s === "string" && ids.has(s)))].slice(0, 3) };
+  const cited = sources.filter((s): s is string => typeof s === "string" && ids.has(s));
+  // the agent Leandro is proud of is not named: joining it to another agent's figures would be a guess
+  if (cited.includes("ev.voice.proud") && cited.some((s) => /^ev\.(project\.agente-cobranca|reading\.(cost|volume)|work\.0)/.test(s))) return null;
+  return { text: clean, sources: [...new Set(cited)].slice(0, 3) };
 }

@@ -1,9 +1,9 @@
 import {
-  MAP_H, MAP_W, ROOMS, ROOM_IDS, activeRoom, entryPoint, exitThrough, gateOpen, isBlocked, lockedSides, roomOf, setActiveRoom, setOpenGates,
+  MAP_H, MAP_W, ROOMS, ROOM_IDS, activeRoom, entryPoint, exitThrough, gateOpen, isBlocked, locationAt, lockedSides, roomOf, setActiveRoom, setOpenGates, tileAt,
   type LocationId, type Point, type RoomId, type Side,
 } from "./map";
 import { DELTA, createHero, facing, interactTarget, step, type Dir, type Hero } from "./engine";
-import { blockedIn, createField, pickup, rollDrop, slash, type Field } from "./field";
+import { blockedIn, bushes, createField, isCut, pickup, rollDrop, slash, type Field } from "./field";
 import { createLife, damage, heal, type Life } from "./combat";
 import { createMonsters, hitMonster, type Monster } from "./monsters";
 import { occupiedBy, tickMonsters } from "./simulation";
@@ -32,6 +32,9 @@ const CHASE_MS = 330;
 const SECRET_SPARKS = 5;
 /** The output canvas doubles the 480x288 room. */
 export const OUT_SCALE = 2;
+const DIRS = Object.keys(DELTA) as Dir[];
+/** What a tap sent the hero to do. */
+type Errand = { kind: "creature"; id: number } | { kind: "bush"; at: Point } | { kind: "place"; id: LocationId };
 const BACK: Record<Dir, Dir> = { up: "down", down: "up", left: "right", right: "left" };
 
 export interface Banner { title: string; sub: string; key: number }
@@ -63,9 +66,8 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host, la
   let pending: Dir | null = null;
   // Steps left of a tap-to-walk route, and the tile it leads to.
   let route: Dir[] = [], goalTile: Point | null = null;
-  /** The creature a click sent the hero after. */
-  let prey: number | null = null;
-  const halt = () => { pending = null; route = []; goalTile = null; prey = null; };
+  let errand: Errand | null = null;
+  const halt = () => { pending = null; route = []; goalTile = null; errand = null; };
   let life: Life = createLife();
   let fields = new Map<RoomId, Field>();
   let creatures = new Map<RoomId, Monster[]>();
@@ -181,27 +183,52 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host, la
     if (moved) { motion = startSlide(motion, n, at); playStep(); collect(); }
   }
 
-  /** Walk up to the clicked creature and strike until it falls. The way is found again at every step, because it moves. */
-  function chase(now: number) {
-    const m = here().find((c) => c.id === prey && c.alive);
-    if (!m) { halt(); return; }
-    goalTile = { x: m.x, y: m.y };
-    const next = (Object.keys(DELTA) as Dir[]).find((d) => { const p = ahead(d); return p.x === m.x && p.y === m.y; });
+  const toward = (to: Point): Dir | undefined => DIRS.find((d) => { const p = ahead(d); return p.x === to.x && p.y === to.y; });
+  const cuttable = (p: Point) => (tileAt(p.x, p.y) === "b" || tileAt(p.x, p.y) === ",") && !isCut(field(), p.x, p.y);
+  const bushAt = (p: Point) => tileAt(p.x, p.y) === "b" && !isCut(field(), p.x, p.y);
+  const way = (to: Point): Dir[] => { const solid = blockedIn(field()); return pathTo(hero, to, (x, y) => solid(x, y) || !!creatureAt(x, y)); };
+
+  /** One beat of what a tap asked for. The way is found again at every step, because creatures move. */
+  function pursue(now: number) {
+    const job = errand;
+    if (!job) return;
+    if (job.kind === "place") {
+      const beside = DIRS.find((d) => { const p = ahead(d); return locationAt(p.x, p.y) === job.id; });
+      if (beside) { hero = { ...hero, dir: beside }; halt(); open(job.id); return; }
+      const ways = activeRoom().locations.find((l) => l.id === job.id)!.approach.flatMap((p) => {
+        const w = way(p), end = w.reduce((q, d) => ({ x: q.x + DELTA[d].x, y: q.y + DELTA[d].y }), { x: hero.x, y: hero.y });
+        return w.length && end.x === p.x && end.y === p.y ? [{ p, w }] : [];
+      }).sort((m, n) => m.w.length - n.w.length);
+      if (!ways[0]) { halt(); open(job.id); return; } // no way there on foot: read it from here
+      goalTile = ways[0].p;
+      move(ways[0].w[0]!);
+      errand = job;
+      return;
+    }
+    const target = job.kind === "bush" ? (bushAt(job.at) ? job.at : undefined) : here().find((c) => c.id === job.id && c.alive);
+    if (!target) { halt(); return; }
+    goalTile = { x: target.x, y: target.y };
+    const next = toward(target);
     if (next) {
       hero = { ...hero, dir: next };
       if (!attack || now - attack.at >= CHASE_MS) strike();
       return;
     }
-    const solid = blockedIn(field()), target = m.id;
-    const way = pathTo(hero, m, (x, y) => solid(x, y) || !!creatureAt(x, y))[0];
-    if (!way) { halt(); return; }
-    move(way);
-    prey = target;
+    const first = way(target)[0];
+    if (!first) { halt(); return; }
+    move(first);
+    errand = job;
   }
 
   function strike() {
     const now = performance.now();
     if (paused || changing(now) || (attack && now - attack.at < SWING_MS)) return;
+    // the blow finds what is beside the hero: a creature first, then a plant, when nothing is ahead
+    const reach = DIRS.map((d) => ({ d, p: ahead(d) })), front = facing(hero);
+    if (!creatureAt(front.x, front.y)) {
+      const turn = reach.find(({ p }) => creatureAt(p.x, p.y)) ?? (cuttable(front) ? undefined : reach.find(({ p }) => bushAt(p)));
+      if (turn) hero = { ...hero, dir: turn.d };
+    }
     attack = { at: now, dir: hero.dir };
     playSlash();
     const t = facing(hero), target = creatureAt(t.x, t.y);
@@ -286,7 +313,7 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host, la
     // a tap shorter than one step still counts; a key still down is read with the others
     const tapped = pending && !motion.keys.includes(pending) ? pending : null;
     const want = tapped ?? currentDir(motion) ?? route[0];
-    if (!want && prey !== null && canStep(motion, now)) chase(now);
+    if (!want && errand && canStep(motion, now)) pursue(now);
     else if (want && canStep(motion, now) && !tapped && currentDir(motion)) { pending = null; walk(now); }
     else if (want && canStep(motion, now)) {
       const { x, y } = hero, walking = route.length > 0;
@@ -409,7 +436,7 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host, la
   function walkTo(clientX: number, clientY: number) {
     if (paused || changing(performance.now()) || currentDir(motion)) return;
     const p = under(clientX, clientY), goal = { x: Math.floor(p.x), y: Math.floor(p.y) };
-    prey = null;
+    errand = null;
     const solid = blockedIn(field());
     pending = null;
     route = pathTo(hero, goal, (x, y) => solid(x, y) || !!creatureAt(x, y));
@@ -422,23 +449,29 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host, la
   }
   // A tap walks there; a finger that stays down or drags keeps leading the way.
   let finger: { id: number; x: number; y: number; at: number } | null = null;
-  const hunt = (e: PointerEvent): boolean => {
+  const hunt = (e: Pick<PointerEvent, "clientX" | "clientY" | "pointerType">): boolean => {
     const target = paused || changing(performance.now()) || currentDir(motion) ? undefined : creatureUnder(under(e.clientX, e.clientY), e.pointerType === "mouse" ? 1 : 1.5);
-    if (!target) return false;
+    if (target) { halt(); errand = { kind: "creature", id: target.id }; return true; }
+    if (paused || changing(performance.now()) || currentDir(motion)) return false;
+    const p = under(e.clientX, e.clientY), tile = { x: Math.floor(p.x), y: Math.floor(p.y) };
+    const near = (b: Point) => Math.hypot(p.x - b.x - 0.5, p.y - b.y - 0.5);
+    // a finger may land beside the leaves: the nearest bush counts, unless it chose a free tile
+    const bush = bushAt(tile) ? tile : e.pointerType !== "mouse" && !free(tile) ? [...bushes()].filter((b) => bushAt(b) && near(b) < 1.2).sort((a, b) => near(a) - near(b))[0] : undefined;
+    if (!bush) return false;
     halt();
-    prey = target.id;
+    errand = { kind: "bush", at: { ...bush } };
     return true;
   };
   const lead = (e: PointerEvent) => { finger = { id: e.pointerId, x: e.clientX, y: e.clientY, at: performance.now() }; walkTo(e.clientX, e.clientY); };
   const onDown = (e: PointerEvent) => {
     // on the page a finger scrolls; it only leads in full screen, where the canvas takes every touch
     if (finger || e.button !== 0 || (e.pointerType !== "mouse" && getComputedStyle(cv).touchAction !== "none")) return;
-    if (hunt(e)) return; // the finger chose a creature: it does not lead the way
+    if (hunt(e)) return; // the finger chose a creature or a bush: it does not lead the way
     lead(e);
     try { cv.setPointerCapture(e.pointerId); } catch { /* the finger is already gone */ }
   };
   const onMove = (e: PointerEvent) => {
-    if (!finger && e.pointerType === "mouse") cv.style.cursor = !paused && creatureUnder(under(e.clientX, e.clientY)) ? "crosshair" : "";
+    if (!finger && e.pointerType === "mouse") cv.style.cursor = !paused && (creatureUnder(under(e.clientX, e.clientY)) || bushAt({ x: Math.floor(under(e.clientX, e.clientY).x), y: Math.floor(under(e.clientX, e.clientY).y) })) ? "crosshair" : "";
     if (finger?.id === e.pointerId && performance.now() - finger.at > 90) lead(e);
   };
   const onUp = (e: PointerEvent) => { if (finger?.id === e.pointerId) finger = null; };
@@ -463,6 +496,21 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host, la
     releaseAll: drop,
     strike,
     interact() { if (paused || changing(performance.now())) return; const t = interactTarget(hero); if (t) open(t); },
+    /** The touch "read" button: what is ahead, or a walk to the nearest place of the room. */
+    readNearest() {
+      if (paused || changing(performance.now())) return;
+      const t = interactTarget(hero);
+      if (t) { open(t); return; }
+      const away = (l: { approach: Point[] }) => Math.min(...l.approach.map((p) => Math.abs(p.x - hero.x) + Math.abs(p.y - hero.y)));
+      const nearest = [...activeRoom().locations].sort((a, b) => away(a) - away(b))[0];
+      if (nearest) { halt(); errand = { kind: "place", id: nearest.id }; }
+    },
+    /** A tap on a place: walk there and read it, unless a creature stands in front of it. */
+    tapPlace(id: LocationId, clientX: number, clientY: number) {
+      if (paused || changing(performance.now()) || hunt({ clientX, clientY, pointerType: "touch" })) return;
+      halt();
+      errand = { kind: "place", id };
+    },
     open,
     jump(to: RoomId) { if (to !== room()) enter(to, ROOMS[to].spawn, null); },
     restart,

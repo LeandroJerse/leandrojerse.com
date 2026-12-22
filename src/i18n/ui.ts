@@ -410,7 +410,15 @@ export const ui = {
   "A IA não respondeu agora; esta resposta veio das regras do site.": ["The AI did not answer this time; this reply came from the site's rules.", "La IA no respondió esta vez; esta respuesta vino de las reglas del sitio."],
   "Consultando os registros…": ["Looking through the records…", "Consultando los registros…"],
   "Respostas por IA, que pode errar. A pergunta vai para um modelo de linguagem e este site não a guarda.": ["AI answers, which can be wrong. Your question goes to a language model and this site does not keep it.", "Respuestas de IA, que puede equivocarse. La pregunta va a un modelo de lenguaje y este sitio no la guarda."],
-  "Toque no mapa para andar e no inimigo para atacar, ou use o direcional.": ["Tap the map to walk and an enemy to attack, or use the pad.", "Toca el mapa para andar y al enemigo para atacar, o usa el mando."],
+  "Toque no mapa para andar, no inimigo ou arbusto para atacar e nos lugares para ler.": ["Tap the map to walk, an enemy or bush to attack, and places to read.", "Toca el mapa para andar, un enemigo o arbusto para atacar y los lugares para leer."],
   "Clique": ["Click", "Clic"],
   "andar ou atacar": ["walk or attack", "andar o atacar"],
+
+  // Leandro's own words
+  "Por que computação": ["Why computing", "Por qué computación"],
+  "Escolhi a computação e a automação porque são áreas que amo. Desde pequeno sempre gostei de jogos com essas temáticas.": ["I chose computing and automation because they are areas I love. Since I was a kid I have always liked games with these themes.", "Elegí la computación y la automatización porque son áreas que amo. Desde pequeño siempre me gustaron los juegos con estas temáticas."],
+  "Do que mais me orgulho": ["What I am most proud of", "De qué estoy más orgulloso"],
+  "Tenho mais orgulho dos meus projetos da NASA e do agente de IA em produção que atende um alto volume de clientes.": ["I am most proud of my NASA projects and of the AI agent in production that serves a high volume of customers.", "Estoy más orgulloso de mis proyectos de la NASA y del agente de IA en producción que atiende a un alto volumen de clientes."],
+  "O que busco agora": ["What I am looking for now", "Qué busco ahora"],
+  "Busco aperfeiçoar meu repertório e as aplicações práticas em IA.": ["I want to keep improving my repertoire and the practical applications of AI.", "Busco perfeccionar mi repertorio y las aplicaciones prácticas de la IA."],
 } as const satisfies Dictionary;
