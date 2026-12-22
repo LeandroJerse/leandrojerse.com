@@ -9,11 +9,13 @@ import { storyEntry, type DialogKey } from "../data/story";
 import type { WorldActionKind } from "../data/world";
 import { on } from "../lib/bus";
 import WorldDialog from "./WorldDialog";
+import { pick, translator, type Lang } from "../i18n";
+import { worldText } from "../i18n/world";
 import poster from "../assets/world/poster.webp?url";
 
 /** How far above its tile a place's click area reaches (tall props), in tiles. */
 const LIFT: Partial<Record<LocationId, number>> = { ufu: 0.6, noise: 0.7, forge: 0.3, temple: 0.3, tower: 0.3 };
-const PAD: readonly (readonly [Dir, string, string])[] = [["up", "Andar para cima", "col-start-2 row-start-1"], ["left", "Andar para a esquerda", "col-start-1 row-start-2"], ["right", "Andar para a direita", "col-start-3 row-start-2"], ["down", "Andar para baixo", "col-start-2 row-start-3"]];
+const PAD = [["up", "Andar para cima", "col-start-2 row-start-1"], ["left", "Andar para a esquerda", "col-start-1 row-start-2"], ["right", "Andar para a direita", "col-start-3 row-start-2"], ["down", "Andar para baixo", "col-start-2 row-start-3"]] as const satisfies readonly (readonly [Dir, string, string])[];
 
 /** Direction under a finger on the D-pad. The centre and the diagonals keep `current`, so a resting thumb never flickers. */
 function padDirection(r: DOMRect, x: number, y: number, current: Dir | null): Dir | null {
@@ -26,7 +28,9 @@ function padDirection(r: DOMRect, x: number, y: number, current: Dir | null): Di
 }
 
 /** The playable world's shell: canvas, real buttons over every place, touch controls, mission and room map. */
-export default function Overworld() {
+export default function Overworld({ lang }: { lang: Lang }) {
+  const t = translator(lang);
+  const place = (name: string) => pick(worldText, lang, name);
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const layer = useRef<HTMLDivElement>(null);
@@ -66,7 +70,7 @@ export default function Overworld() {
       const g = createGame(cv, assets, {
         story: setStory, banner: setBanner, dialog: setOpen, secret: setSecret,
         camera: (x) => { if (layer.current) layer.current.style.transform = `translateX(${(-x / (MAP_W * 24)) * 100}%)`; },
-      });
+      }, lang);
       game.current = g;
       ro = new ResizeObserver(([e]) => { const { width, height } = e!.contentRect; if (height) g.resize(width / (height / 288)); });
       ro.observe(el);
@@ -74,7 +78,7 @@ export default function Overworld() {
       setReady(true);
     }).catch(() => { if (live) setFailed(true); });
     return () => { live = false; ro?.disconnect(); game.current?.destroy(); game.current = null; };
-  }, [attempt]);
+  }, [attempt, lang]);
 
   useEffect(() => {
     const mq = matchMedia("(prefers-reduced-motion: reduce)"), set = () => setReduced(mq.matches);
@@ -164,10 +168,10 @@ export default function Overworld() {
   const state = (r: RoomId) => restoration(story, r);
   return (
     <div className={`world ${expanded ? "world-expanded" : ""}`}>
-      <nav aria-label="Locais do mapa" className="sr-only">
+      <nav aria-label={t("Locais do mapa")} className="sr-only">
         <ul>
           {ROOM_IDS.flatMap((r) => ROOMS[r].locations.map((l) => (
-            <li key={l.id}><button type="button" disabled={!ready} onClick={(e) => openPlace(l.id, e.currentTarget)}>Ir para: {l.name} ({ROOMS[r].name})</button></li>
+            <li key={l.id}><button type="button" disabled={!ready} onClick={(e) => openPlace(l.id, e.currentTarget)}>{t("Ir para: {place} ({room})", { place: place(l.name), room: place(ROOMS[r].name) })}</button></li>
           )))}
         </ul>
       </nav>
@@ -178,7 +182,7 @@ export default function Overworld() {
             ref={canvas}
             tabIndex={0}
             role="application"
-            aria-label={`Mapa jogável: ${ROOMS[room].name}. Setas ou WASD andam, Espaço interage e X brande a espada.`}
+            aria-label={t("Mapa jogável: {room}. Setas ou WASD andam, Espaço interage e X brande a espada.", { room: place(ROOMS[room].name) })}
             aria-describedby="overworld-help"
             onKeyDown={onKeyDown}
             onKeyUp={onKeyUp}
@@ -192,7 +196,7 @@ export default function Overworld() {
                 <button
                   key={l.id}
                   type="button"
-                  aria-label={`Abrir ${l.name}`}
+                  aria-label={t("Abrir {place}", { place: place(l.name) })}
                   onClick={(e) => openPlace(l.id, e.currentTarget)}
                   onMouseEnter={() => game.current?.highlight(l.id)}
                   onMouseLeave={() => game.current?.highlight(null)}
@@ -201,24 +205,24 @@ export default function Overworld() {
                   className="place-hit absolute cursor-pointer"
                   style={{ left: `${((l.rect.x - 0.25) / MAP_W) * 100}%`, top: `${((l.rect.y - lift - 0.25) / MAP_H) * 100}%`, width: `${((l.rect.w + 0.5) / MAP_W) * 100}%`, height: `${((l.rect.h + lift + 0.5) / MAP_H) * 100}%` }}
                 >
-                  <span className="place-label">{l.name}</span>
+                  <span className="place-label">{place(l.name)}</span>
                 </button>
               );
             })}
           </div>
           {banner && <div key={banner.key} className="room-banner" role="status"><strong>{banner.title}</strong><span>{banner.sub}</span></div>}
-          <button type="button" className="world-expand" aria-pressed={expanded} onClick={() => setExpanded((v) => !v)}>Expandir</button>
-          {!expanded && <button type="button" className="world-play" disabled={!ready} aria-label="Jogar em tela cheia" onClick={play}><span className="pixel-btn">{!ready ? "Carregando…" : opening ? "Abrindo…" : "Jogar"}</span></button>}
+          <button type="button" className="world-expand" aria-pressed={expanded} onClick={() => setExpanded((v) => !v)}>{t("Expandir")}</button>
+          {!expanded && <button type="button" className="world-play" disabled={!ready} aria-label={t("Jogar em tela cheia")} onClick={play}><span className="pixel-btn">{t(!ready ? "Carregando…" : opening ? "Abrindo…" : "Jogar")}</span></button>}
         </div>
       </div>
       {expanded && (
         <div className="game-bar">
-          <p><strong>{ROOMS[room].name}</strong><span>{objective(story)}</span></p>
-          <button type="button" className="hud-btn" onClick={() => setExpanded(false)}>Sair</button>
+          <p><strong>{place(ROOMS[room].name)}</strong><span>{objective(story, lang)}</span></p>
+          <button type="button" className="hud-btn" onClick={() => setExpanded(false)}>{t("Sair")}</button>
         </div>
       )}
 
-      <div className="touch-pad" role="group" aria-label="Controles de toque" onContextMenu={(e) => e.preventDefault()}>
+      <div className="touch-pad" role="group" aria-label={t("Controles de toque")} onContextMenu={(e) => e.preventDefault()}>
         <div
           className="dpad grid grid-cols-3 grid-rows-3 gap-1"
           onPointerDown={onPadDown}
@@ -231,45 +235,45 @@ export default function Overworld() {
             <button
               key={d}
               type="button"
-              aria-label={label}
+              aria-label={t(label)}
               data-held={held === d ? "" : undefined}
               className={`dpad-btn dpad-${d} ${pos}`}
               onClick={(e) => { if (e.detail === 0) { game.current?.hold(d); window.setTimeout(() => { if (padDir.current !== d) game.current?.release(d); }, 60); } }}
             ><span aria-hidden="true" /></button>
           ))}
         </div>
-        <p className="touch-help">Toque no chão para andar até lá, ou use o direcional.</p>
+        <p className="touch-help">{t("Toque no chão para andar até lá, ou use o direcional.")}</p>
         <div className="pad-actions">
-          <button type="button" className="dpad-btn dpad-b" onPointerDown={(e) => { e.preventDefault(); game.current?.strike(); }} onClick={(e) => { if (e.detail === 0) game.current?.strike(); }}>Golpe</button>
-          <button type="button" className="dpad-btn dpad-a" onPointerUp={onReadPointer} onClick={(e) => read(e.currentTarget)}>Ler</button>
+          <button type="button" className="dpad-btn dpad-b" onPointerDown={(e) => { e.preventDefault(); game.current?.strike(); }} onClick={(e) => { if (e.detail === 0) game.current?.strike(); }}>{t("Golpe")}</button>
+          <button type="button" className="dpad-btn dpad-a" onPointerUp={onReadPointer} onClick={(e) => read(e.currentTarget)}>{t("Ler")}</button>
         </div>
       </div>
 
       {!ready && <div role="status" className="text-center p-2">
-        {failed ? <button className="mural-btn" onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>Tentar carregar o jogo novamente</button> : "Carregando o jogo…"}
+        {failed ? <button className="mural-btn" onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>{t("Tentar carregar o jogo novamente")}</button> : t("Carregando o jogo…")}
       </div>}
       <div className="world-foot">
-        <p className="quest-tracker" aria-live="polite"><span className="quest-label">Missão</span> <span>{objective(story)}</span></p>
-        <nav aria-label="Salas da jornada" className="room-map">
+        <p className="quest-tracker" aria-live="polite"><span className="quest-label">{t("Missão")}</span> <span>{objective(story, lang)}</span></p>
+        <nav aria-label={t("Salas da jornada")} className="room-map">
           <ol>
             {ROOM_IDS.map((r) => (
               <li key={r}>
                 <button type="button" disabled={!ready} aria-current={r === room ? "location" : undefined} data-visited={story.visited.includes(r) ? "" : undefined} data-restored={state(r)} onClick={() => jump(r)}>
                   <span className="room-num" aria-hidden="true">{r}</span>
-                  <span className="room-name">{ROOMS[r].name}<span className="sr-only">{state(r) === 2 ? ", restaurada" : state(r) === 1 ? ", em recuperação" : ""}</span></span>
+                  <span className="room-name">{place(ROOMS[r].name)}<span className="sr-only">{state(r) === 2 ? t(", restaurada") : state(r) === 1 ? t(", em recuperação") : ""}</span></span>
                 </button>
               </li>
             ))}
           </ol>
         </nav>
-        <ul id="overworld-help" className="controls" aria-label="Controles do mapa">
-          <li><kbd>WASD</kbd> ou <kbd aria-label="setas">↑↓←→</kbd> andar</li>
-          <li><kbd>Espaço</kbd> interagir</li>
-          <li><kbd>X</kbd> espada</li>
+        <ul id="overworld-help" className="controls" aria-label={t("Controles do mapa")}>
+          <li><kbd>WASD</kbd> {t("ou")} <kbd aria-label={t("setas")}>↑↓←→</kbd> {t("andar")}</li>
+          <li><kbd>{t("Espaço")}</kbd> {t("interagir")}</li>
+          <li><kbd>X</kbd> {t("espada")}</li>
         </ul>
-        {secret && <p role="status" className="secret-toast"><strong>Segredo encontrado: 5 centelhas!</strong> Toda a arte deste mundo foi escrita em código, pixel a pixel. Sua espada agora brilha em ouro.</p>}
+        {secret && <p role="status" className="secret-toast"><strong>{t("Segredo encontrado: 5 centelhas!")}</strong> {t("Toda a arte deste mundo foi escrita em código, pixel a pixel. Sua espada agora brilha em ouro.")}</p>}
       </div>
-      <WorldDialog dialogKey={open} entry={open ? storyEntry(open, story) : null} reduced={reduced} onClose={close} onAction={onAction} />
+      <WorldDialog lang={lang} dialogKey={open} entry={open ? storyEntry(open, story, lang) : null} reduced={reduced} onClose={close} onAction={onAction} />
     </div>
   );
 }

@@ -1,0 +1,13 @@
+---
+import { HTML_LANG, LANGS, LANG_NAME, basePath, langOf, path, translator } from "../i18n";
+/** The same page in the other languages. Plain links: they work without JavaScript and can be shared. */
+const lang = langOf(Astro.url);
+const here = basePath(Astro.url.pathname);
+---
+<nav aria-label={translator(lang)("Idioma")} class="hud-switch">
+  {LANGS.map((l) => <a class="hud-switch-opt" href={path(l, here)} hreflang={HTML_LANG[l]} lang={HTML_LANG[l]} aria-label={LANG_NAME[l]} aria-current={l === lang ? "true" : undefined} data-lang-link>{l.toUpperCase()}</a>)}
+</nav>
+<script>
+  // Keep the reader in the same section when the language changes.
+  document.querySelectorAll<HTMLAnchorElement>("a[data-lang-link]").forEach((a) => a.addEventListener("click", () => { a.hash = window.location.hash; }));
+</script>

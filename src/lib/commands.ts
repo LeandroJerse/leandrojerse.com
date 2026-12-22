@@ -1,3 +1,4 @@
+import { path, translator, type Lang, type Message } from "../i18n";
 import type { Theme } from "./theme";
 
 export interface CommandCtx {
@@ -28,9 +29,10 @@ export interface Command {
 
 const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
-export function buildCommands(env: CommandEnv = ALL_AVAILABLE): Command[] {
-  const go = (id: string, label: string, href: string, group: Command["group"] = "Navegar"): Command =>
-    ({ id, label, group, target: href.replace(/^\/#?/, ""), run: (c) => c.navigate(href) });
+export function buildCommands(env: CommandEnv = ALL_AVAILABLE, lang: Lang = "pt"): Command[] {
+  const t = translator(lang);
+  const go = (id: string, label: Message, href: string, group: Command["group"] = "Navegar"): Command =>
+    ({ id, label: t(label), group, target: href.replace(/^\/#?/, ""), run: (c) => c.navigate(path(lang, href)) });
   const cmds: Command[] = [
     go("go-sobre", "Ir para Sobre", "/#sobre"),
     go("go-leituras", "Ir para Evidências", "/#evidencias"),
@@ -46,11 +48,11 @@ export function buildCommands(env: CommandEnv = ALL_AVAILABLE): Command[] {
     go("proj-gaiapus", "Projeto: Gaiapus (NASA Space Apps 2026)", "/#projeto-gaiapus", "Projetos"),
     go("proj-harness", "Projeto: Sports Nutrition Agent Harness", "/#projeto-nutrition-harness", "Projetos"),
     go("proj-stylai", "Projeto: StylAI", "/#projeto-stylai", "Projetos"),
-    { id: "copy-email", label: "Copiar e-mail", group: "Ações", keywords: "contato email", run: (c) => c.copyEmail() },
-    { id: "download-cv", label: "Baixar currículo (PDF)", group: "Ações", keywords: "cv resume", run: (c) => c.download("/media/curriculo-leandro-marques.pdf") },
-    { id: "open-terminal", target: "@terminal", label: "Abrir terminal leandro.py", group: "Ações", keywords: "shell console", run: (c) => c.openTerminal() },
-    { id: "theme-day", label: "Tema Campo Diurno", group: "Ações", run: (c) => c.setTheme("day") },
-    { id: "theme-night", label: "Tema Dungeon Noturna", group: "Ações", run: (c) => c.setTheme("night") },
+    { id: "copy-email", label: t("Copiar e-mail"), group: "Ações", keywords: "contato contact contacto email e-mail correo", run: (c) => c.copyEmail() },
+    { id: "download-cv", label: t("Baixar currículo (PDF)"), group: "Ações", keywords: "cv resume curriculum curriculo", run: (c) => c.download(path(lang, "/media/curriculo-leandro-marques.pdf")) },
+    { id: "open-terminal", target: "@terminal", label: t("Abrir terminal leandro.py"), group: "Ações", keywords: "shell console", run: (c) => c.openTerminal() },
+    { id: "theme-day", label: t("Tema Campo Diurno"), group: "Ações", run: (c) => c.setTheme("day") },
+    { id: "theme-night", label: t("Tema Dungeon Noturna"), group: "Ações", run: (c) => c.setTheme("night") },
   ];
   return cmds.filter((c) => !c.target || (c.target === "@terminal" ? env.hasTerminal : env.hasTarget(c.target)));
 }

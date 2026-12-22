@@ -3,10 +3,13 @@ import MiniTerminal from "./MiniTerminal";
 import Chapter from "./Chapter.astro";
 import ProjectCard from "./ProjectCard.astro";
 import { lab } from "../data/projects";
+import { langOf, translator } from "../i18n";
+const lang = langOf(Astro.url);
+const t = translator(lang);
 ---
-<Chapter id="lab" numeral="Apêndice" title="A Oficina de Experimentos">
+<Chapter id="lab" numeral={t("Apêndice")} title={t("A Oficina de Experimentos")}>
   <div class="workshop">
-    <div class="workshop-terminal"><MiniTerminal client:visible /></div>
+    <div class="workshop-terminal"><MiniTerminal client:visible lang={lang} /></div>
     <div>{lab.map((p) => <ProjectCard project={p} compact />)}</div>
   </div>
 </Chapter>

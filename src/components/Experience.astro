@@ -1,27 +1,20 @@
 ---
 import { profile } from "../data/profile";
 import { projects } from "../data/projects";
-const stylai = projects.find((p) => p.slug === "stylai")!;
-const work = [
-  "Reduzi o custo mensal de um agente de cerca de US$ 9.000 para US$ 900 (jul–ago/2026), otimizando a janela de contexto e os fallbacks.",
-  "Desenvolvi agentes de cobrança e de diagnóstico operacional e conduzo a migração de n8n para Python, Agno e FastAPI.",
-  "OCR multimodal, transcrição de áudio e guardrails determinísticos; LiteLLM e Langfuse para rastrear execução, tokens e custo.",
-  "RAG com chunking semântico, embeddings e busca vetorial; ferramentas MCP de pagamento com controle de concorrência e testes.",
-  "Avaliação de prompts com golden sets, LLM-as-a-judge e checks determinísticos.",
-];
-const main = [
-  { title: "AI Engineer", where: "Finza · equipe de IA e Automações (Finza e Blips)", period: "ago/2026 – hoje", active: true, goals: work },
-  { title: "AI Engineer Intern", where: "Finza · equipe de IA e Automações", period: "ago/2025 – ago/2026", active: false, goals: [] },
-  { title: "Bacharelado em Ciência da Computação", where: "Universidade Federal de Uberlândia", period: "2023 – dez/2026", active: true, goals: [] },
-  { title: "Computação Gráfica", where: "IFTM", period: "", active: false, goals: [] },
-];
+import { languages, positions } from "../data/experience";
+import { langOf, localize, path, translator } from "../i18n";
+import { content } from "../i18n/content";
+const lang = langOf(Astro.url);
+const t = translator(lang);
+const stylai = localize(content, lang, projects.find((p) => p.slug === "stylai")!);
+const main = localize(content, lang, positions);
 ---
 <div id="experiencia" class="chronicle" role="region" aria-labelledby="exp-title">
-  <h3 id="exp-title" class="section-title">Experiência e formação</h3>
+  <h3 id="exp-title" class="section-title">{t("Experiência e formação")}</h3>
   <ol>
     {main.map((q) => (
       <li class:list={["quest", { "quest-active": q.active }]}>
-        <p class="quest-when">{q.period || "Formação adicional"}{q.active && <span>Em andamento</span>}</p>
+        <p class="quest-when">{q.period || t("Formação adicional")}{q.active && <span>{t("Em andamento")}</span>}</p>
         <div>
           <h4>{q.title}</h4>
           <p class="quest-where">{q.where}</p>
@@ -32,21 +25,21 @@ const main = [
     <li class="quest">
       <p class="quest-when">{stylai.period}</p>
       <div>
-        <h4><a class="inv-link" href={`/projetos/${stylai.slug}`}>{stylai.title}</a></h4>
+        <h4><a class="inv-link" href={path(lang, `/projetos/${stylai.slug}`)}>{stylai.title}</a></h4>
         <p class="quest-where">{stylai.role}. {stylai.summary}</p>
       </div>
     </li>
     <li class="quest">
       <p class="quest-when">Biochallenge 2025</p>
       <div>
-        <h4>Líder de duas equipes LAMAU</h4>
-        <p class="quest-where">4º e 9º lugar na fase Sudeste.</p>
+        <h4>{t("Líder de duas equipes LAMAU")}</h4>
+        <p class="quest-where">{t("4º e 9º lugar na fase Sudeste.")}</p>
       </div>
     </li>
     <li class="quest">
-      <p class="quest-when">Idiomas</p>
-      <p>Espanhol avançado em conversação · Inglês básico (A2) · Italiano, noções básicas</p>
+      <p class="quest-when">{t("Idiomas")}</p>
+      <p>{localize(content, lang, languages).join(" · ")}</p>
     </li>
   </ol>
-  <p class="mt-6"><a class="mural-btn" href={profile.links.cv} download>Baixar currículo em PDF</a></p>
+  <p class="mt-6"><a class="mural-btn" href={path(lang, profile.links.cv)} download>{t("Baixar currículo em PDF")}</a></p>
 </div>

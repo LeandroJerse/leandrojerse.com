@@ -1,22 +1,27 @@
 ---
 import Overworld from "./Overworld";
+import LangSwitch from "./LangSwitch.astro";
 import { profile } from "../data/profile";
+import { langOf, path, translator } from "../i18n";
+const lang = langOf(Astro.url);
+const t = translator(lang);
 ---
 <section id="sobre" aria-labelledby="hero-title" class="opening scroll-mt-20">
   <div class="opening-intro">
+    <div class="opening-lang sm:hidden"><LangSwitch /></div>
     <h1 id="hero-title" class="opening-title">The Legend of Leandro</h1>
-    <p class="opening-name"><strong>{profile.shortName}</strong> <span>Engenheiro de IA</span></p>
-    <p class="opening-lead">Construo agentes de IA que rodam em produção, com custo e qualidade medidos, e pesquiso visão computacional na UFU.</p>
+    <p class="opening-name"><strong>{profile.shortName}</strong> <span>{t("Engenheiro de IA")}</span></p>
+    <p class="opening-lead">{t("Construo agentes de IA que rodam em produção, com custo e qualidade medidos, e pesquiso visão computacional na UFU.")}</p>
     <dl class="opening-facts">
-      <div><dt>custo mensal</dt><dd>−90%</dd></div>
-      <div><dt>atendimentos</dt><dd>762</dd></div>
-      <div><dt>sistemas avaliados</dt><dd>9</dd></div>
+      <div><dt>{t("custo mensal")}</dt><dd>−90%</dd></div>
+      <div><dt>{t("atendimentos")}</dt><dd>762</dd></div>
+      <div><dt>{t("sistemas avaliados")}</dt><dd>9</dd></div>
     </dl>
     <div class="opening-actions">
-      <a class="mural-btn" href={profile.links.cv} download>Baixar currículo</a>
-      <a class="mural-btn mural-btn-quiet" href="#projetos">Ver projetos</a>
+      <a class="mural-btn" href={path(lang, profile.links.cv)} download>{t("Baixar currículo")}</a>
+      <a class="mural-btn mural-btn-quiet" href="#projetos">{t("Ver projetos")}</a>
     </div>
-    <p class="opening-play">Este mundo é jogável. Restaure as cinco salas ou apenas role a página.</p>
+    <p class="opening-play">{t("Este mundo é jogável. Restaure as cinco salas ou apenas role a página.")}</p>
   </div>
-  <Overworld client:load />
+  <Overworld client:load lang={lang} />
 </section>

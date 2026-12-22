@@ -19,6 +19,8 @@ import { createRoom, type Deed, type RoomRenderer } from "./render/room";
 import { SPECS } from "./render/specs";
 import { playBlip, playCut, playFanfare, playGem, playHit, playHurt, playSlash, playStep } from "../sound";
 import { emit } from "../bus";
+import { pick, type Lang } from "../../i18n";
+import { worldText } from "../../i18n/world";
 
 const MONSTER_MS = 650;
 const MONSTER_SLIDE_MS = 240;
@@ -41,7 +43,7 @@ export interface Host {
 }
 
 /** The whole playable world, free of React: state, rules, one clock and one render loop. */
-export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host) {
+export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host, lang: Lang = "pt") {
   const out = cv.getContext("2d")!;
   const make = (w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] => { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d")!; x.imageSmoothingEnabled = false; return [c, x]; };
   const [frame, fctx] = make(ROOM_W, ROOM_H);
@@ -88,7 +90,7 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host) {
   };
   const creatureAt = (x: number, y: number) => here().find((m) => m.alive && m.x === x && m.y === y);
   const changing = (now: number) => transition !== null && now - transition.at < TRANSITION_MS;
-  const say = (title: string, sub: string) => host.banner({ title, sub, key: performance.now() });
+  const say = (title: string, sub: string) => host.banner({ title: pick(worldText, lang, title), sub: pick(worldText, lang, sub), key: performance.now() });
 
   function commit(next: Story) { const shut = !gateOpen(); story = next; saveStory(next); setOpenGates(gatesOpen(next)); if (shut && gateOpen()) gateAt = performance.now(); host.story(next); }
   /** The room's painting, fetched on first need. */
@@ -117,7 +119,7 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host) {
     tell({ type: "enter", room: to });
     transition = reduced() ? null : { side, at: now };
     playBlip();
-    say(ROOMS[to].name, objective(story));
+    say(ROOMS[to].name, objective(story, lang));
   }
 
   function hurt(push: Dir) {
@@ -233,7 +235,7 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host) {
     setActiveRoom(1);
     place(ROOMS[1].spawn);
     host.secret(false); emit("sparks", 0); emit("life", life.halves);
-    say(ROOMS[1].name, objective(story));
+    say(ROOMS[1].name, objective(story, lang));
   }
 
   /* ---------- clock ---------- */

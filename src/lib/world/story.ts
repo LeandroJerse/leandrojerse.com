@@ -1,3 +1,5 @@
+import { pick, type Lang, type Vars } from "../../i18n";
+import { worldText } from "../../i18n/world";
 import { ROOMS, ROOM_IDS, type RoomId } from "./map";
 
 /**
@@ -86,20 +88,21 @@ export function gatesOpen(s: Story): RoomId[] {
 }
 
 /** The mission line for the room the hero is in. When the way is already open, the deed is offered, never demanded. */
-export function objective(s: Story): string {
+export function objective(s: Story, lang: Lang = "pt"): string {
+  const t = (source: keyof typeof worldText, vars?: Vars) => pick(worldText, lang, source, vars);
   const open = gatesOpen(s).includes(s.room);
   switch (s.room) {
-    case 1: return s.chestOpen ? "A Clareira floresceu. Visite o mundo que você restaurou."
-      : s.discovered ? "A trilha despertou: siga para o leste até o Bosque do Ruído."
-      : "Toque a árvore ancestral para despertar a Clareira, ou siga a trilha para o leste.";
-    case 2: return solved(s, 2) ? "O Bosque está em paz: siga para o leste até a Forja em Chamas."
-      : `${open ? "A passagem já está aberta. Para curar o Bosque, desfaça" : "Desfaça"} as Alucinações (${s.slain.length}/${SLIMES_TO_CLEAR})${open ? "." : " para abrir a passagem."}`;
-    case 3: return s.forgeLit ? "As chamas se acalmaram: o portal norte leva ao Templo da Visão."
-      : open ? "O portal norte já está aberto. Para estabilizar a Forja, acione o altar." : "Acione o Altar da Forja para acalmar as chamas.";
-    case 4: return isExplorer(s) ? "Os dois altares brilham: suba ao Cume do Futuro."
-      : solved(s, 4) ? "A escadaria abriu: suba ao Cume do Futuro. Ou desperte o outro altar."
-      : open ? "A escadaria já está aberta. Para iluminar o Templo, desperte um dos altares." : "Ative o Altar da Visão ou o Altar das Estrelas para destrancar a escadaria.";
-    case 5: return s.chestOpen ? "Crônica concluída! Volte à Clareira e veja o que mudou." : "Abra o Baú Dourado no topo do Cume.";
+    case 1: return s.chestOpen ? t("A Clareira floresceu. Visite o mundo que você restaurou.")
+      : s.discovered ? t("A trilha despertou: siga para o leste até o Bosque do Ruído.")
+      : t("Toque a árvore ancestral para despertar a Clareira, ou siga a trilha para o leste.");
+    case 2: return solved(s, 2) ? t("O Bosque está em paz: siga para o leste até a Forja em Chamas.")
+      : t(open ? "A passagem já está aberta. Para curar o Bosque, desfaça as Alucinações ({n}/{total})." : "Desfaça as Alucinações ({n}/{total}) para abrir a passagem.", { n: s.slain.length, total: SLIMES_TO_CLEAR });
+    case 3: return s.forgeLit ? t("As chamas se acalmaram: o portal norte leva ao Templo da Visão.")
+      : open ? t("O portal norte já está aberto. Para estabilizar a Forja, acione o altar.") : t("Acione o Altar da Forja para acalmar as chamas.");
+    case 4: return isExplorer(s) ? t("Os dois altares brilham: suba ao Cume do Futuro.")
+      : solved(s, 4) ? t("A escadaria abriu: suba ao Cume do Futuro. Ou desperte o outro altar.")
+      : open ? t("A escadaria já está aberta. Para iluminar o Templo, desperte um dos altares.") : t("Ative o Altar da Visão ou o Altar das Estrelas para destrancar a escadaria.");
+    case 5: return s.chestOpen ? t("Crônica concluída! Volte à Clareira e veja o que mudou.") : t("Abra o Baú Dourado no topo do Cume.");
   }
 }
 

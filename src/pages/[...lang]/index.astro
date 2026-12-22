@@ -1,0 +1,138 @@
+---
+import Base from "../../layouts/Base.astro";
+import Header from "../../components/Header.astro";
+import Hero from "../../components/Hero.astro";
+import Chapter from "../../components/Chapter.astro";
+import Scene from "../../components/Scene.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import PipelineComparator from "../../components/PipelineComparator";
+import StackInventory from "../../components/StackInventory";
+import { stackInventory } from "../../data/stack";
+import { projects } from "../../data/projects";
+import CommandPalette from "../../components/CommandPalette";
+import GuardrailPlayground from "../../components/GuardrailPlayground";
+import Lab from "../../components/Lab.astro";
+import Showcase from "../../components/Showcase";
+import Experience from "../../components/Experience.astro";
+import Contact from "../../components/Contact";
+import { costDrop, readings } from "../../data/readings";
+import { profile } from "../../data/profile";
+import { langOf, langParams, localize, path, translator } from "../../i18n";
+import { content } from "../../i18n/content";
+
+export const getStaticPaths = () => langParams.map(({ param }) => ({ params: { lang: param } }));
+const lang = langOf(Astro.url);
+const t = translator(lang);
+
+const bySlug = (s: string) => projects.find((p) => p.slug === s)!;
+const localReadings = localize(content, lang, readings);
+const drop = localize(content, lang, costDrop);
+const reading = (id: string) => localReadings.find((r) => r.id === id)!;
+const cost = reading("cost"), volume = reading("volume");
+const contents = [
+  { href: "#projetos", num: "I", title: t("A Forja dos Agentes"), note: t("Projetos com IA") },
+  { href: "#escudo", num: "II", title: t("O Escudo de Validação"), note: t("Teste um guardrail") },
+  { href: "#evidencias", num: "III", title: t("O Templo da Visão"), note: t("TCC e hackathons") },
+  { href: "#inventario", num: "IV", title: t("O Inventário e as Crônicas"), note: t("Stack e experiência") },
+];
+---
+<Base title={t("Leandro Jersé — AI Engineer")} description={t("Agentes de IA em produção com custo e qualidade medidos, visão computacional e IoT.")}>
+  <Header />
+  <main id="conteudo">
+    <Hero />
+    <div class="tapestry">
+      <section id="prologo" aria-labelledby="prologo-title" class="prologue">
+        <div>
+          <h2 id="prologo-title">{t("Olá, viajante")}</h2>
+          <p class="prologue-lead">{t("Sou {name}, AI Engineer na Finza. Faço agentes LLM, RAG e integrações para cobrança e pagamentos, com custo, tokens e qualidade medidos.", { name: profile.name })}</p>
+          <p class="mt-3 max-w-[56ch]">{t("Também pesquiso visão computacional na UFU. Esta é a lenda até aqui, contada em capítulos.")}</p>
+        </div>
+        <nav aria-label={t("Capítulos")}>
+          <ol class="contents">
+            {contents.map((c) => <li><a href={c.href}><span class="contents-num" aria-hidden="true">{c.num}</span><span><strong>{c.title}</strong><span>{c.note}</span></span></a></li>)}
+          </ol>
+        </nav>
+      </section>
+
+      <Chapter id="projetos" numeral={t("Capítulo I")} title={t("A Forja dos Agentes")} scene="forge" focus="30% 50%">
+        <div class="lead-case">
+          <ProjectCard project={bySlug("agente-cobranca")} class="entry-lead" />
+          <figure class="cost" aria-labelledby="cost-title">
+            <figcaption id="cost-title"><strong>{cost.value}</strong> {cost.label}</figcaption>
+            <dl>
+              {drop.map((c) => (
+                <div class="cost-row">
+                  <dt>{c.when}</dt>
+                  <dd><span class="cost-bar" style={`width:${(c.usd / drop[0].usd) * 100}%`} aria-hidden="true" /><span>{c.label}</span></dd>
+                </div>
+              ))}
+            </dl>
+            <p class="cost-note">{t("Medido em produção, {window}.", { window: cost.window })} {cost.detail.architecture}</p>
+            <p class="cost-volume"><strong>{volume.value}</strong> <span>{t("{label} em {window}. O número mede volume, não conversão.", { label: volume.label, window: volume.window })}</span></p>
+          </figure>
+        </div>
+        <div class="entry-pair">
+          <ProjectCard project={bySlug("nutrition-harness")} />
+          <ProjectCard project={bySlug("stylai")} />
+        </div>
+      </Chapter>
+
+      <Chapter id="escudo" numeral={t("Capítulo II")} title={t("O Escudo de Validação")} scene="forest" focus="22% 50%">
+        <GuardrailPlayground client:load lang={lang} />
+      </Chapter>
+
+      <Chapter id="evidencias" numeral={t("Capítulo III")} title={t("O Templo da Visão e as Conquistas")} scene="temple" focus="50% 40%">
+        <ProjectCard project={bySlug("tcc-visem")} class="entry-lead">
+          <div class="mt-6 mb-5"><PipelineComparator client:visible lang={lang} /></div>
+        </ProjectCard>
+        <div class="entry-pair">
+          <ProjectCard project={bySlug("gaiapus")} />
+          <div class="entry">
+            <h3 class="entry-title">{t("Conquistas")}</h3>
+            <dl class="honours">
+              {["nasa", "bio"].map(reading).map((r) => <div><dt>{r.value}</dt><dd><strong>{r.label}, {r.window}.</strong> {r.detail.evidence}</dd></div>)}
+            </dl>
+          </div>
+        </div>
+      </Chapter>
+
+      <Chapter id="inventario" numeral={t("Capítulo IV")} title={t("O Inventário e as Crônicas")} scene="clearing" focus="40% 60%">
+        <StackInventory client:visible lang={lang} items={stackInventory(localize(content, lang, projects))} />
+        <Experience />
+      </Chapter>
+
+      <Lab />
+
+      <Chapter id="vitrine" numeral={t("Interlúdio")} title={t("A Galeria")}>
+        <Showcase client:visible lang={lang} />
+      </Chapter>
+    </div>
+
+    <section id="contato" aria-labelledby="contato-title" class="finale">
+      <Scene room="summit" focus="42% 55%" />
+      <div class="finale-card">
+        <h2 id="contato-title">{t("Tem uma vaga ou projeto em mente?")}</h2>
+        <p>{t("Estou aberto a conversas sobre agentes em produção, RAG, avaliação de LLMs e pesquisa aplicada.")}</p>
+        <Contact client:visible lang={lang} email={profile.email} linkedin={profile.links.linkedin} github={profile.links.github} cv={path(lang, profile.links.cv)} />
+      </div>
+    </section>
+  </main>
+  <footer class="hud-footer">
+    <div class="mx-auto max-w-[1280px] px-4 py-6 text-[13px] md:px-6">
+      <p>© 2026 {profile.name}. {t("Feito com Astro, React e Tailwind.")} <a class="underline" href={path(lang, "/llms.txt")}>llms.txt</a> · <a class="underline" href={path(lang, "/arquivo")}>{t("Arquivo")}</a></p>
+    </div>
+  </footer>
+  <CommandPalette client:load lang={lang} />
+</Base>
+<script>
+  import { on } from "../../lib/bus";
+  import { langOf, path } from "../../i18n";
+  const lang = langOf(window.location.pathname);
+  on("open-project", (slug) => {
+    const el = document.getElementById(`projeto-${slug}`);
+    if (!el) { window.location.assign(path(lang, `/projetos/${slug}`)); return; }
+    el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    el.classList.add("flash");
+    window.setTimeout(() => el.classList.remove("flash"), 1400);
+  });
+</script>

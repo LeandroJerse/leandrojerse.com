@@ -1,0 +1,46 @@
+---
+import Base from "../../../layouts/Base.astro";
+import Header from "../../../components/Header.astro";
+import Scene from "../../../components/Scene.astro";
+import CommandPalette from "../../../components/CommandPalette";
+import { projects, type Project } from "../../../data/projects";
+import { langOf, langParams, localize, path, translator } from "../../../i18n";
+import { content } from "../../../i18n/content";
+
+export function getStaticPaths() {
+  return langParams.flatMap(({ param }) => projects.map((p) => ({ params: { lang: param, slug: p.slug }, props: { p } })));
+}
+interface Props { p: Project }
+const lang = langOf(Astro.url);
+const t = translator(lang);
+const p = localize(content, lang, Astro.props.p);
+/** The room of the game that tells the same part of the story. */
+const ROOM = { "Em produção": "forge", "Open source": "forge", Produto: "summit", Cliente: "clearing", Estudo: "clearing", "Pesquisa / TCC": "temple", Hackathon: "temple", Premiado: "temple", "Hardware / IoT": "forge" } as const;
+const next = localize(content, lang, projects[(projects.findIndex((x) => x.slug === p.slug) + 1) % projects.length]!);
+---
+<Base title={`${p.title} — Leandro Jersé`} description={p.summary}>
+  <Header />
+  <main id="conteudo" class="case">
+    <Scene room={ROOM[p.badge]} class="case-scene" />
+    <div class="case-head">
+      <p class="entry-meta"><a href={path(lang, `/#projeto-${p.slug}`)} class="inv-link">{t("Todos os projetos")}</a><span class="badge">{t(p.badge)}</span></p>
+      <h1>{p.title}</h1>
+      <p class="case-summary">{p.summary}</p>
+    </div>
+    <div class="case-body">
+      <dl class="case-facts">
+        <div><dt>{t("Período")}</dt><dd>{p.period}</dd></div>
+        <div><dt>{t("Papel")}</dt><dd>{p.role}</dd></div>
+        <div><dt>{t("Tecnologias")}</dt><dd>{p.stack.join(", ")}</dd></div>
+        {p.links.length > 0 && <div><dt>{t("Links")}</dt><dd><ul>{p.links.map((l) => <li><a class="inv-link" href={l.href} rel="noopener" target="_blank">{l.label}</a></li>)}</ul></dd></div>}
+      </dl>
+      <div class="case-story">
+        <section><h2>{t("Problema")}</h2><p>{p.problem}</p></section>
+        <section><h2>{t("Arquitetura")}</h2><p>{p.architecture}</p></section>
+        <section><h2>{t("Evidência")}</h2><ul class="goals">{p.evidence.map((e) => <li>{e}</li>)}</ul></section>
+      </div>
+    </div>
+    <a class="case-next" href={path(lang, `/projetos/${next.slug}`)}><span>{t("Próximo projeto")}</span><strong>{next.title}</strong></a>
+  </main>
+  <CommandPalette client:load lang={lang} />
+</Base>

@@ -1,17 +1,23 @@
 ---
 import type { Project } from "../data/projects";
+import { langOf, localize, path, translator } from "../i18n";
+import { content } from "../i18n/content";
 /** A project as an entry of the chronicle: a rule, the facts, the story in one sentence, the way in. */
 interface Props { project: Project; compact?: boolean; class?: string }
-const { project: p, compact = false, class: cls } = Astro.props;
+const { project, compact = false, class: cls } = Astro.props;
+const lang = langOf(Astro.url);
+const t = translator(lang);
+const p = localize(content, lang, project);
+const href = path(lang, `/projetos/${p.slug}`);
 ---
 <article id={`projeto-${p.slug}`} class:list={["entry", { "entry-compact": compact }, cls]}>
-  <p class="entry-meta"><span class="badge">{p.badge}</span><span>{p.period}</span></p>
-  <h3 class="entry-title"><a href={`/projetos/${p.slug}`}>{p.title}</a></h3>
+  <p class="entry-meta"><span class="badge">{t(p.badge)}</span><span>{p.period}</span></p>
+  <h3 class="entry-title"><a href={href}>{p.title}</a></h3>
   <p class="entry-text">{p.summary}</p>
   <slot />
-  {!compact && <p class="entry-stack"><span class="sr-only">Tecnologias: </span>{p.stack.join(" · ")}</p>}
+  {!compact && <p class="entry-stack"><span class="sr-only">{t("Tecnologias:")} </span>{p.stack.join(" · ")}</p>}
   <p class="entry-links">
-    <a class="case-link" href={`/projetos/${p.slug}`} aria-label={`Ler o case: ${p.title}`}>Ler o case</a>
+    <a class="case-link" href={href} aria-label={t("Ler o case: {title}", { title: p.title })}>{t("Ler o case")}</a>
     {p.links.slice(0, 2).map((l) => <a class="case-link case-link-quiet" href={l.href} target="_blank" rel="noopener">{l.label}</a>)}
   </p>
 </article>
