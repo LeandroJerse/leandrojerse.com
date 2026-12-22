@@ -36,7 +36,7 @@ describe("the request", () => {
     const say = (o: unknown) => ({ choices: [{ message: { content: JSON.stringify(o) } }], usage: { prompt_tokens: 10, completion_tokens: 5 } });
     expect(await answer(asked, "t", fake(say({ text: "Olá!", sources: [] })))).toEqual({ ok: true, reply: { text: "Olá!", sources: [] }, tokens: { input: 10, output: 5 } });
     expect(await answer(asked, "t", fake(say({ text: "Tenho 40 anos.", sources: [] })))).toEqual({ ok: false, reason: "rejected" });
-    expect(await answer(asked, "t", fake({ error: 1 }, 402))).toEqual({ ok: false, reason: "gateway", status: 402 });
+    expect(await answer(asked, "t", fake({ error: { type: "insufficient_funds", message: "secret" } }, 402))).toEqual({ ok: false, reason: "gateway", status: 402, type: "insufficient_funds" });
   });
 });
 
