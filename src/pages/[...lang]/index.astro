@@ -5,6 +5,7 @@ import Hero from "../../components/Hero.astro";
 import Chapter from "../../components/Chapter.astro";
 import Scene from "../../components/Scene.astro";
 import ProjectCard from "../../components/ProjectCard.astro";
+import ProjectFoot from "../../components/ProjectFoot.astro";
 import PipelineComparator from "../../components/PipelineComparator";
 import StackInventory from "../../components/StackInventory";
 import { stackInventory } from "../../data/stack";
@@ -37,7 +38,7 @@ const contents = [
   { href: "#inventario", num: "IV", title: t("O Inventário e as Crônicas"), note: t("Stack e experiência") },
 ];
 ---
-<Base title={t("Leandro Jersé — AI Engineer")} description={t("Agentes de IA em produção com custo e qualidade medidos, visão computacional e IoT.")} jsonLd={personLd(lang)}>
+<Base title={t("Leandro Jersé — AI Engineer")} description={t("Agentes de IA em produção com custo e qualidade medidos, visão computacional e IoT.")} jsonLd={personLd(lang)} skipTo="prologo">
   <Header />
   <main id="conteudo">
     <Hero />
@@ -48,7 +49,8 @@ const contents = [
           <p class="prologue-lead">{t("Sou {name}, AI Engineer na Finza. Faço agentes LLM, RAG e integrações para cobrança e pagamentos, com custo, tokens e qualidade medidos.", { name: profile.name })}</p>
           <p class="mt-3 max-w-[56ch]">{t("Também pesquiso visão computacional na UFU. Esta é a lenda até aqui, contada em capítulos.")}</p>
         </div>
-        <nav aria-label={t("Capítulos")}>
+        <nav aria-label={t("Capítulos")} class="contents-nav">
+          <p class="contents-label">{t("Nesta crônica")}</p>
           <ol class="contents">
             {contents.map((c) => <li><a href={c.href}><span class="contents-num" aria-hidden="true">{c.num}</span><span><strong>{c.title}</strong><span>{c.note}</span></span></a></li>)}
           </ol>
@@ -57,8 +59,8 @@ const contents = [
 
       <Chapter id="projetos" numeral={t("Capítulo I")} title={t("A Forja dos Agentes")} scene="forge" focus="30% 50%">
         <div class="lead-case">
-          <ProjectCard project={bySlug("agente-cobranca")} class="entry-lead" />
-          <figure class="cost" aria-labelledby="cost-title">
+          <ProjectCard project={bySlug("agente-cobranca")} class="entry-lead" primary />
+          <figure class="cost mural-panel" aria-labelledby="cost-title">
             <figcaption id="cost-title"><strong>{cost.value}</strong> {cost.label}</figcaption>
             <dl>
               {drop.map((c) => (
@@ -83,8 +85,8 @@ const contents = [
       </Chapter>
 
       <Chapter id="evidencias" numeral={t("Capítulo III")} title={t("O Templo da Visão e as Conquistas")} scene="temple" focus="50% 40%">
-        <ProjectCard project={bySlug("tcc-visem")} class="entry-lead">
-          <div class="mt-6 mb-5"><PipelineComparator client:visible lang={lang} /></div>
+        <ProjectCard project={bySlug("tcc-visem")} class="entry-lead" foot={false}>
+          <div class="mt-6"><PipelineComparator client:visible lang={lang}><ProjectFoot project={bySlug("tcc-visem")} /></PipelineComparator></div>
         </ProjectCard>
         <div class="entry-pair">
           <ProjectCard project={bySlug("gaiapus")} />
@@ -115,13 +117,19 @@ const contents = [
         <h2 id="contato-title">{t("Tem uma vaga ou projeto em mente?")}</h2>
         <p>{t("Estou aberto a conversas sobre agentes em produção, RAG, avaliação de LLMs e pesquisa aplicada.")}</p>
         <Contact client:visible lang={lang} email={profile.email} linkedin={profile.links.linkedin} github={profile.links.github} cv={path(lang, profile.links.cv)} />
-        <p class="mt-3"><a class="underline" href={path(lang, "/recrutador")}>{t("Está contratando? Cole a vaga e veja as evidências")}</a></p>
+        <p class="mt-1"><a class="finale-link" href={path(lang, "/recrutador")}>{t("Está contratando? Cole a vaga e veja as evidências")}</a></p>
       </div>
     </section>
   </main>
   <footer class="hud-footer">
-    <div class="mx-auto max-w-[1280px] px-4 py-6 text-[13px] md:px-6">
-      <p>© 2026 {profile.name}. {t("Feito com Astro, React e Tailwind.")} <a class="underline" href={path(lang, "/llms.txt")}>llms.txt</a> · <a class="underline" href={path(lang, "/arquivo")}>{t("Arquivo")}</a> · <a class="underline" href={path(lang, "/arquivista")}>{t("Arquivista")}</a> · <a class="underline" href={path(lang, "/recrutador")}>{t("Para recrutadores")}</a></p>
+    <div class="footer-row">
+      <p>© 2026 {profile.name}. {t("Feito com Astro, React e Tailwind.")}</p>
+      <nav aria-label={t("Rodapé")}>
+        <a href={path(lang, "/llms.txt")}>llms.txt</a>
+        <a href={path(lang, "/arquivo")}>{t("Arquivo")}</a>
+        <a href={path(lang, "/arquivista")}>{t("Arquivista")}</a>
+        <a href={path(lang, "/recrutador")}>{t("Para recrutadores")}</a>
+      </nav>
     </div>
   </footer>
   <CommandPalette client:load lang={lang} />

@@ -258,3 +258,18 @@ Substitui, onde houver conflito, as seções 7 e 10.
 **O códice.** Cada capítulo abre com uma faixa da sala correspondente já restaurada (`src/assets/scenes`, dia e noite; só a do tema atual é baixada) e o título em um estandarte. O conteúdo fica no tecido, separado por fios. Moldura só para o que se opera (duelo, terminal, inventário) e para a leitura de custo, desenhada em escala. O contato encerra no Cume. Medalhões, brasões e chips foram removidos.
 
 **Tipos.** Cinzel em títulos e números, Atkinson no texto (mínimo de 14 px, salvo rótulos do mapa e legendas da primeira dobra), Pixelify nos botões do jogo, Martian Mono só em código e terminal.
+
+## 11. Refino editorial abaixo do jogo (22/12/2026)
+Substitui a tabela da §3 para tudo que vem depois do mapa. O jogo, o HUD e os diálogos não mudam (`--font-game`, Atkinson).
+
+| Voz | Fonte | Onde |
+|---|---|---|
+| Monumento | Cinzel | "Olá, viajante", títulos de capítulo, título do contato, numerais, KPIs, conquistas |
+| Editorial | Fraunces (`SOFT` 45, `WONK` 0) | demais títulos, abertura do prólogo, botões da tapeçaria, veredito |
+| Leitura | Source Sans 3 | texto corrido |
+| Dados | Martian Mono | datas, tecnologias, subgrupos do inventário, código |
+
+- A tapeçaria encosta no contato, sem faixa vazia, e o conteúdo fica longe das bordas de losango.
+- Capítulos sem cena pintada abrem com fio dourado e losango.
+- No inventário, versões da mesma ferramenta são um item só; fora de produção, cada uma tem uma prateleira (`AREAS`, em `src/data/stack.ts`).
+- Fora de uma frase, todo link ou botão abaixo do jogo tem alvo de toque de pelo menos 44 px.

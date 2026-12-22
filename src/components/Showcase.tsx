@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { translator, type Lang } from "../i18n";
 
-/** Video player: never autoplays with sound; explicit "Play with sound" action. */
+/** Video player: never autoplays with sound; the button says it has sound. */
 export default function Showcase({ lang }: { lang: Lang }) {
   const t = translator(lang);
   const v = useRef<HTMLVideoElement>(null);
@@ -32,7 +32,7 @@ export default function Showcase({ lang }: { lang: Lang }) {
         />
         {state === "idle" && (
           <button type="button" onClick={playWithSound} className="pixel-btn absolute bottom-3 left-3">
-            {t("Play with sound")}
+            {t("Reproduzir com som")}
           </button>
         )}
       </div>

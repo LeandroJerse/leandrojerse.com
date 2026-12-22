@@ -1,12 +1,14 @@
 ---
 import pixelWoff2 from "@fontsource-variable/pixelify-sans/files/pixelify-sans-latin-wght-normal.woff2?url";
 import "../styles/global.css";
+import { palette } from "../data/themes";
 import { HTML_LANG, LANGS, basePath, langOf, path, translator } from "../i18n";
 
-interface Props { title: string; description: string; jsonLd?: object }
-const { title, description, jsonLd } = Astro.props;
+interface Props { title: string; description: string; jsonLd?: object; skipTo?: string }
+const { title, description, jsonLd, skipTo = "conteudo" } = Astro.props;
 const lang = langOf(Astro.url);
 const t = translator(lang);
+const barColor = { day: palette.day.bg, night: palette.night.bg };
 const here = basePath(Astro.url.pathname);
 const address = (l: (typeof LANGS)[number]) => new URL(path(l, here), Astro.site).href;
 ---
@@ -24,20 +26,24 @@ const address = (l: (typeof LANGS)[number]) => new URL(path(l, here), Astro.site
     <meta property="og:description" content={description} />
     <meta property="og:url" content={address(lang)} />
     <meta property="og:locale" content={{ pt: "pt_BR", en: "en_US", es: "es_ES" }[lang]} />
+    <meta name="theme-color" content={barColor.day} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href={pixelWoff2} as="font" type="font/woff2" crossorigin />
     <link rel="alternate" type="text/plain" href={path(lang, "/llms.txt")} title={t("Resumo para LLMs")} />
     {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />}
-    <script is:inline>
+    <script is:inline define:vars={{ barColor }}>
       (() => {
         let s = null;
         try { s = localStorage.getItem("theme"); } catch {}
         document.documentElement.dataset.theme = s === "night" ? "night" : "day";
+        const paint = () => document.querySelector('meta[name="theme-color"]')?.setAttribute("content", barColor[document.documentElement.dataset.theme]);
+        paint();
+        addEventListener("themechange", paint);
       })();
     </script>
   </head>
   <body>
-    <a class="skip-link" href="#conteudo">{t("Pular para o conteúdo")}</a>
+    <a class="skip-link" href={`#${skipTo}`}>{t("Pular para o conteúdo")}</a>
     <slot />
   </body>
 </html>

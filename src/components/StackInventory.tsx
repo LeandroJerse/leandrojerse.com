@@ -1,17 +1,25 @@
 import { useState } from "react";
-import type { StackItem } from "../data/stack";
+import type { Area, StackItem } from "../data/stack";
 import { playBlip } from "../lib/sound";
-import { path, translator, type Lang } from "../i18n";
+import { path, translator, type Lang, type Message } from "../i18n";
+
+const SHELVES: readonly (readonly [Area, Message])[] = [["data", "IA, LLMs e dados"], ["backend", "Backend e infraestrutura"], ["web", "Frontend e web"], ["vision", "Visão computacional e IoT"]];
 
 /** Engineering inventory: what runs in production first; selecting a technology shows where it was used. */
 export default function StackInventory({ items, lang }: { items: StackItem[]; lang: Lang }) {
   const t = translator(lang);
   const [sel, setSel] = useState(items[0]?.name ?? "");
   const item = items.find((i) => i.name === sel) ?? items[0];
-  const groups = [
-    { title: t("Em produção"), list: items.filter((i) => i.production) },
-    { title: t("Em projetos, pesquisa e estudos"), list: items.filter((i) => !i.production) },
-  ];
+  const others = items.filter((i) => !i.production);
+  const tags = (list: readonly StackItem[]) => (
+    <ul>
+      {list.map((i) => (
+        <li key={i.name}>
+          <button type="button" aria-pressed={i.name === sel} aria-controls="inv-detail" onClick={() => { playBlip(); setSel(i.name); }} className="inv-tag">{i.name}</button>
+        </li>
+      ))}
+    </ul>
+  );
 
   return (
     <div className="inventory">
@@ -26,18 +34,14 @@ export default function StackInventory({ items, lang }: { items: StackItem[]; la
       )}
       <div className="inv-groups">
         <p>{t("Escolha uma tecnologia para ver onde ela foi usada.")}</p>
-        {groups.map((g) => (
-          <section key={g.title} aria-label={g.title}>
-            <h3>{g.title}</h3>
-            <ul>
-              {g.list.map((i) => (
-                <li key={i.name}>
-                  <button type="button" aria-pressed={i.name === sel} aria-controls="inv-detail" onClick={() => { playBlip(); setSel(i.name); }} className="inv-tag">{i.name}</button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+        <section aria-label={t("Em produção")}>
+          <h3>{t("Em produção")}</h3>
+          {tags(items.filter((i) => i.production))}
+        </section>
+        <section aria-label={t("Em projetos, pesquisa e estudos")}>
+          <h3>{t("Em projetos, pesquisa e estudos")}</h3>
+          {SHELVES.map(([area, title]) => <div key={area} className="inv-shelf"><h4>{t(title)}</h4>{tags(others.filter((i) => i.area === area))}</div>)}
+        </section>
       </div>
     </div>
   );
