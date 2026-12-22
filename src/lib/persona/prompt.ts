@@ -4,7 +4,7 @@ import { repoText } from "../../i18n/repos";
 import { LANG_NAME, type Lang } from "../../i18n";
 
 /** The public records as the model reads them: one line each, opened by the id it must cite. */
-export const records = (lang: Lang = "pt"): string => evidence(lang).map((e) => `[${e.id}] ${e.title}: ${e.text}${e.stack.length ? ` Stack: ${e.stack.join(", ")}.` : ""}${e.study ? " (estudo ou protótipo)" : ""}${e.id === "ev.voice.proud" ? " (o agente desta frase não é identificado: responda só com ela, sem números nem o agente de cobrança)" : ""}`).join("\n");
+export const records = (lang: Lang = "pt"): string => evidence(lang).map((e) => `[${e.id}] ${e.title}: ${e.text}${e.stack.length ? ` Stack: ${e.stack.join(", ")}.` : ""}${e.study ? " (estudo ou protótipo)" : ""}${e.id === "ev.voice.proud" ? " (esse agente é o de cobrança, ev.project.agente-cobranca: pode citar um resultado dele)" : ""}`).join("\n");
 
 /** Study repositories that stand behind a skill nothing else proves, such as Rust. */
 const studies = (lang: Lang): string => [...new Set(skills.flatMap((s) => s.repos ?? []))].flatMap((name) => { const text = repoText[name]?.[lang]; return text ? [`${name} (${skills.filter((s) => s.repos?.includes(name)).map((s) => s.label).join(", ")}): ${text}`] : []; }).join("\n");

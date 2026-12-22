@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { answer, parseAsked, provider, refusal } from "../src/lib/persona/answer";
 import { checkReply } from "../src/lib/persona/check";
 import { languageOf } from "../src/lib/persona/language";
-import { createLimit } from "../src/lib/persona/limit";
+import { createLimit, sameSite } from "../src/lib/persona/limit";
+import { isHint } from "../src/lib/knowledge/hints";
 import { records, systemPrompt } from "../src/lib/persona/prompt";
 
 const reply = (text: string, sources: unknown = []) => checkReply({ text, sources });
@@ -20,7 +21,6 @@ describe("what the model says is checked by code", () => {
   it("only real records may be cited, three at most, and ids never show in the text", () => {
     expect(reply("Uso Python [ev.site].", ["ev.site", "ev.fake", "ev.site", 3])).toEqual({ text: "Uso Python.", sources: ["ev.site"] });
   });
-  it("never joins the unnamed agent of Leandro's words to another agent's figures", () => { expect(reply("Tenho orgulho do agente.", ["ev.voice.proud", "ev.reading.cost"])).toBeNull(); expect(reply("Tenho orgulho do agente.", ["ev.voice.proud"])).not.toBeNull(); });
   it("refuses anything out of shape", () => { for (const v of [null, "x", {}, { text: "a" }, { text: "", sources: [] }, { text: "a".repeat(2000), sources: [] }]) expect(checkReply(v)).toBeNull(); });
 });
 
@@ -65,4 +65,12 @@ it("names the kind of refusal of either provider, never its message", () => {
   expect(refusal([{ error: { code: 429, status: "RESOURCE_EXHAUSTED", message: "secret" } }])).toBe("RESOURCE_EXHAUSTED");
   expect(refusal({ error: { type: "customer_verification_required" } })).toBe("customer_verification_required");
   expect(refusal(null)).toBeUndefined();
+});
+it("only this site's pages may ask", () => {
+  const ok = (h: Record<string, string>) => sameSite(new Headers(h));
+  expect([ok({ "sec-fetch-site": "same-origin" }), ok({ origin: "https://leandrojerse.com", host: "leandrojerse.com" })]).toEqual([true, true]);
+  expect([ok({}), ok({ "sec-fetch-site": "cross-site" }), ok({ origin: "https://x.com", host: "leandrojerse.com" }), ok({ origin: "null", host: "leandrojerse.com" })]).toEqual([false, false, false, false]);
+});
+it("only suggested questions have reusable answers", () => {
+  expect([isHint("Quem é Leandro?", "pt"), isHint("Quem é Leandro?", "en"), isHint("oi", "pt")]).toEqual([true, false, false]);
 });
