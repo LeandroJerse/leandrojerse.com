@@ -556,3 +556,70 @@ main input[type="search"], main select { border: 2px solid var(--t-frame) !impor
 @media (max-width: 480px) { .room-banner { top: 4%; padding: .2rem .55rem; } .room-banner span { display: none; } }
 @media (max-width: 380px) { .opening-title { font-size: 23px; } .opening-facts { gap: .5rem; } .opening-facts dt { font-size: 12.5px; } .opening-actions { gap: .5rem; } .opening-actions .mural-btn { padding-inline: .2rem; font-size: 13.5px; } }
 @media (max-height: 600px) { .touch-help { display: none; } }
+
+/* ---------- library: the Archivist and recruiter mode ---------- */
+.ledger { display: grid; background: var(--color-surface); border: 2px solid var(--t-frame); box-shadow: inset 0 0 0 2px var(--color-gold); }
+.ledger-page { padding: 1.5rem 1.2rem; min-width: 0; }
+.ledger-page + .ledger-page { border-top: 2px solid var(--color-gold); }
+.ledger h2, .job-report h2 { font-size: clamp(23px, 2.6vw, 30px); line-height: 1.15; color: var(--color-crimson); }
+.ledger-owl { display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: center; }
+.ledger-owl p { margin-top: .4rem; font-size: 15px; line-height: 1.45; }
+.owl { display: block; width: 128px; height: 152px; background: url("../assets/world/archivist.png") 0 0 / 640px 152px no-repeat; image-rendering: pixelated; }
+.owl[data-pose="repouso"] { animation: owl-blink 4.3s step-end infinite; }
+.owl[data-pose="consulta"] { background-position-x: -256px; }
+.owl[data-pose="evidencia"] { background-position-x: -384px; }
+.owl[data-pose="duvida"] { background-position-x: -512px; }
+@keyframes owl-blink { 0%, 100% { background-position-x: 0; } 96% { background-position-x: -128px; } }
+@media (prefers-reduced-motion: reduce) { .owl[data-pose="repouso"] { animation: none; } }
+.ledger-form { display: grid; gap: .5rem; margin-top: 1.4rem; }
+.ledger-form label, .job-form label { font-weight: 700; }
+.ledger-input { width: 100%; min-width: 0; min-height: 48px; padding: .6rem .75rem; font-size: 17px; color: var(--color-ink); background: var(--color-bg); border: 2px solid var(--t-frame); }
+textarea.ledger-input { resize: vertical; line-height: 1.5; }
+.ledger-form .mural-btn { justify-self: start; }
+.ledger-hints { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.ledger-hints .inv-tag { text-align: left; }
+.ledger-answer { display: grid; gap: .7rem; margin-top: 1.4rem; font-size: 18px; line-height: 1.5; }
+.ledger-asked { padding-top: 1rem; border-top: 2px solid var(--color-gold); color: var(--color-muted); overflow-wrap: anywhere; }
+.proofs { margin-top: .6rem; }
+.proofs > li { padding-block: .8rem; border-top: 1px solid var(--color-gold); }
+.proofs p { margin-top: .25rem; font-size: 16px; line-height: 1.5; }
+.proofs .proof-stack { font-size: 15px; color: var(--color-muted); }
+.proof-study { margin-left: .6rem; font-size: 14px; color: var(--color-muted); }
+.ledger-how { margin-top: 1.4rem; padding-top: .4rem; border-top: 2px solid var(--color-gold); font-size: 15px; line-height: 1.5; }
+.ledger-how summary { display: flex; align-items: center; min-height: 44px; font-weight: 700; cursor: pointer; }
+.ledger-how summary::before { content: "+"; width: 1.2rem; color: var(--color-crimson); }
+.ledger-how[open] summary::before { content: "−"; }
+.ledger-how ol { padding-left: 1.2rem; list-style: decimal; }
+.ledger-how li { padding-block: .2rem; overflow-wrap: anywhere; }
+.ledger-how p { margin-top: .6rem; }
+.job-form { display: grid; gap: .6rem; max-width: 52rem; }
+.job-form .text-muted { font-size: 15px; }
+.job-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: .3rem; }
+.job-report { margin-top: 3rem; }
+.job-report-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .6rem; }
+.job-report h2:focus { outline: none; }
+.job-contact { display: none; }
+.job-level { margin-top: 2rem; padding-top: 1rem; border-top: 2px solid var(--t-frame); }
+.job-level h3 { font-size: 22px; }
+.job-level h3 span { color: var(--color-muted); font-weight: 400; }
+.job-level dl > div { display: grid; gap: .3rem 2rem; padding-block: .9rem; border-top: 1px solid var(--color-gold); }
+.job-level dl { margin-top: .8rem; }
+.job-level dt { font-weight: 700; font-size: 18px; }
+.job-level dt span { font-weight: 400; color: var(--color-muted); }
+.job-level .proofs { margin-top: 0; }
+.job-level .proofs > li:first-child { padding-top: 0; border-top: 0; }
+@media (min-width: 60rem) {
+  .ledger { grid-template-columns: 1fr 1fr; }
+  .ledger-page { padding: 2rem; }
+  .ledger-page + .ledger-page { border-top: 0; border-left: 2px solid var(--color-gold); }
+  .job-level dl > div { grid-template-columns: 15rem 1fr; }
+}
+@media print {
+  :root, [data-theme] { --t-bg: #fff; --t-surface: #fff; --t-ink: #1c1826; --t-muted: #4a4550; --t-crimson: #7a2338; color-scheme: light; }
+  body { background: #fff; }
+  .hud, .hud-footer, .skip-link, .job-form, .job-print, .job-report .ledger-how, main > h1, main > h1 + p { display: none !important; }
+  .job-report { margin-top: 0; }
+  .job-contact { display: block; margin-bottom: .6rem; font-weight: 700; }
+  .job-level dl > div { break-inside: avoid; }
+  .job-level h3, .job-level h3 + p { break-after: avoid; }
+}

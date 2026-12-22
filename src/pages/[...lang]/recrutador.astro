@@ -1,0 +1,21 @@
+---
+import Base from "../../layouts/Base.astro";
+import Header from "../../components/Header.astro";
+import CommandPalette from "../../components/CommandPalette";
+import JobMatch from "../../components/JobMatch";
+import { langOf, langParams, path, translator } from "../../i18n";
+
+export const getStaticPaths = () => langParams.map(({ param }) => ({ params: { lang: param } }));
+const lang = langOf(Astro.url);
+const t = translator(lang);
+---
+<Base title={t("Para recrutadores — Leandro Jersé")} description={t("Cole a descrição da vaga e veja, competência por competência, o que o site comprova.")}>
+  <Header />
+  <main id="conteudo" class="mx-auto max-w-[1280px] px-4 py-12 md:px-6">
+    <h1 class="text-[clamp(34px,6vw,54px)] text-crimson">{t("Para recrutadores")}</h1>
+    <p class="mt-2 max-w-[60ch] text-muted">{t("Cole a descrição da vaga e veja, competência por competência, o que o site comprova.")} <a class="inv-link" href={path(lang, "/arquivista")}>{t("Prefere perguntar? Fale com o Arquivista")}</a></p>
+    <noscript><p class="mt-4">{t("Esta página precisa de JavaScript. Os mesmos registros estão em")} <a class="inv-link" href={path(lang, "/llms-full.txt")}>llms-full.txt</a>.</p></noscript>
+    <div class="mt-8"><JobMatch client:load lang={lang} /></div>
+  </main>
+  <CommandPalette client:load lang={lang} />
+</Base>

@@ -21,7 +21,7 @@ export interface ClearingView {
 }
 
 const FIRE = { x: 204, y: 206 };
-const LANTERNS = [[172, 38], [290, 36], [100, 60], [392, 62]] as const;
+const LANTERNS = [[172, 38], [290, 36], [100, 60], [448, 58]] as const;
 const TREES = ["tree0", "tree1", "tree2", "tree3"] as const;
 const THINGS = ["origin", ...TREES, "rockA", "rockB", "rockC", "sign", "log"] as const;
 /** Grass that swallowed the trail while the room slept. */
@@ -59,6 +59,7 @@ export function createClearing(assets: Assets) {
     const burning = st === 1 || v.night;
 
     const things: { foot: number; draw: () => void }[] = THINGS.map((n) => ({ foot: a.cells[`${n}@${st}`]!.foot, draw: () => blit(ctx, a, `${n}@${st}`) }));
+    things.push({ foot: a.cells["library"]!.foot, draw: () => { blit(ctx, a, "library"); blit(ctx, a, !v.reduced && t % 4300 < 150 ? "owl-piscada" : "owl-repouso"); } });
     things.push({ foot: a.cells["camp"]!.foot, draw: () => blit(ctx, a, "camp") });
     things.push({ foot: a.cells["hearth"]!.foot, draw: () => {
       blit(ctx, a, "hearth");
@@ -141,6 +142,7 @@ export function createClearing(assets: Assets) {
       add(FIRE.x, FIRE.y - 6, 118, "255,176,92", flicker);
       add(v.hero.x + 12, v.hero.y + 8, 46, "150,220,215", 0.75);
       if (st) add(229, 98, 92, "255,206,110", 0.95);
+      add(432, 106, 40, "255,206,110", 0.9); add(384, 77, 26, "143,240,224", 0.8); // the library's lamp and the owl's crystal
       if (v.gifts.lanterns) for (const [x, y] of LANTERNS) add(x, y + 14, 44, "255,196,110", 0.9);
       v.drops.forEach((d) => add(d.x * T + 12, d.y * T + 9, 16, "255,220,130", 0.9));
       lx.globalAlpha = 1;
@@ -173,7 +175,7 @@ export function createClearing(assets: Assets) {
 
   /** The journey's constellation, one star per room, over the healed canopy at night. */
   function constellation(ctx: Ctx, v: ClearingView) {
-    const stars = [[96, 44], [160, 20], [236, 34], [314, 14], [392, 40]] as const;
+    const stars = [[96, 44], [160, 20], [236, 34], [314, 14], [440, 40]] as const;
     ctx.globalAlpha = 0.5;
     stars.slice(1).forEach(([x, y], i) => { const [px, py] = stars[i]!, n = Math.floor(Math.hypot(x - px, y - py) / 4); for (let k = 2; k < n - 1; k++) dot(ctx, px + ((x - px) * k) / n, py + ((y - py) * k) / n, "#cfe0ff"); });
     stars.forEach(([x, y], i) => {
@@ -187,6 +189,7 @@ export function createClearing(assets: Assets) {
     const t = v.t, bob = v.reduced ? 0 : Math.round(Math.sin(t / 380) * 1.6);
     if (v.stage === 0 || v.highlight === "tree") gem(ctx, 229, 74 + bob, v.highlight === "tree");
     gem(ctx, 86, 152 + bob, v.highlight === "ufu");
+    gem(ctx, 384, 26 + bob, v.highlight === "library");
     // lights drift along the trail toward the Bosque
     for (let i = 0; i < 4; i++) {
       const k = v.reduced ? i / 4 : (t / 1900 + i / 4) % 1, x = 396 + k * 80;

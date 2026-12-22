@@ -3,8 +3,8 @@ import pixelWoff2 from "@fontsource-variable/pixelify-sans/files/pixelify-sans-l
 import "../styles/global.css";
 import { HTML_LANG, LANGS, basePath, langOf, path, translator } from "../i18n";
 
-interface Props { title: string; description: string }
-const { title, description } = Astro.props;
+interface Props { title: string; description: string; jsonLd?: object }
+const { title, description, jsonLd } = Astro.props;
 const lang = langOf(Astro.url);
 const t = translator(lang);
 const here = basePath(Astro.url.pathname);
@@ -27,6 +27,7 @@ const address = (l: (typeof LANGS)[number]) => new URL(path(l, here), Astro.site
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href={pixelWoff2} as="font" type="font/woff2" crossorigin />
     <link rel="alternate" type="text/plain" href={path(lang, "/llms.txt")} title={t("Resumo para LLMs")} />
+    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />}
     <script is:inline>
       (() => {
         let s = null;

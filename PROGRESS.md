@@ -111,3 +111,10 @@ Direção aprovada pelo Leandro (DESIGN.md §10).
 - Rotas estáticas `/`, `/en/` e `/es/` a partir de um único arquivo por página (`src/pages/[...lang]`), com `hreflang`, endereço canônico e seletor PT/EN/ES. Sem redirecionamento automático.
 - Textos em `src/i18n` (interface, jogo, currículo, repositórios). A frase em português é a chave; `tests/i18n.test.ts` falha se faltar tradução ou se um número mudar entre idiomas.
 - PDFs gerados por `bun run cv` a partir de `tools/cv/content.ts`. Corrigidos em relação ao anterior: LinkedIn atual, nove sistemas no TCC e inglês B1 (confirmado em 2026-12-08).
+
+## 2026-12-22 — Biblioteca do Conhecimento (entregas 1, 3 e 4)
+- **Base única** em `src/lib/knowledge`: evidências com id estável, competências e regras de nível (direta, parcial, relacionada, sem evidência pública). Estudo nunca conta como evidência direta.
+- **Dados públicos**, nas três línguas: `/api/evidence.json`, `/api/skills.json`, `/resume.json`, `/llms-full.txt` e JSON-LD na página inicial.
+- **`/recrutador`**: compara a vaga com as evidências no navegador, sem nota, sem salvar o texto; tem folha de impressão.
+- **`/arquivista`** e tronco-biblioteca na Clareira: respostas por regras, sem modelo de IA. A pose da coruja indica o resultado real.
+- **Não feito:** MCP (depende do plano da Vercel); respostas com IA e case vivo (dependem de Supabase pessoal, provedor e teto mensal).

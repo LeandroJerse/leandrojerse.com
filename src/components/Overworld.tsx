@@ -14,7 +14,7 @@ import { worldText } from "../i18n/world";
 import poster from "../assets/world/poster.webp?url";
 
 /** How far above its tile a place's click area reaches (tall props), in tiles. */
-const LIFT: Partial<Record<LocationId, number>> = { ufu: 0.6, noise: 0.7, forge: 0.3, temple: 0.3, tower: 0.3 };
+const LIFT: Partial<Record<LocationId, number>> = { ufu: 0.6, noise: 0.7, forge: 0.3, temple: 0.3, tower: 0.3, library: 2.4 };
 const PAD = [["up", "Andar para cima", "col-start-2 row-start-1"], ["left", "Andar para a esquerda", "col-start-1 row-start-2"], ["right", "Andar para a direita", "col-start-3 row-start-2"], ["down", "Andar para baixo", "col-start-2 row-start-3"]] as const satisfies readonly (readonly [Dir, string, string])[];
 
 /** Direction under a finger on the D-pad. The centre and the diagonals keep `current`, so a resting thumb never flickers. */

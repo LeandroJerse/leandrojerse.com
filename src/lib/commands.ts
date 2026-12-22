@@ -43,6 +43,8 @@ export function buildCommands(env: CommandEnv = ALL_AVAILABLE, lang: Lang = "pt"
     go("go-experiencia", "Ir para Experiência", "/#experiencia"),
     go("go-contato", "Ir para Contato", "/#contato"),
     go("go-arquivo", "Abrir arquivo de repositórios", "/arquivo"),
+    go("go-arquivista", "Perguntar ao Arquivista", "/arquivista"),
+    go("go-recrutador", "Cruzar com uma vaga", "/recrutador"),
     go("proj-tcc", "Projeto: TCC VISEM-Tracking", "/#projeto-tcc-visem", "Projetos"),
     go("proj-agente", "Projeto: agente de cobrança em produção", "/#projeto-agente-cobranca", "Projetos"),
     go("proj-gaiapus", "Projeto: Gaiapus (NASA Space Apps 2026)", "/#projeto-gaiapus", "Projetos"),

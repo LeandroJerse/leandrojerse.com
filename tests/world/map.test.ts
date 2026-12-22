@@ -85,6 +85,7 @@ describe("rooms", () => {
   it("each place belongs to one room", () => {
     expect(roomOf("tree")).toBe(1);
     expect(roomOf("ufu")).toBe(1);
+    expect(roomOf("library")).toBe(1);
     expect(roomOf("noise")).toBe(2);
     expect(roomOf("forge")).toBe(3);
     expect(roomOf("temple")).toBe(4);

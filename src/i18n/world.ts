@@ -67,4 +67,9 @@ export const worldText = {
   "LAMAU e AACD": ["LAMAU and AACD", "LAMAU y AACD"],
   "Fale comigo sobre agentes em produção, RAG, avaliação de LLMs e pesquisa aplicada.": ["Talk to me about agents in production, RAG, LLM evaluation and applied research.", "Habla conmigo sobre agentes en producción, RAG, evaluación de LLM e investigación aplicada."],
   "Copiar e-mail": ["Copy email", "Copiar correo"],
+
+  "Biblioteca do Conhecimento": ["Library of Knowledge", "Biblioteca del Conocimiento"],
+  "O Arquivista guarda cada registro público desta jornada. Faça uma pergunta: ele responde com a evidência ao lado ou admite que não encontrou.": ["The Archivist keeps every public record of this journey. Ask a question: it answers with the evidence beside it, or admits it found none.", "El Archivista guarda cada registro público de este viaje. Haz una pregunta: responde con la evidencia al lado o admite que no la encontró."],
+  "Perguntar ao Arquivista": ["Ask the Archivist", "Preguntar al Archivista"],
+  "Cruzar com uma vaga": ["Match a job post", "Comparar con una vacante"],
 } as const satisfies Dictionary;

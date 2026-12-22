@@ -3,7 +3,7 @@
  * Shared legend: "#" wall (tree, stone or cliff by theme), "." floor, ":" path, "," tall grass (walkable, cuttable),
  * "b" bush (blocks until cut), "~" water or lava, "=" bridge or walkway, "*" flowers, "u" stump, "r" rock, "a" anvil,
  * "m" gear and ruins, "i" torch, "c" campfire, "n" column, "k" sky, "G" gate (blocks until the story opens it), "@" spawn.
- * Place chars: T ancestral tree, U UFU sign, N noise stone, A forge altar, F forge hall, V vision altar, S stars altar, B chest, P contact sign.
+ * Place chars: T ancestral tree, U UFU sign, N noise stone, A forge altar, F forge hall, V vision altar, S stars altar, B chest, P contact sign, L library.
  */
 export const MAP_W = 20;
 export const MAP_H = 12;
@@ -11,7 +11,7 @@ export const MAP_H = 12;
 export type RoomId = 1 | 2 | 3 | 4 | 5;
 export const ROOM_IDS: readonly RoomId[] = [1, 2, 3, 4, 5];
 export type Side = "north" | "south" | "east" | "west";
-export type LocationId = "tree" | "ufu" | "noise" | "forge" | "temple" | "tower" | "chest" | "sign";
+export type LocationId = "tree" | "ufu" | "noise" | "forge" | "temple" | "tower" | "chest" | "sign" | "library";
 export interface Point { x: number; y: number }
 export interface Location {
   id: LocationId;
@@ -34,7 +34,7 @@ export interface RoomDef {
   gate?: Side;
 }
 
-const OWNER: Record<string, LocationId> = { T: "tree", U: "ufu", N: "noise", A: "forge", F: "forge", V: "temple", S: "tower", B: "chest", P: "sign" };
+const OWNER: Record<string, LocationId> = { T: "tree", U: "ufu", N: "noise", A: "forge", F: "forge", V: "temple", S: "tower", B: "chest", P: "sign", L: "library" };
 const SOLID = new Set(["#", "~", "b", "u", "r", "a", "i", "c", "n", "k", "m", ...Object.keys(OWNER)]);
 
 const around = (x: number, y: number): Point[] => [{ x, y: y + 1 }, { x, y: y - 1 }, { x: x - 1, y }, { x: x + 1, y }];
@@ -49,9 +49,9 @@ export const ROOMS: Record<RoomId, RoomDef> = {
       "####################",
       "####################",
       "####################",
-      "#...#...TTT.....#..#",
-      "##......TTT.......##",
-      "#.....TTTTTTT..r...#",
+      "#...#...TTT..r..#..#",
+      "##......TTT...LLLL##",
+      "#.....TTTTTTT.LLLL.#",
       "#...r.........,,,...",
       "#..U......,....,...#",
       "#....mm.c.@......,.#",
@@ -64,6 +64,7 @@ export const ROOMS: Record<RoomId, RoomDef> = {
     locations: [
       { id: "tree", name: "Árvore das Origens", rect: { x: 8, y: 3, w: 3, h: 3 }, approach: [7, 8, 9, 10, 11].map((x) => ({ x, y: 6 })) },
       { id: "ufu", name: "Placa da UFU", rect: { x: 3, y: 7, w: 1, h: 1 }, approach: around(3, 7) },
+      { id: "library", name: "Biblioteca do Conhecimento", rect: { x: 14, y: 4, w: 4, h: 2 }, approach: beside(14, 5, 4) },
     ],
     monsters: [],
   },

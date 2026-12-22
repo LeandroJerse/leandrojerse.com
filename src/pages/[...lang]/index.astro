@@ -19,6 +19,7 @@ import { costDrop, readings } from "../../data/readings";
 import { profile } from "../../data/profile";
 import { langOf, langParams, localize, path, translator } from "../../i18n";
 import { content } from "../../i18n/content";
+import { personLd } from "../../lib/knowledge/exports";
 
 export const getStaticPaths = () => langParams.map(({ param }) => ({ params: { lang: param } }));
 const lang = langOf(Astro.url);
@@ -36,7 +37,7 @@ const contents = [
   { href: "#inventario", num: "IV", title: t("O Inventário e as Crônicas"), note: t("Stack e experiência") },
 ];
 ---
-<Base title={t("Leandro Jersé — AI Engineer")} description={t("Agentes de IA em produção com custo e qualidade medidos, visão computacional e IoT.")}>
+<Base title={t("Leandro Jersé — AI Engineer")} description={t("Agentes de IA em produção com custo e qualidade medidos, visão computacional e IoT.")} jsonLd={personLd(lang)}>
   <Header />
   <main id="conteudo">
     <Hero />
@@ -114,12 +115,13 @@ const contents = [
         <h2 id="contato-title">{t("Tem uma vaga ou projeto em mente?")}</h2>
         <p>{t("Estou aberto a conversas sobre agentes em produção, RAG, avaliação de LLMs e pesquisa aplicada.")}</p>
         <Contact client:visible lang={lang} email={profile.email} linkedin={profile.links.linkedin} github={profile.links.github} cv={path(lang, profile.links.cv)} />
+        <p class="mt-3"><a class="underline" href={path(lang, "/recrutador")}>{t("Está contratando? Cole a vaga e veja as evidências")}</a></p>
       </div>
     </section>
   </main>
   <footer class="hud-footer">
     <div class="mx-auto max-w-[1280px] px-4 py-6 text-[13px] md:px-6">
-      <p>© 2026 {profile.name}. {t("Feito com Astro, React e Tailwind.")} <a class="underline" href={path(lang, "/llms.txt")}>llms.txt</a> · <a class="underline" href={path(lang, "/arquivo")}>{t("Arquivo")}</a></p>
+      <p>© 2026 {profile.name}. {t("Feito com Astro, React e Tailwind.")} <a class="underline" href={path(lang, "/llms.txt")}>llms.txt</a> · <a class="underline" href={path(lang, "/arquivo")}>{t("Arquivo")}</a> · <a class="underline" href={path(lang, "/arquivista")}>{t("Arquivista")}</a> · <a class="underline" href={path(lang, "/recrutador")}>{t("Para recrutadores")}</a></p>
     </div>
   </footer>
   <CommandPalette client:load lang={lang} />

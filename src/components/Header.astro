@@ -19,7 +19,7 @@ const t = translator(lang);
       <svg width="15" height="15" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="#e0a53c" d="M3 0h1v7H3zM0 3h7v1H0z"/><path fill="#ffe08a" d="M2 2h3v3H2z"/><path fill="#fff8d8" d="M3 3h1v1H3z"/></svg>
       <span class="sr-only">{t("Centelhas:")} </span><span data-spark-count>0</span>
     </span>
-    <nav aria-label={t("Principal")} class="ml-auto hidden items-center gap-4 text-[15px] xl:flex">
+    <nav aria-label={t("Principal")} class="ml-auto hidden items-center gap-3 whitespace-nowrap text-[15px] xl:flex">
       {nav.map((n) => <a class="hud-link" href={path(lang, n.href)}>{t(n.label)}</a>)}
     </nav>
     <div class="ml-auto flex items-center gap-2 xl:ml-0">
