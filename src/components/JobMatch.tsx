@@ -3,7 +3,10 @@ import { MAX_JOB, matchJob, type Level, type Match } from "../lib/knowledge";
 import { skillLabel } from "../lib/knowledge/labels";
 import { profile } from "../data/profile";
 import { translator, type Lang, type Message } from "../i18n";
+import { track } from "../lib/metrics";
 import Proof from "./Proof";
+
+const EXAMPLE: Message = "Requisitos:\n- Python e FastAPI\n- Agentes de IA com RAG e MCP\n- PostgreSQL\n- Kubernetes\n- Inglês avançado";
 
 const LEVELS: readonly (readonly [Level, Message, Message])[] = [
   ["direct", "Evidência direta", "Aparece em trabalho, pesquisa ou projeto público."],
@@ -17,7 +20,7 @@ export default function JobMatch({ lang }: { lang: Lang }) {
   const t = translator(lang), id = useId(), report = useRef<HTMLHeadingElement>(null);
   const [text, setText] = useState("");
   const [match, setMatch] = useState<Match | null>(null);
-  const analyse = (e: SubmitEvent<HTMLFormElement>) => { e.preventDefault(); if (!text.trim()) return; setMatch(matchJob(text, lang)); requestAnimationFrame(() => report.current?.focus()); };
+  const analyse = (e: SubmitEvent<HTMLFormElement>) => { e.preventDefault(); if (!text.trim()) return; setMatch(matchJob(text, lang)); track("vaga-comparada", { exemplo: text === t(EXAMPLE) ? "sim" : "nao" }); requestAnimationFrame(() => report.current?.focus()); };
   const clear = () => { setText(""); setMatch(null); };
 
   return (
@@ -28,7 +31,7 @@ export default function JobMatch({ lang }: { lang: Lang }) {
         <p id={`${id}-note`} className="text-muted">{t("A análise roda no seu navegador. O texto não é salvo nem enviado.")}</p>
         <div className="job-actions">
           <button type="submit" className="mural-btn">{t("Comparar com as evidências")}</button>
-          <button type="button" className="mural-btn mural-btn-quiet" onClick={() => setText(t("Requisitos:\n- Python e FastAPI\n- Agentes de IA com RAG e MCP\n- PostgreSQL\n- Kubernetes\n- Inglês avançado"))}>{t("Usar um exemplo")}</button>
+          <button type="button" className="mural-btn mural-btn-quiet" onClick={() => setText(t(EXAMPLE))}>{t("Usar um exemplo")}</button>
           {(text || match) && <button type="button" className="mural-btn mural-btn-quiet" onClick={clear}>{t("Limpar")}</button>}
         </div>
       </form>

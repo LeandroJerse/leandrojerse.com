@@ -2,6 +2,7 @@
 import pixelWoff2 from "@fontsource-variable/pixelify-sans/files/pixelify-sans-latin-wght-normal.woff2?url";
 import "../styles/global.css";
 import { palette } from "../data/themes";
+import { UMAMI } from "../lib/metrics";
 import { HTML_LANG, LANGS, basePath, langOf, path, translator } from "../i18n";
 
 interface Props { title: string; description: string; jsonLd?: object; skipTo?: string }
@@ -41,9 +42,14 @@ const address = (l: (typeof LANGS)[number]) => new URL(path(l, here), Astro.site
         addEventListener("themechange", paint);
       })();
     </script>
+    <script is:inline defer src={UMAMI.src} data-website-id={UMAMI.id} data-domains={UMAMI.domains} data-exclude-hash="true"></script>
   </head>
   <body>
     <a class="skip-link" href={`#${skipTo}`}>{t("Pular para o conteúdo")}</a>
     <slot />
+    <script>
+      import { watchPage } from "../lib/metrics";
+      watchPage();
+    </script>
   </body>
 </html>

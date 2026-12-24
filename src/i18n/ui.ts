@@ -170,6 +170,7 @@ export const ui = {
   "Avatar animado do agente de cobrança": ["Animated avatar of the debt collection agent", "Avatar animado del agente de cobranza"],
   "Avatar do agente de cobrança": ["Avatar of the debt collection agent", "Avatar del agente de cobranza"],
   "Nesta crônica": ["In this chronicle", "En esta crónica"],
+  "Visitas contadas sem cookies, com o Umami.": ["Visits counted without cookies, with Umami.", "Visitas contadas sin cookies, con Umami."],
   "Rodapé": ["Footer", "Pie de página"],
   "IA, LLMs e dados": ["AI, LLMs and data", "IA, LLM y datos"],
   "Backend e infraestrutura": ["Backend and infrastructure", "Backend e infraestructura"],

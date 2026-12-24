@@ -5,6 +5,7 @@ import { localize, translator, type Lang } from "../i18n";
 import { ui } from "../i18n/ui";
 import { runChecks } from "../lib/guardrail";
 import { on } from "../lib/bus";
+import { track } from "../lib/metrics";
 import { playClick } from "../lib/sound";
 import { radioGroupKeyDown } from "../lib/radio";
 
@@ -35,6 +36,8 @@ export default function GuardrailPlayground({ lang }: { lang: Lang }) {
     return () => window.clearInterval(timer);
   }, [id, reduce, checks.length]);
 
+  const choose = (next: Scenario["id"]) => { setId(next); track("escudo-cenario", { cenario: next }); };
+
   useEffect(() => on("guardrail", (sc) => {
     setId(sc);
     rootRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
@@ -47,9 +50,9 @@ export default function GuardrailPlayground({ lang }: { lang: Lang }) {
         <p>{t("Dois inimigos rondam todo agente: a")} <span className="foe">{t("Alucinação")}</span>{t(", que inventa fatos, e a")} <span className="foe">{t("Injeção de Prompt")}</span>{t(", que tenta tomar o controle. Escolha um cenário e veja as verificações determinísticas decidirem se a resposta chega ao cliente. Tudo roda no seu navegador, sem chamar nenhum modelo.")}</p>
       </div>
       <div className="mural-panel duel-board">
-        <div role="radiogroup" aria-label={t("Cenário")} onKeyDown={(e) => radioGroupKeyDown(e, scenarios.findIndex((x) => x.id === id), scenarios.length, (i) => { playClick(); setId(scenarios[i]!.id); })} className="tabs">
+        <div role="radiogroup" aria-label={t("Cenário")} onKeyDown={(e) => radioGroupKeyDown(e, scenarios.findIndex((x) => x.id === id), scenarios.length, (i) => { playClick(); choose(scenarios[i]!.id); })} className="tabs">
           {scenarios.map((x) => (
-            <button key={x.id} type="button" role="radio" aria-checked={x.id === id} tabIndex={x.id === id ? 0 : -1} onClick={() => { playClick(); setId(x.id); }}>{x.title}</button>
+            <button key={x.id} type="button" role="radio" aria-checked={x.id === id} tabIndex={x.id === id ? 0 : -1} onClick={() => { playClick(); choose(x.id); }}>{x.title}</button>
           ))}
         </div>
         <div className="duel-body">
