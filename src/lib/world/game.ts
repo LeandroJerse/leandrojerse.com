@@ -86,6 +86,8 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host, la
   let hot: LocationId | null = null;
   let paused = false, visible = true, raf = 0, viewW = ROOM_W, cam = 0, dead = false;
 
+  let begun = false;
+  const begin = () => { if (!begun) { begun = true; emit("played", undefined); } };
   const reduced = () => media.matches;
   const room = () => activeRoom().id;
   const field = (): Field => { let f = fields.get(room()); if (!f) fields.set(room(), (f = createField())); return f; };
@@ -157,6 +159,7 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host, la
 
   /** One step of the held keys: two axes walk diagonally, and a wall on one of them lets the hero slide along the other. */
   function walk(now: number) {
+    begin();
     const dir = currentDir(motion), side = crossDir(motion);
     if (!dir) return;
     if (!side) { move(dir); return; }
@@ -172,6 +175,7 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host, la
   }
 
   function move(dir: Dir) {
+    begin();
     const now = performance.now(), at = stepTime(motion, now), ahead = { x: hero.x + DELTA[dir].x, y: hero.y + DELTA[dir].y };
     motion = { ...motion, lastStepAt: at };
     const side = exitThrough(ahead);
@@ -223,6 +227,7 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host, la
   function strike() {
     const now = performance.now();
     if (paused || changing(now) || (attack && now - attack.at < SWING_MS)) return;
+    begin();
     // the blow finds what is beside the hero: a creature first, then a plant, when nothing is ahead
     const reach = DIRS.map((d) => ({ d, p: ahead(d) })), front = facing(hero);
     if (!creatureAt(front.x, front.y)) {
@@ -256,6 +261,7 @@ export function createGame(cv: HTMLCanvasElement, assets: Assets, host: Host, la
 
   /** Read or activate a place, from anywhere on the page. */
   function open(id: LocationId) {
+    begin();
     const home = roomOf(id);
     if (home !== 1 && !painted.has(home)) { void ready(home).then(() => { if (!dead) open(id); }, () => host.dialog(id)); return; }
     let wait = 0;

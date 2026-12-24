@@ -6,6 +6,7 @@ import { languages } from "../data/experience";
 import { profile } from "../data/profile";
 import { localize, path, translator, type Lang, type Message, type Translate } from "../i18n";
 import { content } from "../i18n/content";
+import { track } from "../lib/metrics";
 import Proof from "./Proof";
 
 type Pose = "repouso" | "evidencia" | "consulta" | "duvida";
@@ -122,7 +123,7 @@ export default function OwlChat({ lang }: { lang: Lang }) {
   const [text, setText] = useState("");
   const [turns, setTurns] = useState<Said[]>([]);
   const [waiting, setWaiting] = useState(false);
-  const say = async (q: string) => {
+  const say = async (q: string, hint?: Message) => {
     const clean = q.trim();
     if (!clean || waiting) return;
     setText(""); setWaiting(true);
@@ -130,6 +131,7 @@ export default function OwlChat({ lang }: { lang: Lang }) {
     const ai = await askModel(clean, lang, turns);
     setTurns((all) => [...all.slice(0, -1), ai && ai !== "limit" ? { q: clean, ai } : { q: clean, rules: ask(clean, lang), limited: ai === "limit" }]);
     setWaiting(false);
+    track("coruja-pergunta", { resposta: ai === "limit" ? "limite" : ai ? "ia" : "regras", sugestao: hint ?? "digitada" });
   };
   // show the new question at the top of the view, so long answers are read from the start
   useEffect(() => { const box = log.current, last = box?.querySelector<HTMLElement>(".owl-turn:last-child"); if (box && last && turns.length) box.scrollTop = last.offsetTop - box.offsetTop - 8; }, [turns]);
@@ -148,7 +150,7 @@ export default function OwlChat({ lang }: { lang: Lang }) {
         ))}
       </div>
       <div className="owl-hints" role="group" aria-label={t("Perguntas de exemplo")}>
-        {HINTS.map((h) => <button key={h} type="button" disabled={waiting} onClick={() => void say(t(h))}>{t(h)}</button>)}
+        {HINTS.map((h) => <button key={h} type="button" disabled={waiting} onClick={() => void say(t(h), h)}>{t(h)}</button>)}
       </div>
       <form className="owl-form" onSubmit={(e: SubmitEvent<HTMLFormElement>) => { e.preventDefault(); void say(text); }}>
         <input type="text" enterKeyHint="send" autoComplete="off" maxLength={MAX_QUESTION} aria-label={t("Sua pergunta")} placeholder={t("Escreva sua pergunta")} value={text} onChange={(e) => setText(e.target.value)} />

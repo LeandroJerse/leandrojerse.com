@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import type { WorldActionKind, WorldEntry } from "../data/world";
 import { copyText } from "../lib/clipboard";
+import { track } from "../lib/metrics";
 import { playBlip } from "../lib/sound";
 import { profile } from "../data/profile";
 
@@ -66,7 +67,7 @@ export default function WorldDialog({ lang, dialogKey, entry, reduced, onClose, 
           </p>
           <div className={`mt-4 flex flex-wrap gap-2 ${done ? "" : "invisible"}`}>
             {entry.actions.map((a) => a.action === "copy-email" ? (
-              <button key={a.label} type="button" className="pixel-btn" onClick={async () => { const r = await copyText(profile.email); setNotice(r === "copied" ? t("E-mail copiado.") : t("Copie: {email}", { email: profile.email })); }}>{a.label}</button>
+              <button key={a.label} type="button" className="pixel-btn" onClick={async () => { track("contato", { canal: "email-copiado" }); const r = await copyText(profile.email); setNotice(r === "copied" ? t("E-mail copiado.") : t("Copie: {email}", { email: profile.email })); }}>{a.label}</button>
             ) : a.action ? (
               <button key={a.label} type="button" className="pixel-btn" onClick={() => onAction(a.action!)}>{a.label}</button>
             ) : (

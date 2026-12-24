@@ -14,6 +14,8 @@ export interface BusEvents {
   palette: boolean;
   /** Hero life in half hearts (0–6). */
   life: number;
+  /** The visitor made the hero act for the first time in this visit. */
+  played: void;
 }
 
 const PREFIX = "lj:";

@@ -8,6 +8,7 @@ import type { Dir } from "../lib/world/engine";
 import { storyEntry, type DialogKey } from "../data/story";
 import type { WorldActionKind } from "../data/world";
 import { on } from "../lib/bus";
+import { milestones, once, trackEvent } from "../lib/metrics";
 import WorldDialog from "./WorldDialog";
 import { pick, translator, type Lang } from "../i18n";
 import { worldText } from "../i18n/world";
@@ -67,11 +68,11 @@ export default function Overworld({ lang }: { lang: Lang }) {
   useEffect(() => {
     const cv = canvas.current, el = stage.current;
     if (!cv || !el) return;
-    let live = true, ro: ResizeObserver | null = null;
+    let live = true, ro: ResizeObserver | null = null, last: Story | null = null;
     void loadAssets().then((assets) => {
       if (!live) return;
       const g = createGame(cv, assets, {
-        story: setStory, banner: setBanner, dialog: setOpen, secret: setSecret,
+        story: (s) => { milestones(last, s).forEach(trackEvent); last = s; setStory(s); }, banner: setBanner, dialog: setOpen, secret: setSecret,
         camera: (x) => { if (layer.current) layer.current.style.transform = `translateX(${(-x / (MAP_W * 24)) * 100}%)`; },
       }, lang);
       game.current = g;
@@ -100,6 +101,7 @@ export default function Overworld({ lang }: { lang: Lang }) {
     document.addEventListener("visibilitychange", hidden);
     return () => { window.removeEventListener("blur", dropPad); document.removeEventListener("visibilitychange", hidden); };
   }, [dropPad]);
+  useEffect(() => on("played", () => once("jogo-iniciado")), []);
   // One dialog at a time: the command palette closes this one and holds the game still.
   const palette = useRef(false);
   useEffect(() => { game.current?.pause(open !== null || palette.current); }, [open]);

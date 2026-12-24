@@ -3,6 +3,7 @@ import { buildCommands, filterCommands, type Command, type CommandCtx } from "..
 import { copyText } from "../lib/clipboard";
 import { applyTheme } from "../lib/theme";
 import { emit, on } from "../lib/bus";
+import { linkEvent, track, trackEvent } from "../lib/metrics";
 import { translator, type Lang } from "../i18n";
 
 /** Routes that exist in this build; extend as pages ship (e.g. "arquivo" in Fase 3). */
@@ -29,6 +30,7 @@ export default function CommandPalette({ lang }: { lang: Lang }) {
     }, lang));
     opener.current = from ?? (document.activeElement as HTMLElement | null);
     setQuery(""); setActive(0); setNotice(null); setOpen(true);
+    track("paleta-aberta");
     emit("palette", true); // the world dialog steps aside
   };
   const close = (restoreFocus = true) => {
@@ -63,10 +65,11 @@ export default function CommandPalette({ lang }: { lang: Lang }) {
       const target = document.getElementById(href.split("#")[1] ?? "");
       if (target) { target.setAttribute("tabindex", "-1"); target.focus({ preventScroll: true }); }
     },
-    download: (href) => { close(); const a = document.createElement("a"); a.href = href; a.download = ""; a.click(); },
+    download: (href) => { close(); const a = document.createElement("a"); a.href = href; a.download = ""; a.click(); const e = linkEvent(a.href, location.href); if (e) trackEvent(e); /* a detached link never reaches the page listener */ },
     setTheme: (theme) => { applyTheme(theme); close(); },
     openTerminal: () => { close(); emit("open-terminal", undefined); },
     copyEmail: () => {
+      track("contato", { canal: "email-copiado" });
       void copyText(EMAIL).then((r) => setNotice(r === "copied" ? t("E-mail copiado.") : t("Copie: {email}", { email: EMAIL })));
     },
   };

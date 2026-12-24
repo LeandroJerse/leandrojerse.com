@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { copyText } from "../lib/clipboard";
+import { track } from "../lib/metrics";
 import { playClick } from "../lib/sound";
 import { translator, type Lang } from "../i18n";
 
@@ -12,7 +13,7 @@ export default function Contact({ lang, email, linkedin, github, cv }: Props) {
     <div className="contact">
       <a className="contact-mail" href={`mailto:${email}`}>{email}</a>
       <div className="contact-actions">
-        <button type="button" className="pixel-btn" onClick={async () => { playClick(1.3); const r = await copyText(email); setMsg(r === "copied" ? t("E-mail copiado.") : t("Copie: {email}", { email })); }}>{t("Copiar e-mail")}</button>
+        <button type="button" className="pixel-btn" onClick={async () => { playClick(1.3); track("contato", { canal: "email-copiado" }); const r = await copyText(email); setMsg(r === "copied" ? t("E-mail copiado.") : t("Copie: {email}", { email })); }}>{t("Copiar e-mail")}</button>
         <a className="pixel-btn pixel-btn-quiet" href={cv} download>{t("Baixar currículo")}</a>
       </div>
       <p className="contact-links">
